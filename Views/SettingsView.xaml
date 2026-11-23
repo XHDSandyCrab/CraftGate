@@ -467,5 +467,107 @@
                 </StackPanel>
             </ScrollViewer>
         </Border>
+
+        <!-- 关闭版本隔离时的版本选择弹窗（单选，样式仿资源下载依赖确认弹窗） -->
+        <Grid Background="#B0000000" Panel.ZIndex="100">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsVersionSelectOpen}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Border Background="{StaticResource CardBackgroundBrush}" Width="460" MaxHeight="560"
+                    CornerRadius="12" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+                <Grid Margin="24">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="&#xE7F1;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                   FontSize="20" Foreground="{StaticResource AccentBrush}"
+                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="关闭版本隔离" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Text="关闭后数据不再按版本隔离，请选择以哪个版本为准（只能选一项）："
+                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,20" TextWrapping="Wrap"/>
+
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" MaxHeight="340" Margin="0,0,0,20">
+                        <ItemsControl ItemsSource="{Binding VersionChoices}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#1AFFFFFF" CornerRadius="8" Margin="0,0,0,10" Padding="16"
+                                            Cursor="Hand" MouseLeftButtonUp="VersionChoice_Click" Tag="{Binding Version}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox IsChecked="{Binding IsSelected}" IsHitTestVisible="False"
+                                                      VerticalAlignment="Center" Margin="0,0,16,0"
+                                                      Style="{StaticResource AppCheckBoxStyle}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Version}" FontSize="14"
+                                                       Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- 非迁移状态：选择 + 确认/取消 -->
+                    <Grid Grid.Row="3">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMigrating}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding SelectedVersionName, StringFormat=已选：{0}}"
+                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Content="取消" Command="{Binding CancelCloseIsolationCommand}"
+                                Width="80" Height="36" Margin="0,0,12,0"
+                                Style="{StaticResource SubtleHoverButtonStyle}"/>
+                        <Button Grid.Column="2" Content="确认关闭" Command="{Binding ConfirmCloseIsolationCommand}"
+                                Width="100" Height="36" Style="{StaticResource SubtleHoverButtonStyle}"
+                                Background="{StaticResource AccentBrush}"/>
+                    </Grid>
+
+                    <!-- 迁移中：进度条 + 状态文字 -->
+                    <StackPanel Grid.Row="3">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMigrating}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="{Binding MigrateStatus}" FontSize="12"
+                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" TextTrimming="CharacterEllipsis"/>
+                        <ProgressBar Height="8" Value="{Binding MigrateProgress}" Maximum="100"
+                                     Foreground="{StaticResource AccentBrush}" Background="#2D3036"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </UserControl>

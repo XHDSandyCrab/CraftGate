@@ -48,22 +48,25 @@ namespace CraftGate.ViewModels
             _installedModNames.Clear();
             try
             {
-                string versionsRoot = PathManager.VersionsDir;
                 string accountId = CraftGate.Services.AccountService.CurrentAccount?.Id;
-                if (!Directory.Exists(versionsRoot) || string.IsNullOrEmpty(accountId)) return;
+                if (string.IsNullOrEmpty(accountId)) return;
 
-                // 账户隔离目录下所有版本的 mods
-                foreach (var verDir in Directory.GetDirectories(versionsRoot))
+                // 【随版本隔离开关动态扫描】
+                // 开启隔离：mods 在 versions/{版本}/accounts/{账户}/mods
+                // 关闭隔离：mods 在 .minecraft/accounts/{账户}/mods（迁移后的位置）
+                var scanDirs = new System.Collections.Generic.List<string>();
+                if (ConfigManager.Settings.EnableVersionIsolation)
                 {
-                    string mods = Path.Combine(verDir, "accounts", accountId, "mods");
-                    if (!Directory.Exists(mods)) continue;
-                    foreach (var f in Directory.GetFiles(mods, "*.jar"))
-                        _installedModNames.Add(NormalizeModName(Path.GetFileNameWithoutExtension(f)));
+                    if (Directory.Exists(PathManager.VersionsDir))
+                        foreach (var verDir in Directory.GetDirectories(PathManager.VersionsDir))
+                            scanDirs.Add(Path.Combine(verDir, "accounts", accountId, "mods"));
                 }
-                // 非隔离模式：版本目录根下的 mods
-                foreach (var verDir in Directory.GetDirectories(versionsRoot))
+                else
                 {
-                    string mods = Path.Combine(verDir, "mods");
+                    scanDirs.Add(Path.Combine(PathManager.GameDir, "accounts", accountId, "mods"));
+                }
+                foreach (string mods in scanDirs)
+                {
                     if (!Directory.Exists(mods)) continue;
                     foreach (var f in Directory.GetFiles(mods, "*.jar"))
                         _installedModNames.Add(NormalizeModName(Path.GetFileNameWithoutExtension(f)));

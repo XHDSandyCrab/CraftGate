@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using Microsoft.Win32;
@@ -24,6 +26,18 @@ namespace CraftGate.ViewModels
             Name = name;
             Value = value;
             IconCode = iconCode;
+        }
+    }
+
+    // 关闭版本隔离时选择的版本项（单选）
+    public class VersionChoiceItem : ViewModelBase
+    {
+        public string Version { get; set; }
+        private bool _isSelected;
+        public bool IsSelected
+        {
+            get => _isSelected;
+            set => Set(ref _isSelected, value);
         }
     }
 
@@ -102,7 +116,164 @@ namespace CraftGate.ViewModels
         public bool EnableVersionIsolation
         {
             get => _enableVersionIsolation;
-            set { if (Set(ref _enableVersionIsolation, value)) SaveSettings(); }
+            set
+            {
+                // 从开启→关闭：弹版本选择列表（单选），让用户确认关闭后数据归属哪个版本
+                if (_enableVersionIsolation && !value)
+                {
+                    OpenVersionSelectPopup();
+                    OnPropertyChanged(); // 还原 UI 开关状态（不真正关闭）
+                    return;
+                }
+                if (Set(ref _enableVersionIsolation, value)) SaveSettings();
+            }
+        }
+
+        // ===== 关闭版本隔离时的版本选择弹窗（单选，样式仿资源下载依赖确认弹窗）=====
+        private bool _isVersionSelectOpen;
+        public bool IsVersionSelectOpen
+        {
+            get => _isVersionSelectOpen;
+            set => Set(ref _isVersionSelectOpen, value);
+        }
+        public IReadOnlyList<VersionChoiceItem> VersionChoices { get; private set; } = new List<VersionChoiceItem>();
+        public string SelectedVersionName => VersionChoices?.FirstOrDefault(v => v.IsSelected)?.Version ?? "未选择";
+        public ICommand ConfirmCloseIsolationCommand { get; }
+        public ICommand CancelCloseIsolationCommand { get; }
+        public ICommand SelectVersionCommand { get; }
+
+        private void OpenVersionSelectPopup()
+        {
+            var list = new List<VersionChoiceItem>();
+            try
+            {
+                if (Directory.Exists(PathManager.VersionsDir))
+                {
+                    foreach (var dir in Directory.GetDirectories(PathManager.VersionsDir).OrderBy(x => x))
+                    {
+                        string v = Path.GetFileName(dir);
+                        if (!File.Exists(Path.Combine(dir, $"{v}.json"))) continue;
+                        list.Add(new VersionChoiceItem { Version = v, IsSelected = false });
+                    }
+                }
+            }
+            catch { }
+            VersionChoices = list;
+            OnPropertyChanged(nameof(VersionChoices));
+            OnPropertyChanged(nameof(SelectedVersionName));
+            IsVersionSelectOpen = true;
+        }
+
+        private void SelectVersion(string version)
+        {
+            foreach (var v in VersionChoices) v.IsSelected = v.Version == version;
+            OnPropertyChanged(nameof(SelectedVersionName));
+        }
+
+        // 迁移进度状态（弹窗内显示）
+        private bool _isMigrating;
+        public bool IsMigrating
+        {
+            get => _isMigrating;
+            set => Set(ref _isMigrating, value);
+        }
+        private double _migrateProgress;
+        public double MigrateProgress
+        {
+            get => _migrateProgress;
+            set => Set(ref _migrateProgress, value);
+        }
+        private string _migrateStatus = "";
+        public string MigrateStatus
+        {
+            get => _migrateStatus;
+            set => Set(ref _migrateStatus, value);
+        }
+
+        private async void ConfirmCloseIsolation()
+        {
+            string chosen = VersionChoices?.FirstOrDefault(v => v.IsSelected)?.Version;
+            if (string.IsNullOrEmpty(chosen))
+            {
+                if (Application.Current.MainWindow is MainWindow mwNo)
+                    mwNo.ShowToastError("请先选择一个版本");
+                return;
+            }
+
+            // 迁移：把选中版本下当前账户的数据 复制到 .minecraft/accounts/{id}/，成功后再删源
+            string accId = CraftGate.Services.AccountService.CurrentAccount?.Id;
+            if (string.IsNullOrWhiteSpace(accId)) accId = "default";
+            accId = accId.Replace('\\', '_').Replace('/', '_');
+            string src = Path.Combine(PathManager.VersionsDir, chosen, "accounts", accId);
+            string dst = Path.Combine(PathManager.GameDir, "accounts", accId);
+
+            IsMigrating = true;
+            MigrateProgress = 0;
+            MigrateStatus = "准备迁移数据…";
+            bool ok = false;
+            try
+            {
+                ok = await Task.Run(() => CopyDirectoryWithProgress(src, dst, (done, total, name) =>
+                {
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        MigrateProgress = total == 0 ? 100 : (double)done / total * 100;
+                        MigrateStatus = $"正在复制 {done}/{total}：{name}";
+                    });
+                }));
+
+                if (!ok)
+                {
+                    MigrateStatus = "复制失败，已保留原数据（未删除任何文件）";
+                    if (Application.Current.MainWindow is MainWindow mwFail)
+                        mwFail.ShowToastError("数据迁移失败，版本隔离未关闭。原数据已保留。");
+                    return;
+                }
+
+                // 校验：目标目录存在才删除源（保守：只删账户隔离目录，不删版本其他文件）
+                if (Directory.Exists(dst))
+                {
+                    MigrateStatus = "复制完成，正在清理旧目录…";
+                    Directory.Delete(src, recursive: true);
+                }
+
+                ConfigManager.Settings.IsolationExitVersion = chosen;
+                ConfigManager.Settings.EnableVersionIsolation = false;
+                ConfigManager.Save();
+                _enableVersionIsolation = false;
+                OnPropertyChanged(nameof(EnableVersionIsolation));
+                IsVersionSelectOpen = false;
+                if (Application.Current.MainWindow is MainWindow mw)
+                    mw.ShowToastSuccess($"已关闭版本隔离，数据已从版本「{chosen}」迁移到全局");
+            }
+            catch (Exception ex)
+            {
+                MigrateStatus = "迁移出错：" + ex.Message;
+                if (Application.Current.MainWindow is MainWindow mwErr)
+                    mwErr.ShowToastError("数据迁移出错：" + ex.Message + "（原数据已保留）");
+            }
+            finally { IsMigrating = false; }
+        }
+
+        /// <summary>带进度的目录复制（保留目录结构，覆盖同名文件）。返回是否全部成功。</summary>
+        private static bool CopyDirectoryWithProgress(string src, string dst, Action<int, int, string> progress)
+        {
+            if (!Directory.Exists(src)) return true; // 没有数据要迁移，视为成功
+            try
+            {
+                var files = Directory.GetFiles(src, "*", SearchOption.AllDirectories);
+                Directory.CreateDirectory(dst);
+                for (int i = 0; i < files.Length; i++)
+                {
+                    string rel = files[i].Substring(src.Length).TrimStart('\\', '/');
+                    string target = Path.Combine(dst, rel);
+                    Directory.CreateDirectory(Path.GetDirectoryName(target));
+                    File.Copy(files[i], target, overwrite: true);
+                    progress?.Invoke(i + 1, files.Length, rel);
+                }
+                return true;
+            }
+            catch { return false; }
         }
 
         public string MicrosoftClientId
@@ -233,6 +404,10 @@ namespace CraftGate.ViewModels
             {
                 if (param is string value) BackgroundMaterial = value;
             });
+
+            ConfirmCloseIsolationCommand = new RelayCommand(_ => ConfirmCloseIsolation());
+            CancelCloseIsolationCommand = new RelayCommand(_ => IsVersionSelectOpen = false);
+            SelectVersionCommand = new RelayCommand(p => { if (p is string v) SelectVersion(v); });
 
             SyncMaterialSelection(_backgroundMaterial);
         }

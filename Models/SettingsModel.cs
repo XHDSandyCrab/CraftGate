@@ -6,6 +6,8 @@
         public int DownloadThreads { get; set; } = 8;
         public int MaxMemoryMB { get; set; } = 4096;
         public bool EnableVersionIsolation { get; set; } = true;
+        // 关闭版本隔离时用户选中的版本（关闭后作为数据归属版本）
+        public string IsolationExitVersion { get; set; } = "";
         public string JavaPath { get; set; } = "";
         public bool IsDarkMode { get; set; } = true;
 

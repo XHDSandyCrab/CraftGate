@@ -139,8 +139,8 @@ namespace CraftGate.Core.Game
 
                 if (totalTasks > 0)
                 {
-                    // 👇 降低并发，保持网络顺畅
-                    using (var semaphore = new SemaphoreSlim(8))
+                    // 并发数由设置页"最大下载线程数"控制（1-64，默认8）
+                    using (var semaphore = new SemaphoreSlim(Math.Max(1, ConfigManager.Settings.DownloadThreads)))
                     {
                         var downloadTasks = missingTasks.Select(async task =>
                         {
@@ -172,7 +172,8 @@ namespace CraftGate.Core.Game
 
                 if (totalAssets > 0)
                 {
-                    using (var assetSemaphore = new SemaphoreSlim(12))
+                    // 资源并发 = 设置线程数 × 1.5（资源文件小，可稍高），上限64
+                    using (var assetSemaphore = new SemaphoreSlim(Math.Min(64, Math.Max(1, (int)(ConfigManager.Settings.DownloadThreads * 1.5)))))
                     {
                         var assetDownloadTasks = missingAssets.Select(async task =>
                         {
