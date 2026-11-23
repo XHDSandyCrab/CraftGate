@@ -392,17 +392,12 @@ namespace CraftGate.Services
             catch { return null; }
         }
 
-        /// <summary>加载披风图并放大20倍（和皮肤 LoadScaledSkin 同原理），供 3D 预览高清显示。</summary>
+        /// <summary>加载披风原图（64x32）供 3D 预览。不预放大：
+        /// AddBox 逐面 CroppedBitmap + NearestNeighbor 会在渲染时自然放大，够清晰且内存小。
+        /// 之前预放大8/20倍导致32张卡就吃掉1.46GB内存卡死。</summary>
         private static ImageSource LoadCapeImage(string path)
         {
-            try
-            {
-                var bmp = LoadBitmap(path);
-                if (bmp == null) return null;
-                // 64x32 → 512x256（8倍）：够清晰，且比皮肤20倍省内存。
-                // 披风一次加载48张，20倍(1280x640)会让内存爆到近1GB导致卡死。
-                return SkinService.ScaleBitmapNearestNeighbor(bmp, 8);
-            }
+            try { return LoadBitmap(path); }
             catch { return null; }
         }
 
