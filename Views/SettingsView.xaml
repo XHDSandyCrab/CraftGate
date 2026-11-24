@@ -336,9 +336,9 @@
                             </StackPanel>
 
                             <!-- 右侧：检查更新按钮 + 下拉箭头（照抄 LaunchView 启动按钮组合） -->
-                            <Grid Grid.Column="1" Width="200">
+                            <Grid Grid.Column="1" Width="240" Height="56">
                                 <controls:MorphProgressButton Text="检查更新" Command="{Binding CheckUpdateCommand}"
-                                                              IsBusy="{Binding IsCheckingUpdate}" Progress="{Binding UpdateCheckProgress}"/>
+                                                              Height="56" IsBusy="{Binding IsCheckingUpdate}" Progress="{Binding UpdateCheckProgress}"/>
                                 <ToggleButton x:Name="UpdateModeBtn" IsChecked="{Binding IsUpdateMenuOpen}"
                                               HorizontalAlignment="Right" Width="48" Background="Transparent" BorderThickness="0" Cursor="Hand">
                                     <ToggleButton.Style>
@@ -387,23 +387,113 @@
                                             BorderThickness="1" CornerRadius="8" Width="260" Padding="6" RenderTransformOrigin="0.5,1">
                                         <Border.Effect><DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.5" Color="Black"/></Border.Effect>
                                         <StackPanel>
-                                            <Button Command="{Binding SetUpdateModeCommand}" CommandParameter="Auto" Tag="更新模式">
-                                                <Button.Style><Style TargetType="Button" BasedOn="{StaticResource SubtleHoverButtonStyle}"/></Button.Style>
-                                                <StackPanel Orientation="Horizontal" Margin="10,6">
-                                                    <TextBlock Text="有新版本自动更新" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                                </StackPanel>
+                                            <Button Command="{Binding SetUpdateModeCommand}" CommandParameter="Auto" Margin="0,0,0,4" Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="ItemBg" Background="{TemplateBinding Background}" CornerRadius="6" Height="52">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="44"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="#0AFFFFFF" CornerRadius="6,0,0,6">
+                                                                    <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
+                                                                               Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
+                                                                    <TextBlock Text="有新版本自动更新" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                                                    <TextBlock Text="启动时检查，发现新版本自动更新" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/>
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="ItemBg" Property="Background" Value="#1AFFFFFF"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
                                             </Button>
-                                            <Button Command="{Binding SetUpdateModeCommand}" CommandParameter="NotifyOnly" Margin="0,2,0,0">
-                                                <Button.Style><Style TargetType="Button" BasedOn="{StaticResource SubtleHoverButtonStyle}"/></Button.Style>
-                                                <TextBlock Text="有新版本仅通知" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="10,6"/>
+                                            <Button Command="{Binding SetUpdateModeCommand}" CommandParameter="NotifyOnly" Margin="0,0,0,4" Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="ItemBg" Background="{TemplateBinding Background}" CornerRadius="6" Height="52">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="44"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="#0AFFFFFF" CornerRadius="6,0,0,6">
+                                                                    <TextBlock Text="&#xE91C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
+                                                                               Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
+                                                                    <TextBlock Text="有新版本仅通知" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                                                    <TextBlock Text="发现新版本仅提示，不自动下载" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/>
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="ItemBg" Property="Background" Value="#1AFFFFFF"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
                                             </Button>
-                                            <Button Command="{Binding SetUpdateModeCommand}" CommandParameter="ForceOnly" Margin="0,2,0,0">
-                                                <Button.Style><Style TargetType="Button" BasedOn="{StaticResource SubtleHoverButtonStyle}"/></Button.Style>
-                                                <TextBlock Text="仅在要求强制更新时更新" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="10,6"/>
+                                            <Button Command="{Binding SetUpdateModeCommand}" CommandParameter="ForceOnly" Margin="0,0,0,4" Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="ItemBg" Background="{TemplateBinding Background}" CornerRadius="6" Height="52">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="44"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="#0AFFFFFF" CornerRadius="6,0,0,6">
+                                                                    <TextBlock Text="&#xE72E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
+                                                                               Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
+                                                                    <TextBlock Text="仅在要求强制更新时更新" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                                                    <TextBlock Text="只有强制更新才自动安装" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/>
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="ItemBg" Property="Background" Value="#1AFFFFFF"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
                                             </Button>
-                                            <Button Command="{Binding SetUpdateModeCommand}" CommandParameter="Paused" Margin="0,2,0,0">
-                                                <Button.Style><Style TargetType="Button" BasedOn="{StaticResource SubtleHoverButtonStyle}"/></Button.Style>
-                                                <TextBlock Text="暂停更新" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="10,6"/>
+                                            <Button Command="{Binding SetUpdateModeCommand}" CommandParameter="Paused" Margin="0,0,0,4" Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="ItemBg" Background="{TemplateBinding Background}" CornerRadius="6" Height="52">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="44"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="#0AFFFFFF" CornerRadius="6,0,0,6">
+                                                                    <TextBlock Text="&#xE769;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
+                                                                               Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
+                                                                    <TextBlock Text="暂停更新" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                                                    <TextBlock Text="不自动检查，手动检查仍可用" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/>
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="ItemBg" Property="Background" Value="#1AFFFFFF"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
                                             </Button>
                                         </StackPanel>
                                     </Border>
