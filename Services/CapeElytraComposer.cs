@@ -56,6 +56,38 @@ namespace CraftGate.Services
             }
         }
 
+        /// <summary>
+        /// 用 ImageSharp 把鞘翅原图最近邻放大到高清图(8倍=512x256)，供 3D 预览稳定清晰显示。
+        /// 这样 3D 端拿到的是本地生成的高清图，UV 采样更精确。
+        /// </summary>
+        public static string MakeElytraPreview(string srcPath, string outputPath)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(srcPath) || !File.Exists(srcPath)) return null;
+                using (var src = Image.Load<Rgba32>(srcPath))
+                using (var big = new Image<Rgba32>(src.Width * 8, src.Height * 8))
+                {
+                    for (int y = 0; y < src.Height; y++)
+                        for (int x = 0; x < src.Width; x++)
+                        {
+                            var px = src[x, y];
+                            for (int dy = 0; dy < 8; dy++)
+                                for (int dx = 0; dx < 8; dx++)
+                                    big[x * 8 + dx, y * 8 + dy] = px;
+                        }
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+                    big.Save(outputPath);
+                    return outputPath;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("鞘翅预览图生成失败: " + ex.Message);
+                return null;
+            }
+        }
+
         /// <summary>把源图的指定矩形区域逐像素复制到目标画布对应位置（不依赖 Drawing 包）。</summary>
         private static void BlitRegion(Image<Rgba32> canvas, string srcPath, Rectangle region)
         {

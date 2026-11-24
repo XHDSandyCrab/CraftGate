@@ -351,10 +351,15 @@ namespace CraftGate.Services
                                     File.WriteAllBytes(file, data);
                                 }
                             }
+                            // 用 ImageSharp 生成高清预览图（3D端采样更稳定清晰）
+                            string previewFile = Path.Combine(cacheDir, $"elytra_preview_{id}.png");
+                            if (!File.Exists(previewFile))
+                                CapeElytraComposer.MakeElytraPreview(file, previewFile);
                             var entry = new ElytraEntry
                             {
                                 Name = $"skinmc elytra #{id}", TexturePath = file,
-                                Source = "skinmc", ElytraImage = LoadCapeImage(file)
+                                Source = "skinmc",
+                                ElytraImage = LoadCapeImage(File.Exists(previewFile) ? previewFile : file)
                             };
                             lock (result) result.Add(entry);
                             onItem?.Invoke(entry);

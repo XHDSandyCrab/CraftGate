@@ -288,6 +288,16 @@ namespace CraftGate.ViewModels
             }
         }
         public ICommand PickElytraCommand { get; }
+        // 鞘翅双tab：内置 / 鞘翅网站
+        private bool _isBuiltinElytraTab = true;
+        public bool IsBuiltinElytraTab
+        {
+            get => _isBuiltinElytraTab;
+            set => Set(ref _isBuiltinElytraTab, value);
+        }
+        public bool IsOnlineElytraTab => !_isBuiltinElytraTab;
+        public ICommand ShowBuiltinElytraTabCommand { get; }
+        public ICommand ShowOnlineElytraTabCommand { get; }
 
         public ICommand PickSkinCommand { get; }
         public ICommand PickCapeCommand { get; }
@@ -419,6 +429,8 @@ namespace CraftGate.ViewModels
             {
                 if (param is ElytraEntry e) SelectedElytra = e;
             });
+            ShowBuiltinElytraTabCommand = new RelayCommand(_ => { IsBuiltinElytraTab = true; OnPropertyChanged(nameof(IsOnlineElytraTab)); });
+            ShowOnlineElytraTabCommand = new RelayCommand(_ => { IsBuiltinElytraTab = false; OnPropertyChanged(nameof(IsOnlineElytraTab)); });
             CloseNoticeCommand = new RelayCommand(_ => CloseNotice());
             ConfirmNoticeCommand = new RelayCommand(_ => { var a = _noticeConfirmAction; CloseNotice(); a?.Invoke(); });
 

@@ -508,24 +508,35 @@ namespace CraftGate.Controls
         {
             try
             {
-                double scale = elytra.PixelWidth / 64.0;
-                // 6面UV顺序[前,后,左,右,顶,底]；鞘翅图案主要在"外层"(后-Z面)
-                var uvsLeft = new[]
+                // 【关键】和 AddCape 一样必须克隆冻结：在线鞘翅图在后台线程加载，
+                // 直接 CroppedBitmap 会抛"调用线程无法访问此对象"→翅膀画不出来。
+                BitmapSource src = elytra;
+                try
                 {
-                    new Rect(23,1,10,16), new Rect(23,1,10,16),  // 前/后都用外层图案
-                    new Rect(22,1,1,16),  new Rect(33,1,1,16),   // 左右侧边
-                    new Rect(23,0,10,1),  new Rect(23,0,10,1)    // 顶/底
-                };
-                var uvsRight = new[]
+                    int pw = elytra.PixelWidth, ph = elytra.PixelHeight;
+                    var fmt = elytra.Format;
+                    int bpp = fmt.BitsPerPixel / 8;
+                    var pixels = new byte[pw * ph * bpp];
+                    elytra.CopyPixels(pixels, pw * bpp, 0);
+                    var fresh = BitmapSource.Create(pw, ph, 96, 96, fmt, null, pixels, pw * bpp);
+                    fresh.Freeze();
+                    src = fresh;
+                }
+                catch { src = elytra; }
+
+                double scale = src.PixelWidth / 64.0;
+                // skinmc 鞘翅图：右翼图案在 x31-45(y1-21)，左翼镜像。
+                // 6面UV顺序[前,后,左,右,顶,底]；两面都用外层图案（玩家从背后看到）。
+                var uvsWing = new[]
                 {
-                    new Rect(34,1,10,16), new Rect(34,1,10,16),
-                    new Rect(33,1,1,16),  new Rect(44,1,1,16),
-                    new Rect(34,0,10,1),  new Rect(34,0,10,1)
+                    new Rect(31,1,14,21), new Rect(31,1,14,21),
+                    new Rect(31,1,1,21),  new Rect(44,1,1,21),
+                    new Rect(31,0,14,1),  new Rect(31,0,14,1)
                 };
 
-                // 左翼：中心(-5, 0, -3.2)，右翼：中心(5, 0, -3.2)，略绕Z展开
-                AddElytraWing(group, uvsLeft, elytra, scale, new Point3D(-5.5, 0, -3.2), -12);
-                AddElytraWing(group, uvsRight, elytra, scale, new Point3D(5.5, 0, -3.2), 12);
+                // 左右各一片，挂在背后 z=-2.6，绕Z轴展开（左翼镜像UV靠翻转ScaleTransform无需，图案对称）
+                AddElytraWing(group, uvsWing, src, scale, new Point3D(-5.5, 0, -2.6), -15);
+                AddElytraWing(group, uvsWing, src, scale, new Point3D(5.5, 0, -2.6), 15);
             }
             catch (Exception ex)
             {
