@@ -91,8 +91,16 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <!-- 👇 使用 StackPanel 垂直排列，绝对不会重叠 -->
                 <StackPanel>
-                    <TextBlock Text="启动器设置" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,32"/>
-
+                    <TextBlock Text="启动器设置" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,24"/>
+                    <!-- 启动 子卡片 -->
+                    <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="24" Margin="0,0,0,20">
+                        <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <TextBlock Text="&#xE768;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
+                                   Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="启动" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    </StackPanel>
                     <!-- 1. 启动项管理 -->
                     <StackPanel Margin="0,0,0,32">
                         <TextBlock Text="启动项管理" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
@@ -101,76 +109,17 @@
                         <Button Content="管理自定义启动项" Command="{Binding ManageLaunchOptionsCommand}" Style="{StaticResource SubtleHoverButtonStyle}"
                                 Tag="&#xE713;" MinWidth="160" Padding="16,12" HorizontalAlignment="Left" />
                     </StackPanel>
-
-                    <!-- 2. 版本隔离 -->
-                    <Grid Margin="0,0,0,32">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="版本隔离" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="将存档、模组和配置文件独立保存在各自版本目录下" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
-                        <CheckBox Grid.Column="1" IsChecked="{Binding EnableVersionIsolation}" VerticalAlignment="Center">
-                            <CheckBox.Template>
-                                <ControlTemplate TargetType="CheckBox">
-                                    <Border x:Name="Track" Width="48" Height="26" CornerRadius="13">
-                                        <Border.Background>
-                                            <SolidColorBrush Color="#3A3D44"/>
-                                        </Border.Background>
-                                        <Border x:Name="Thumb" Width="22" Height="22" Background="White" CornerRadius="11" HorizontalAlignment="Left" Margin="2,0,0,0" RenderTransformOrigin="0.5,0.5">
-                                            <Border.RenderTransform>
-                                                <TranslateTransform X="0"/>
-                                            </Border.RenderTransform>
-                                        </Border>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsChecked" Value="True">
-                                            <Setter TargetName="Track" Property="Background" Value="#3DDC84"/>
-                                            <Trigger.EnterActions>
-                                                <BeginStoryboard>
-                                                    <Storyboard>
-                                                        <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="22" Duration="0:0:0.2">
-                                                            <DoubleAnimation.EasingFunction>
-                                                                <CubicEase EasingMode="EaseOut"/>
-                                                            </DoubleAnimation.EasingFunction>
-                                                        </DoubleAnimation>
-                                                    </Storyboard>
-                                                </BeginStoryboard>
-                                            </Trigger.EnterActions>
-                                            <Trigger.ExitActions>
-                                                <BeginStoryboard>
-                                                    <Storyboard>
-                                                        <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.2">
-                                                            <DoubleAnimation.EasingFunction>
-                                                                <CubicEase EasingMode="EaseOut"/>
-                                                            </DoubleAnimation.EasingFunction>
-                                                        </DoubleAnimation>
-                                                    </Storyboard>
-                                                </BeginStoryboard>
-                                            </Trigger.ExitActions>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </CheckBox.Template>
-                        </CheckBox>
-                    </Grid>
-
-                    <!-- 2.5 打开文件夹 -->
-                    <StackPanel Margin="0,0,0,32">
-                        <TextBlock Text="游戏文件夹" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                        <TextBlock Text="存档、模组、配置按账户隔离，位于 版本/accounts/账户ID/ 下" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6" TextWrapping="Wrap"/>
-                        <TextBlock Text="💡 温馨提示：不同游戏版本、不同账户的文件夹是分开的，请确认打开的是你当前使用的版本与账户。" FontSize="11" Foreground="#FFD47A" Margin="0,0,0,14" TextWrapping="Wrap"/>
-                        <WrapPanel>
-                            <Button Content="账户文件夹" Command="{Binding OpenAccountFolderCommand}" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE838;" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="存档 saves" Command="{Binding OpenSavesFolderCommand}" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE8B7;" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="模组 mods" Command="{Binding OpenModsFolderCommand}" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE9E9;" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="配置 config" Command="{Binding OpenConfigFolderCommand}" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE713;" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="游戏根目录" Command="{Binding OpenGameRootFolderCommand}" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE8DA;" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                        </WrapPanel>
+                    </Border>
+                    <!-- 下载 子卡片 -->
+                    <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="24" Margin="0,0,0,20">
+                        <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
+                                   Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="下载" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
                     </StackPanel>
-
                     <!-- 3. 最大下载线程数 -->
                     <Grid Margin="0,0,0,32">
                         <Grid.ColumnDefinitions>
@@ -183,7 +132,6 @@
                         </StackPanel>
                         <TextBox Grid.Column="1" Text="{Binding DownloadThreads, UpdateSourceTrigger=LostFocus}" Style="{StaticResource DarkTextBoxStyle}" Width="80" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" TextAlignment="Center"/>
                     </Grid>
-
                     <!-- 4. 国内镜像 -->
                     <Grid Margin="0,0,0,32">
                         <Grid.ColumnDefinitions>
@@ -238,7 +186,6 @@
                             </CheckBox.Template>
                         </CheckBox>
                     </Grid>
-
                     <!-- 5. 最大内存分配 -->
                     <Grid Margin="0,0,0,32">
                         <Grid.ColumnDefinitions>
@@ -251,7 +198,95 @@
                         </StackPanel>
                         <TextBox Grid.Column="1" Text="{Binding MaxMemoryMB, UpdateSourceTrigger=LostFocus}" Style="{StaticResource DarkTextBoxStyle}" Width="100" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" TextAlignment="Center"/>
                     </Grid>
-
+                        </StackPanel>
+                    </Border>
+                    <!-- 游戏 子卡片 -->
+                    <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="24" Margin="0,0,0,20">
+                        <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <TextBlock Text="&#xE7FC;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
+                                   Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="游戏" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    </StackPanel>
+                    <!-- 2.5 打开文件夹 -->
+                    <StackPanel Margin="0,0,0,32">
+                        <TextBlock Text="游戏文件夹" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="存档、模组、配置按账户隔离，位于 版本/accounts/账户ID/ 下" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                        <TextBlock Text="💡 温馨提示：不同游戏版本、不同账户的文件夹是分开的，请确认打开的是你当前使用的版本与账户。" FontSize="11" Foreground="#FFD47A" Margin="0,0,0,14" TextWrapping="Wrap"/>
+                        <WrapPanel>
+                            <Button Content="账户文件夹" Command="{Binding OpenAccountFolderCommand}" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE838;" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="存档 saves" Command="{Binding OpenSavesFolderCommand}" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE8B7;" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="模组 mods" Command="{Binding OpenModsFolderCommand}" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE9E9;" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="配置 config" Command="{Binding OpenConfigFolderCommand}" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE713;" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="游戏根目录" Command="{Binding OpenGameRootFolderCommand}" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE8DA;" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                        </WrapPanel>
+                    </StackPanel>
+                    <!-- 2. 版本隔离 -->
+                    <Grid Margin="0,0,0,32">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
+                            <TextBlock Text="版本隔离" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock Text="将存档、模组和配置文件独立保存在各自版本目录下" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" IsChecked="{Binding EnableVersionIsolation}" VerticalAlignment="Center">
+                            <CheckBox.Template>
+                                <ControlTemplate TargetType="CheckBox">
+                                    <Border x:Name="Track" Width="48" Height="26" CornerRadius="13">
+                                        <Border.Background>
+                                            <SolidColorBrush Color="#3A3D44"/>
+                                        </Border.Background>
+                                        <Border x:Name="Thumb" Width="22" Height="22" Background="White" CornerRadius="11" HorizontalAlignment="Left" Margin="2,0,0,0" RenderTransformOrigin="0.5,0.5">
+                                            <Border.RenderTransform>
+                                                <TranslateTransform X="0"/>
+                                            </Border.RenderTransform>
+                                        </Border>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Track" Property="Background" Value="#3DDC84"/>
+                                            <Trigger.EnterActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="22" Duration="0:0:0.2">
+                                                            <DoubleAnimation.EasingFunction>
+                                                                <CubicEase EasingMode="EaseOut"/>
+                                                            </DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.EnterActions>
+                                            <Trigger.ExitActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.2">
+                                                            <DoubleAnimation.EasingFunction>
+                                                                <CubicEase EasingMode="EaseOut"/>
+                                                            </DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.ExitActions>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </CheckBox.Template>
+                        </CheckBox>
+                    </Grid>
+                        </StackPanel>
+                    </Border>
+                    <!-- 应用 子卡片 -->
+                    <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="24" Margin="0,0,0,20">
+                        <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <TextBlock Text="&#xE71D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
+                                   Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="应用" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    </StackPanel>
                     <!-- 7. 窗口背景材质 -->
                     <StackPanel Margin="0,0,0,16">
                         <TextBlock Text="窗口背景" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
@@ -282,7 +317,6 @@
                                        Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="260"/>
                         </StackPanel>
                     </StackPanel>
-
                     <!-- 8. 检查更新（效果1：描边闪现 + 高斯模糊 + 中间图标浮现） -->
                     <StackPanel Margin="0,0,0,8">
                         <TextBlock Text="关于与更新" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
@@ -464,6 +498,8 @@
                             </Popup>
                         </Grid>
                     </StackPanel>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
         </Border>
