@@ -381,11 +381,24 @@
 
                                 <!-- 4项上拉菜单 -->
                                 <Popup x:Name="UpdateModePopup" PlacementTarget="{Binding ElementName=UpdateModeBtn}"
-                                       Placement="Top" HorizontalOffset="0" VerticalOffset="-4" StaysOpen="False"
+                                       Placement="Top" HorizontalOffset="-96" VerticalOffset="-8" StaysOpen="False"
                                        AllowsTransparency="True" IsOpen="{Binding IsUpdateMenuOpen, Mode=TwoWay}" PopupAnimation="None">
                                     <Border Background="#1E2025" BorderBrush="{StaticResource CardBorderBrush}"
                                             BorderThickness="1" CornerRadius="8" Width="260" Padding="6" RenderTransformOrigin="0.5,1">
+                                        <Border.RenderTransform><TranslateTransform Y="20"/></Border.RenderTransform>
                                         <Border.Effect><DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.5" Color="Black"/></Border.Effect>
+                                        <Border.Triggers>
+                                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.2"/>
+                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="20" To="0" Duration="0:0:0.25">
+                                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </EventTrigger>
+                                        </Border.Triggers>
                                         <StackPanel>
                                             <Button Command="{Binding SetUpdateModeCommand}" CommandParameter="Auto" Margin="0,0,0,4" Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand">
                                                 <Button.Template>
