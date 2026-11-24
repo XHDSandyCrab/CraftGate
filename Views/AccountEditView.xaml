@@ -177,6 +177,53 @@
                 </Button>
             </Grid>
         </DataTemplate>
+
+        <!-- 鞘翅卡片：与披风卡片完全同款（3D角色穿该鞘翅，选中放大），无黑底 -->
+        <DataTemplate x:Key="ElytraCardTemplate">
+            <Grid Width="110" Height="138" VerticalAlignment="Bottom" Margin="0,0,8,4">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="RenderTransformOrigin" Value="0.5,1"/>
+                        <Setter Property="RenderTransform">
+                            <Setter.Value><ScaleTransform ScaleX="1" ScaleY="1"/></Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.28" Duration="0:0:0.22"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.28" Duration="0:0:0.22"/>
+                                    </Storyboard></BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.16"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.16"/>
+                                    </Storyboard></BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Button Command="{Binding DataContext.PickElytraCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                        CommandParameter="{Binding}" Cursor="Hand" Background="Transparent" BorderThickness="0"
+                        VerticalAlignment="Bottom" HorizontalAlignment="Center">
+                    <Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Button.Template>
+                    <StackPanel VerticalAlignment="Bottom">
+                        <controls:SkinPreview3D Skin="{Binding ModelSkin}"
+                                                Elytra="{Binding ElytraImage}"
+                                                ShowBack="True"
+                                                Animate="{Binding IsSelected}"
+                                                AutoActivate="True"
+                                                Width="100" Height="100"/>
+                        <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
+                                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" MaxWidth="104"/>
+                        <TextBlock Text="{Binding Source}" FontSize="9" Foreground="{StaticResource TextMutedBrush}"
+                                   HorizontalAlignment="Center" Margin="0,1,0,0"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </DataTemplate>
     </UserControl.Resources>
 
     <Grid Margin="40">
@@ -744,39 +791,8 @@
 
                             <!-- 鞘翅网站（skinmc） -->
                             <StackPanel Visibility="{Binding IsOnlineElytraTab, Converter={StaticResource BoolToVis}}">
-                                <ItemsControl ItemsSource="{Binding ElytraLibrary}">
+                                <ItemsControl ItemsSource="{Binding ElytraLibrary}" ItemTemplate="{StaticResource ElytraCardTemplate}">
                                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Button Command="{Binding DataContext.PickElytraCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                    CommandParameter="{Binding}" Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                                    Margin="0,0,12,12" Padding="0">
-                                                <Button.Template>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border x:Name="CardBg" Background="#141820" BorderBrush="Transparent"
-                                                                BorderThickness="2" CornerRadius="10" Padding="8">
-                                                            <StackPanel Width="110">
-                                                                <controls:SkinPreview3D Skin="{Binding ModelSkin}"
-                                                                                        Elytra="{Binding ElytraImage}"
-                                                                                        ShowBack="True" AutoActivate="True"
-                                                                                        Width="100" Height="100"/>
-                                                                <TextBlock Text="{Binding Name}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"
-                                                                           TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                                                            </StackPanel>
-                                                        </Border>
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="CardBg" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                            </Trigger>
-                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                                <Setter TargetName="CardBg" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                            </DataTrigger>
-                                                        </ControlTemplate.Triggers>
-                                                    </ControlTemplate>
-                                                </Button.Template>
-                                            </Button>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </StackPanel>
                         </StackPanel>
