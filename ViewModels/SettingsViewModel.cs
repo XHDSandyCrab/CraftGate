@@ -33,6 +33,8 @@ namespace CraftGate.ViewModels
     // 版本隔离切换时选择的版本项（单选，带实例图标）
     public class VersionChoiceItem : ViewModelBase
     {
+        private readonly Action _onSelectionChanged;
+        public VersionChoiceItem(Action onSelectionChanged = null) { _onSelectionChanged = onSelectionChanged; }
         public string Version { get; set; }
         public string DisplayName { get; set; }
         public ImageSource IconImage { get; set; }
@@ -40,7 +42,10 @@ namespace CraftGate.ViewModels
         public bool IsSelected
         {
             get => _isSelected;
-            set => Set(ref _isSelected, value);
+            set
+            {
+                if (Set(ref _isSelected, value)) _onSelectionChanged?.Invoke();
+            }
         }
     }
 
@@ -168,7 +173,7 @@ namespace CraftGate.ViewModels
                         string v = Path.GetFileName(dir);
                         if (!File.Exists(Path.Combine(dir, $"{v}.json"))) continue;
                         var meta = InstanceMetaService.Load(dir);
-                        list.Add(new VersionChoiceItem
+                        list.Add(new VersionChoiceItem(() => NotifySelectionChanged())
                         {
                             Version = v,
                             DisplayName = !string.IsNullOrWhiteSpace(meta?.Name) ? meta.Name : v,
@@ -189,11 +194,17 @@ namespace CraftGate.ViewModels
             IsVersionSelectOpen = true;
         }
 
+        // 勾选框直接点击时也会走这里，刷新"已选：xxx"和确认按钮显隐
+        private void NotifySelectionChanged()
+        {
+            OnPropertyChanged(nameof(SelectedVersionName));
+            OnPropertyChanged(nameof(HasSelectedVersion));
+        }
+
         private void SelectVersion(string version)
         {
             foreach (var v in VersionChoices) v.IsSelected = v.Version == version;
-            OnPropertyChanged(nameof(SelectedVersionName));
-            OnPropertyChanged(nameof(HasSelectedVersion));
+            NotifySelectionChanged();
         }
 
         // 迁移进度状态（弹窗内显示）
