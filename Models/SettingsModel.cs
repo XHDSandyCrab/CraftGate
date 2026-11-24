@@ -26,9 +26,12 @@
         // ===== 更新相关 =====
         // GitHub 仓库 owner/repo（如 "owner/repo"），用于检查更新。留空则用内置默认。
         public string UpdateRepo { get; set; } = "";
-        // 是否启动时自动检查更新
+        // 是否启动时自动检查更新（旧字段，保留兼容；新逻辑看 UpdateMode）
         public bool AutoUpdate { get; set; } = true;
-        // 暂停更新：只暂停"自动检查"，不阻止手动点"检查更新"
+        // 暂停更新：只暂停"自动检查"，不阻止手动点"检查更新"（旧字段，保留兼容）
         public bool PauseUpdate { get; set; } = false;
+        // 更新模式：Auto=有新版本自动更新 / NotifyOnly=有新版本仅通知 /
+        // ForceOnly=仅在要求强制更新时更新 / Paused=暂停更新
+        public string UpdateMode { get; set; } = "Auto";
     }
 }

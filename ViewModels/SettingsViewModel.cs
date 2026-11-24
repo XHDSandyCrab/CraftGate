@@ -350,22 +350,59 @@ namespace CraftGate.ViewModels
             get => _isUpdateMenuOpen;
             set => Set(ref _isUpdateMenuOpen, value);
         }
-
-        // 自动更新 / 暂停更新（暂停只停自动检查，不阻止手动检查）
-        public bool IsAutoUpdate
+        // 检查更新按钮的进度状态（MorphProgressButton）
+        private bool _isCheckingUpdate;
+        public bool IsCheckingUpdate
         {
-            get => !ConfigManager.Settings.PauseUpdate;
+            get => _isCheckingUpdate;
+            set => Set(ref _isCheckingUpdate, value);
+        }
+        private int _updateCheckProgress;
+        public int UpdateCheckProgress
+        {
+            get => _updateCheckProgress;
+            set => Set(ref _updateCheckProgress, value);
+        }
+
+        // 更新模式：Auto / NotifyOnly / ForceOnly / Paused
+        public string UpdateMode
+        {
+            get => string.IsNullOrEmpty(ConfigManager.Settings.UpdateMode) ? "Auto" : ConfigManager.Settings.UpdateMode;
             set
             {
-                ConfigManager.Settings.PauseUpdate = !value;
-                ConfigManager.Settings.AutoUpdate = value;
+                ConfigManager.Settings.UpdateMode = value;
                 ConfigManager.Save();
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(UpdateStatusText));
+                RaiseUpdateChanged();
             }
         }
-        public bool IsPausedUpdate => ConfigManager.Settings.PauseUpdate;
-        public string UpdateStatusText => ConfigManager.Settings.PauseUpdate ? "更新已暂停（手动检查仍可用）" : "自动更新已开启";
+        // 状态文字（设置页左侧一行显示）
+        public string UpdateStatusText
+        {
+            get
+            {
+                switch (UpdateMode)
+                {
+                    case "NotifyOnly": return "有新版本仅通知，不自动下载";
+                    case "ForceOnly": return "仅在要求强制更新时自动更新";
+                    case "Paused": return "更新已暂停（手动检查仍可用）";
+                    default: return "有新版本自动更新";
+                }
+            }
+        }
+        private void RaiseUpdateChanged()
+        {
+            OnPropertyChanged(nameof(UpdateMode));
+            OnPropertyChanged(nameof(UpdateStatusText));
+            OnPropertyChanged(nameof(IsAutoUpdate));
+            OnPropertyChanged(nameof(IsPausedUpdate));
+        }
+        // 兼容旧绑定
+        public bool IsAutoUpdate
+        {
+            get => UpdateMode == "Auto";
+            set => UpdateMode = value ? "Auto" : "NotifyOnly";
+        }
+        public bool IsPausedUpdate => UpdateMode == "Paused";
 
         // 更新源仓库（owner/repo）
         public string UpdateRepo
@@ -401,41 +438,46 @@ namespace CraftGate.ViewModels
             ToggleUpdateMenuCommand = new RelayCommand(_ => IsUpdateMenuOpen = !IsUpdateMenuOpen);
             SetUpdateModeCommand = new RelayCommand(param =>
             {
-                // 参数 true=自动更新，false=暂停更新（XAML 传的是字符串 "True"/"False"）
-                bool auto;
-                if (param is bool b) auto = b;
-                else if (param is string str) auto = string.Equals(str, "True", StringComparison.OrdinalIgnoreCase);
-                else return;
+                string mode = param as string;
+                if (string.IsNullOrEmpty(mode)) return;
+                if (mode == "True") mode = "Auto";   // 兼容旧参数
+                if (mode == "False") mode = "Paused";
+                if (mode != "Auto" && mode != "NotifyOnly" && mode != "ForceOnly" && mode != "Paused") return;
 
-                IsAutoUpdate = auto;
+                UpdateMode = mode;
                 IsUpdateMenuOpen = false;
-                OnPropertyChanged(nameof(IsPausedUpdate));
+                string label = UpdateStatusText;
                 if (Application.Current.MainWindow is MainWindow mwMode)
-                    mwMode.ShowToastSuccess(auto ? "已开启自动更新" : "已暂停自动更新（手动检查仍可用）");
+                    mwMode.ShowToastSuccess("更新模式：" + label);
             });
 
             CheckUpdateCommand = new RelayCommand(async _ =>
             {
-                if (Application.Current.MainWindow is MainWindow mainWin)
-                    mainWin.ShowToast("检查更新", "正在连接更新服务器...");
-
-                var r = await UpdateService.CheckAsync();
-                if (!r.Success)
+                if (IsCheckingUpdate) return;
+                IsCheckingUpdate = true;
+                UpdateCheckProgress = 30;
+                try
                 {
-                    if (Application.Current.MainWindow is MainWindow mwErr)
-                        mwErr.ShowToastError("检查更新失败：" + (r.Error ?? "未知错误"));
-                    return;
+                    var r = await UpdateService.CheckAsync();
+                    UpdateCheckProgress = 100;
+                    if (!r.Success)
+                    {
+                        if (Application.Current.MainWindow is MainWindow mwErr)
+                            mwErr.ShowToastError("检查更新失败：" + (r.Error ?? "未知错误"));
+                        return;
+                    }
+                    if (r.HasUpdate)
+                    {
+                        if (Application.Current.MainWindow is MainWindow mwNew)
+                            mwNew.ShowUpdateDialog(r);
+                    }
+                    else
+                    {
+                        if (Application.Current.MainWindow is MainWindow mwOk)
+                            mwOk.ShowToastSuccess($"已是最新版本 v{UpdateService.CurrentVersion}");
+                    }
                 }
-                if (r.HasUpdate)
-                {
-                    if (Application.Current.MainWindow is MainWindow mwNew)
-                        mwNew.ShowUpdateDialog(r);
-                }
-                else
-                {
-                    if (Application.Current.MainWindow is MainWindow mwOk)
-                        mwOk.ShowToastSuccess($"已是最新版本 v{UpdateService.CurrentVersion}");
-                }
+                finally { IsCheckingUpdate = false; UpdateCheckProgress = 0; }
             });
 
             // 打开账户/游戏数据文件夹

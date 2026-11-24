@@ -49,8 +49,13 @@ namespace CraftGate
             Loaded += async (_, __) =>
             {
                 ShowPage("launch");
-                // 自动更新：仅在"自动更新开启且未暂停"时静默检查；暂停只影响这里，手动检查不受限。
-                if (CraftGate.Services.ConfigManager.Settings.AutoUpdate && !CraftGate.Services.ConfigManager.Settings.PauseUpdate)
+                // 更新模式：Auto/NotifyOnly/ForceOnly/Paused；手动检查始终可用。
+                string updateMode = CraftGate.Services.ConfigManager.Settings.UpdateMode ?? "Auto";
+                // 兼容旧配置：没设过UpdateMode时按旧AutoUpdate/PauseUpdate换算
+                if (string.IsNullOrEmpty(CraftGate.Services.ConfigManager.Settings.UpdateMode))
+                    updateMode = CraftGate.Services.ConfigManager.Settings.PauseUpdate ? "Paused"
+                               : (CraftGate.Services.ConfigManager.Settings.AutoUpdate ? "Auto" : "NotifyOnly");
+                if (updateMode != "Paused")
                 {
                     var autoCheckTask = System.Threading.Tasks.Task.Run(async () =>
                     {
@@ -58,7 +63,22 @@ namespace CraftGate
                         var r = await CraftGate.Services.UpdateService.CheckAsync();
                         // 失败/无更新：完全静默，不弹任何错误通知
                         if (r.Success && r.HasUpdate)
-                            Dispatcher.Invoke(() => ShowUpdateDialog(r));
+                        {
+                            Dispatcher.Invoke(() =>
+                            {
+                                if (updateMode == "NotifyOnly")
+                                {
+                                    // 仅通知：Toast 提示，不弹更新窗
+                                    ShowToast("发现新版本", $"v{r.LatestVersion} 已发布，可到设置页手动更新");
+                                }
+                                else if (updateMode == "ForceOnly" && !r.IsMandatory)
+                                {
+                                    // 仅强制时更新：非强制版本静默忽略
+                                }
+                                else
+                                    ShowUpdateDialog(r); // Auto 或 强制更新
+                            });
+                        }
                     });
                 }
             };
