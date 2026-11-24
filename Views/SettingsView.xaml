@@ -468,21 +468,55 @@
             </ScrollViewer>
         </Border>
 
-        <!-- 关闭版本隔离时的版本选择弹窗（单选，样式仿资源下载依赖确认弹窗） -->
+        <!-- 版本隔离切换时的版本选择弹窗（单选，平滑淡入+缩放动画） -->
         <Grid Background="#B0000000" Panel.ZIndex="100">
             <Grid.Style>
                 <Style TargetType="Grid">
                     <Setter Property="Visibility" Value="Collapsed"/>
+                    <Setter Property="Opacity" Value="0"/>
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsVersionSelectOpen}" Value="True">
                             <Setter Property="Visibility" Value="Visible"/>
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.22">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </Grid.Style>
             <Border Background="{StaticResource CardBackgroundBrush}" Width="460" MaxHeight="560"
                     CornerRadius="12" VerticalAlignment="Center" HorizontalAlignment="Center"
-                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                    RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                </Border.RenderTransform>
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsVersionSelectOpen}" Value="True">
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="0.92" To="1" Duration="0:0:0.25">
+                                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.92" To="1" Duration="0:0:0.25">
+                                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
                 <Grid Margin="24">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -495,27 +529,37 @@
                         <TextBlock Text="&#xE7F1;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                    FontSize="20" Foreground="{StaticResource AccentBrush}"
                                    VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <TextBlock Text="关闭版本隔离" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="{Binding IsolationDialogTitle}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
                     </StackPanel>
-                    <TextBlock Grid.Row="1" Text="关闭后数据不再按版本隔离，请选择以哪个版本为准（只能选一项）："
+                    <TextBlock Grid.Row="1" Text="{Binding IsolationDialogHint}"
                                FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,20" TextWrapping="Wrap"/>
 
                     <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" MaxHeight="340" Margin="0,0,0,20">
                         <ItemsControl ItemsSource="{Binding VersionChoices}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#1AFFFFFF" CornerRadius="8" Margin="0,0,0,10" Padding="16"
+                                    <Border Background="#1AFFFFFF" CornerRadius="8" Margin="0,0,0,10" Padding="12,16"
                                             Cursor="Hand" MouseLeftButtonUp="VersionChoice_Click" Tag="{Binding Version}">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <CheckBox IsChecked="{Binding IsSelected}" IsHitTestVisible="False"
-                                                      VerticalAlignment="Center" Margin="0,0,16,0"
+                                            <!-- 版本实例图标（草方块/自定义图标） -->
+                                            <Image Source="{Binding IconImage}" Width="32" Height="32"
+                                                   Stretch="Uniform" Margin="0,0,14,0"
+                                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding DisplayName}" FontSize="14"
+                                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="{Binding Version}" FontSize="10"
+                                                           Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <!-- 勾选框放右边，保留 MaterialDesign 自带涟漪动画 -->
+                                            <CheckBox Grid.Column="2" IsChecked="{Binding IsSelected}"
+                                                      VerticalAlignment="Center"
                                                       Style="{StaticResource AppCheckBoxStyle}"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding Version}" FontSize="14"
-                                                       Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -542,11 +586,21 @@
                         <TextBlock Text="{Binding SelectedVersionName, StringFormat=已选：{0}}"
                                    FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
                         <Button Grid.Column="1" Content="取消" Command="{Binding CancelCloseIsolationCommand}"
-                                Width="80" Height="36" Margin="0,0,12,0"
+                                Width="80" Height="36" Margin="0,0,12,0" Tag="&#xE711;"
                                 Style="{StaticResource SubtleHoverButtonStyle}"/>
-                        <Button Grid.Column="2" Content="确认关闭" Command="{Binding ConfirmCloseIsolationCommand}"
-                                Width="100" Height="36" Style="{StaticResource SubtleHoverButtonStyle}"
-                                Background="{StaticResource AccentBrush}"/>
+                        <!-- 未勾选版本时不显示确认按钮（带图标悬浮效果） -->
+                        <Button Grid.Column="2" Content="{Binding IsolationConfirmText}" Command="{Binding ConfirmCloseIsolationCommand}"
+                                Width="100" Height="36" Tag="&#xE73E;">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource SubtleHoverButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasSelectedVersion}" Value="False">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
                     </Grid>
 
                     <!-- 迁移中：进度条 + 状态文字 -->
