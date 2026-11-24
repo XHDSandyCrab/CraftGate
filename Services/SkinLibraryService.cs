@@ -43,6 +43,22 @@ namespace CraftGate.Services
         public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value); }
     }
 
+    /// <summary>鞘翅条目（和披风共用 64x32 图集，鞘翅占 x22-45）。</summary>
+    public class ElytraEntry : ViewModelBase
+    {
+        public string Name { get; set; }
+        public string TexturePath { get; set; }
+        public ImageSource PreviewImage { get; set; }
+        // 原始鞘翅图（64x32），供 3D 预览
+        private ImageSource _elytraImage;
+        public ImageSource ElytraImage { get => _elytraImage; set => Set(ref _elytraImage, value); }
+        private ImageSource _modelSkin;
+        public ImageSource ModelSkin { get => _modelSkin; set => Set(ref _modelSkin, value); }
+        public string Source { get; set; } = "本地";
+        private bool _isSelected;
+        public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value); }
+    }
+
     /// <summary>
     /// 皮肤库：内置精选皮肤 + 在线皮肤站（minecraftskins.com），失败自动回退内置。
     /// 披风：内置示例 + 可选在线。
@@ -288,6 +304,70 @@ namespace CraftGate.Services
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine("skinmc 披风站扫描失败: " + ex.Message);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// 联网扫描 skinmc 鞘翅（站里鞘翅归在 cape 分类，搜 elytra 关键词）。
+        /// 列表 /s?search=elytra&amp;tab=capes → /cape/{id}；原图 /capes/{id}/download（带 Referer 才给64x32原图）。
+        /// </summary>
+        public static async Task<List<ElytraEntry>> ScanOnlineElytrasAsync(int page = 1,
+            Action<ElytraEntry> onItem = null, int maxCount = 12)
+        {
+            var result = new List<ElytraEntry>();
+            string cacheDir = Path.Combine(PathManager.SkinsCacheDir, "library", "elytras");
+            Directory.CreateDirectory(cacheDir);
+            try
+            {
+                string html = await _http.GetStringAsync($"https://skinmc.net/s?search=elytra&tab=capes&page={page}").ConfigureAwait(false);
+                var ids = new List<string>();
+                foreach (System.Text.RegularExpressions.Match m in
+                    System.Text.RegularExpressions.Regex.Matches(html, @"/cape/(\d+)"))
+                {
+                    string id = m.Groups[1].Value;
+                    if (!ids.Contains(id)) ids.Add(id);
+                    if (ids.Count >= maxCount) break;
+                }
+
+                // 并行下载（6路），和皮肤站一样避免串行慢
+                using (var throttle = new System.Threading.SemaphoreSlim(6))
+                {
+                    var tasks = ids.Select(async id =>
+                    {
+                        await throttle.WaitAsync().ConfigureAwait(false);
+                        try
+                        {
+                            string file = Path.Combine(cacheDir, $"elytra_{id}.png");
+                            if (!File.Exists(file))
+                            {
+                                string dlUrl = $"https://skinmc.net/capes/{id}/download";
+                                using (var req = new HttpRequestMessage(HttpMethod.Get, dlUrl))
+                                {
+                                    req.Headers.Referrer = new Uri($"https://skinmc.net/cape/{id}");
+                                    var resp = await _http.SendAsync(req).ConfigureAwait(false);
+                                    byte[] data = await resp.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                                    if (data.Length < 24 || !(data[0] == 0x89 && data[1] == 'P' && data[2] == 'N' && data[3] == 'G')) return;
+                                    File.WriteAllBytes(file, data);
+                                }
+                            }
+                            var entry = new ElytraEntry
+                            {
+                                Name = $"skinmc elytra #{id}", TexturePath = file,
+                                Source = "skinmc", ElytraImage = LoadCapeImage(file)
+                            };
+                            lock (result) result.Add(entry);
+                            onItem?.Invoke(entry);
+                        }
+                        catch { }
+                        finally { throttle.Release(); }
+                    }).ToArray();
+                    await Task.WhenAll(tasks).ConfigureAwait(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("skinmc 鞘翅站扫描失败: " + ex.Message);
             }
             return result;
         }

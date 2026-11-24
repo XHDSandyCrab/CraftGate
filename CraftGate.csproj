@@ -98,6 +98,11 @@
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
+    <Reference Include="SixLabors.ImageSharp, Version=2.1.0.0, Culture=neutral, PublicKeyToken=d998eea7b14cab13, processorArchitecture=MSIL">
+      <HintPath>packages\SixLabors.ImageSharp.2.1.9\lib\net472\SixLabors.ImageSharp.dll</HintPath>
+      <Private>True</Private>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\System.Buffers.4.6.1\lib\net462\System.Buffers.dll</HintPath>
@@ -204,6 +209,7 @@
     <Compile Include="Services\SkinService.cs" />
     <Compile Include="Services\SkinHeadService.cs" />
     <Compile Include="Services\SkinLibraryService.cs" />
+    <Compile Include="Services\CapeElytraComposer.cs" />
     <Compile Include="Services\VersionService.cs" />
     <Compile Include="Services\UpdateService.cs" />
     <Compile Include="Services\UpdateInstaller.cs" />

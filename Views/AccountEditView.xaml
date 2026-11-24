@@ -662,6 +662,52 @@
                             </StackPanel>
                         </StackPanel>
                     </Border>
+
+                    <!-- 选择鞘翅（样式与披风一致，3D预览展开翅膀） -->
+                    <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                            CornerRadius="12" Padding="24" Margin="0,20,0,0">
+                        <StackPanel>
+                            <TextBlock Text="选择鞘翅" FontSize="16" FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                            <TextBlock Text="鞘翅与披风共用同一张纹理，选了不同款式会自动拼接图集" FontSize="12"
+                                       Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,16" TextWrapping="Wrap"/>
+
+                            <ItemsControl ItemsSource="{Binding ElytraLibrary}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Command="{Binding DataContext.PickElytraCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}" Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                                Margin="0,0,12,12" Padding="0">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="CardBg" Background="#141820" BorderBrush="Transparent"
+                                                            BorderThickness="2" CornerRadius="10" Padding="8">
+                                                        <StackPanel Width="110">
+                                                            <controls:SkinPreview3D Skin="{Binding ModelSkin}"
+                                                                                    Elytra="{Binding ElytraImage}"
+                                                                                    ShowBack="True" AutoActivate="True"
+                                                                                    Width="100" Height="100"/>
+                                                            <TextBlock Text="{Binding Name}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"
+                                                                       TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="CardBg" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                        </Trigger>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter TargetName="CardBg" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                        </DataTrigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
         </Border>

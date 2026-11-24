@@ -175,11 +175,18 @@ namespace CraftGate.Core.Game
                 {
                     Directory.CreateDirectory(capesDir);
                     File.Copy(localCapePath, capeTarget, true);
-                    logCallback?.Invoke("[披风] 披风已写入 CustomSkinLoader（低版本方案）");
+                    // 披风+鞘翅共用一张图集：同一张合成图也写到 elytras 路径，
+                    // 让 CSL 的 cape/elytra 两个字段都拿到完整图集（各自取对应区域）。
+                    string elytrasDir = Path.Combine(configDir, "LocalSkin", "elytras");
+                    Directory.CreateDirectory(elytrasDir);
+                    File.Copy(localCapePath, Path.Combine(elytrasDir, username + ".png"), true);
+                    logCallback?.Invoke("[披风] 披风/鞘翅图集已写入 CustomSkinLoader（低版本方案）");
                 }
                 else if (File.Exists(capeTarget))
                 {
                     File.Delete(capeTarget); // 无披风时清掉旧的
+                    string oldElytra = Path.Combine(configDir, "LocalSkin", "elytras", username + ".png");
+                    if (File.Exists(oldElytra)) File.Delete(oldElytra);
                 }
 
                 string configFile = Path.Combine(configDir, "CustomSkinLoader.json");

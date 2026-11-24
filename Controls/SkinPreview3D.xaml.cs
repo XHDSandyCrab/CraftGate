@@ -137,6 +137,21 @@ namespace CraftGate.Controls
             set => SetValue(CapeProperty, value);
         }
 
+        // 鞘翅纹理（64x32，鞘翅区域在 x22-45），展开在角色背后
+        public static readonly DependencyProperty ElytraProperty =
+            DependencyProperty.Register(nameof(Elytra), typeof(ImageSource), typeof(SkinPreview3D),
+                new PropertyMetadata(null, (d, e) =>
+                {
+                    var c = (SkinPreview3D)d;
+                    c._modelBuilt = false;
+                    if (c.IsActive) c.BuildModel();
+                }));
+        public ImageSource Elytra
+        {
+            get => (ImageSource)GetValue(ElytraProperty);
+            set => SetValue(ElytraProperty, value);
+        }
+
         // 站姿：正面朝向相机（不再侧身）
         private readonly AxisAngleRotation3D _sway =
             new AxisAngleRotation3D(new Vector3D(0, 1, 0), 0);
@@ -311,6 +326,11 @@ namespace CraftGate.Controls
                 if (capeBmp != null)
                     AddCape(root, capeBmp);
 
+                // ===== 鞘翅：展开的一对翅膀，披在角色背后（-Z）=====
+                var elytraBmp = Elytra as BitmapSource;
+                if (elytraBmp != null)
+                    AddElytra(root, elytraBmp);
+
                 // ===== 外衣（皮肤第二层）：64x64 皮肤才有，检测到非透明才渲染 =====
                 if (bmp.PixelHeight == 1280)
                 {
@@ -479,6 +499,52 @@ namespace CraftGate.Controls
                 return false;
             }
             catch { return false; }
+        }
+
+        // 鞘翅：展开的一对翅膀，复用 AddBox 逐面裁剪方案（稳定+清晰）。
+        // 鞘翅图是 64x32，图案在 x22-45；左翼用 x23-33，右翼用 x34-44（镜像对称图案）。
+        // 每片翅膀是薄长方体 10x15x0.5，挂在角色背后两侧，绕 Z 轴略微展开。
+        private static void AddElytra(Model3DGroup group, BitmapSource elytra)
+        {
+            try
+            {
+                double scale = elytra.PixelWidth / 64.0;
+                // 6面UV顺序[前,后,左,右,顶,底]；鞘翅图案主要在"外层"(后-Z面)
+                var uvsLeft = new[]
+                {
+                    new Rect(23,1,10,16), new Rect(23,1,10,16),  // 前/后都用外层图案
+                    new Rect(22,1,1,16),  new Rect(33,1,1,16),   // 左右侧边
+                    new Rect(23,0,10,1),  new Rect(23,0,10,1)    // 顶/底
+                };
+                var uvsRight = new[]
+                {
+                    new Rect(34,1,10,16), new Rect(34,1,10,16),
+                    new Rect(33,1,1,16),  new Rect(44,1,1,16),
+                    new Rect(34,0,10,1),  new Rect(34,0,10,1)
+                };
+
+                // 左翼：中心(-5, 0, -3.2)，右翼：中心(5, 0, -3.2)，略绕Z展开
+                AddElytraWing(group, uvsLeft, elytra, scale, new Point3D(-5.5, 0, -3.2), -12);
+                AddElytraWing(group, uvsRight, elytra, scale, new Point3D(5.5, 0, -3.2), 12);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("鞘翅渲染异常: " + ex.Message);
+            }
+        }
+
+        private static void AddElytraWing(Model3DGroup group, Rect[] uvs, BitmapSource bmp, double scale,
+            Point3D center, double zRotate)
+        {
+            var wing = new Model3DGroup();
+            AddBox(wing, center, 10, 15, 0.5, uvs, bmp, scale);
+            // 绕翅膀中心旋转：平移到中心→转Z→平移回
+            var t = new Transform3DGroup();
+            t.Children.Add(new TranslateTransform3D(-center.X, -center.Y, -center.Z));
+            t.Children.Add(new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(0, 0, 1), zRotate)));
+            t.Children.Add(new TranslateTransform3D(center.X, center.Y, center.Z));
+            wing.Transform = t;
+            group.Children.Add(wing);
         }
 
         private static void AddBox(Model3DGroup group, Point3D center, double w, double h, double d, Rect[] uvs, BitmapSource bmp, double scale, double expand = 0)

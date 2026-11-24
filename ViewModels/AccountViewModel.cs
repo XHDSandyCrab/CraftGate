@@ -270,6 +270,25 @@ namespace CraftGate.ViewModels
             get => _selectedCape;
             set { if (Set(ref _selectedCape, value) && value != null) ApplyCape(value); }
         }
+
+        // ===== 鞘翅库 =====
+        public System.Collections.ObjectModel.ObservableCollection<ElytraEntry> ElytraLibrary { get; }
+            = new System.Collections.ObjectModel.ObservableCollection<ElytraEntry>();
+        private ElytraEntry _selectedElytra;
+        public ElytraEntry SelectedElytra
+        {
+            get => _selectedElytra;
+            set
+            {
+                if (Set(ref _selectedElytra, value) && value != null)
+                {
+                    foreach (var e in ElytraLibrary) e.IsSelected = (e == value);
+                    ApplyElytra(value);
+                }
+            }
+        }
+        public ICommand PickElytraCommand { get; }
+
         public ICommand PickSkinCommand { get; }
         public ICommand PickCapeCommand { get; }
 
@@ -395,6 +414,10 @@ namespace CraftGate.ViewModels
                     foreach (var item in CapeLibrary) item.IsSelected = (item == c);
                     SelectedCape = c;
                 }
+            });
+            PickElytraCommand = new RelayCommand(param =>
+            {
+                if (param is ElytraEntry e) SelectedElytra = e;
             });
             CloseNoticeCommand = new RelayCommand(_ => CloseNotice());
             ConfirmNoticeCommand = new RelayCommand(_ => { var a = _noticeConfirmAction; CloseNotice(); a?.Invoke(); });
@@ -720,6 +743,20 @@ namespace CraftGate.ViewModels
                 RefreshCapeModelSkin();
                 UpdateCapePages();
             });
+
+            // 鞘翅库：和披风一样随取随用（首批12张，边下边显示）
+            if (ElytraLibrary.Count == 0)
+            {
+                var modelSkinRef = SelectedSkin?.SkinImage ?? SkinImage;
+                await SkinLibraryService.ScanOnlineElytrasAsync(1, e =>
+                {
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        e.ModelSkin = modelSkinRef;
+                        ElytraLibrary.Add(e);
+                    });
+                }).ConfigureAwait(false);
+            }
         }
 
         // 翻到末页时加载下一批披风（skinmc 下一页，12张=1显示页）
@@ -1019,14 +1056,47 @@ namespace CraftGate.ViewModels
             {
                 Directory.CreateDirectory(PathManager.SkinsCacheDir);
                 string internalPath = Path.Combine(PathManager.SkinsCacheDir, "user_cape.png");
-                File.Copy(cape.TexturePath, internalPath, true);
+                // 有已选鞘翅 → 用 ImageSharp 合成图集；没有则直接用披风原图
+                string elytraSrc = SelectedElytra != null && File.Exists(SelectedElytra.TexturePath)
+                    ? SelectedElytra.TexturePath : null;
+                bool composed = elytraSrc != null
+                    ? CapeElytraComposer.Compose(cape.TexturePath, elytraSrc, internalPath)
+                    : CopyFile(cape.TexturePath, internalPath);
+
+                if (!composed) { ShowNotice("应用披风失败：图集合成出错"); return; }
                 AccountService.CurrentAccount.CapePath = internalPath;
                 AccountService.Save();
                 CurrentCapeImage = LoadCapeImage(internalPath);
                 if (Application.Current.MainWindow is MainWindow mw)
-                    mw.ShowToastSuccess($"已选用披风：{cape.Name}");
+                    mw.ShowToastSuccess($"已选用披风：{cape.Name}" + (elytraSrc != null ? "（已合并鞘翅）" : ""));
             }
             catch (Exception ex) { ShowNotice("应用披风失败：" + ex.Message); }
+        }
+
+        // 选鞘翅：同样合成到 user_cape.png（披风区+鞘翅区）
+        private void ApplyElytra(ElytraEntry elytra)
+        {
+            if (elytra == null || !File.Exists(elytra.TexturePath)) return;
+            try
+            {
+                Directory.CreateDirectory(PathManager.SkinsCacheDir);
+                string internalPath = Path.Combine(PathManager.SkinsCacheDir, "user_cape.png");
+                string capeSrc = SelectedCape != null && File.Exists(SelectedCape.TexturePath)
+                    ? SelectedCape.TexturePath : null;
+                bool composed = CapeElytraComposer.Compose(capeSrc, elytra.TexturePath, internalPath);
+                if (!composed) { ShowNotice("应用鞘翅失败：图集合成出错"); return; }
+                AccountService.CurrentAccount.CapePath = internalPath;
+                AccountService.Save();
+                CurrentCapeImage = LoadCapeImage(internalPath);
+                if (Application.Current.MainWindow is MainWindow mw)
+                    mw.ShowToastSuccess($"已选用鞘翅：{elytra.Name}" + (capeSrc != null ? "（已合并披风）" : ""));
+            }
+            catch (Exception ex) { ShowNotice("应用鞘翅失败：" + ex.Message); }
+        }
+
+        private static bool CopyFile(string src, string dst)
+        {
+            try { File.Copy(src, dst, true); return true; } catch { return false; }
         }
 
         private static ImageSource LoadCapeImage(string path)
