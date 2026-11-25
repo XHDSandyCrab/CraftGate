@@ -137,12 +137,12 @@
                 </Border>
             </Grid>
         </Border>
-        <!-- 隐藏的 skinview3d 渲染引擎（单 WebView2，100x100 保持在窗口内以维持Chromium渲染；
-             移出窗口/缩到1x1都会让WebGL暂停导致快照失败。白块问题由代码里把控件移到主内容底层+裁剪处理） -->
-        <Border x:Name="HiddenRenderHost" Width="100" Height="100" IsHitTestVisible="False"
-                HorizontalAlignment="Left" VerticalAlignment="Top" Panel.ZIndex="-1"
-                Background="Transparent">
-            <wv2:WebView2 x:Name="SkinViewWebView" Width="100" Height="100"/>
+        <!-- skinview3d 渲染引擎：放右下角、半透明。Webview2原生HWND无法真正隐藏
+             (移出/1x1/裁剪都会让Chromium暂停渲染)，只能降低存在感；放角落不挡侧边栏。 -->
+        <Border x:Name="HiddenRenderHost" Width="64" Height="64" IsHitTestVisible="False"
+                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,6,6" Panel.ZIndex="-1"
+                Background="Transparent" Opacity="0.15">
+            <wv2:WebView2 x:Name="SkinViewWebView" Width="64" Height="64"/>
         </Border>
     </Grid>
 </Window>

@@ -31,8 +31,8 @@
 
   function createViewer() {
     if (viewer) return;
-    // 固定渲染分辨率 100x100：控件本体只有1x1(避免原生窗口漏出)，但WebGL离屏canvas按此尺寸渲染
-    var w = 100, h = 100;
+    // 渲染分辨率：控件64x64，canvas也用64(避免溢出视口)。snapshot仍是清晰PNG。
+    var w = 64, h = 64;
     canvas.width = w; canvas.height = h;
     viewer = new skinview3d.SkinViewer({
       canvas: canvas,
