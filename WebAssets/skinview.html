@@ -31,8 +31,8 @@
 
   function createViewer() {
     if (viewer) return;
-    // 渲染分辨率：控件64x64，canvas也用64(避免溢出视口)。snapshot仍是清晰PNG。
-    var w = 64, h = 64;
+    // 渲染分辨率100x100（Webview2需足够大才渲染WebGL），snapshot清晰
+    var w = 100, h = 100;
     canvas.width = w; canvas.height = h;
     viewer = new skinview3d.SkinViewer({
       canvas: canvas,
@@ -104,31 +104,76 @@
 
   // 批量渲染：一次传入多张，皮肤只load一次，全部渲染完一次性返回dataURL数组。
   // items格式：[{skin:"data:...", cape:"data:...", mode:"cape"}, ...]
-  window.renderBatch = async function (items) {
+  // 渲染完成回调：WebView2 1.0.3719 的ExecuteScriptAsync不支持await Promise(async函数返回{})，
+  // 所以渲染结果必须通过postMessage回传（带requestId匹配）。
+  function renderDone(requestId, dataUrls) {
+    if (window.chrome && window.chrome.webview)
+      window.chrome.webview.postMessage(JSON.stringify({ id: requestId, images: dataUrls }));
+  }
+
+  // 单张渲染（自检用）：结果通过postMessage回传
+  window.renderOne = function (requestId, skinUrl, capeUrl, mode) {
     createViewer();
-    if (!viewer) return '[]';
+    if (!viewer) { renderDone(requestId, [null]); return; }
+    var p = [];
+    if (skinUrl && skinUrl !== lastSkinUrl) { p.push(viewer.loadSkin(skinUrl)); lastSkinUrl = skinUrl; }
+    if (capeUrl && mode !== 'none') p.push(viewer.loadCape(capeUrl, { backEquipment: mode === 'elytra' ? 'elytra' : 'cape' }));
+    else p.push(viewer.loadCape(null));
+    Promise.all(p).then(function () {
+      viewer.playerObject.rotation.y = Math.PI - Math.PI / 6;
+      viewer.render();
+      renderDone(requestId, [canvas.toDataURL('image/png')]);
+    }).catch(function () { renderDone(requestId, [null]); });
+  };
+
+  // 批量渲染：皮肤只load一次，全部完成后一次性postMessage回传
+  // 动画帧渲染：启动Walking动画，推进t后渲染一帧。多次调用形成动画序列。
+  // frame参数=0..N-1，用 sin 模拟走路摆动幅度。
+  window.renderAnimFrame = function (requestId, skinUrl, capeUrl, mode, frame) {
+    createViewer();
+    if (!viewer) { renderDone(requestId, [null]); return; }
+    var p = [];
+    if (skinUrl && skinUrl !== lastSkinUrl) { p.push(viewer.loadSkin(skinUrl)); lastSkinUrl = skinUrl; }
+    if (capeUrl && mode !== 'none') p.push(viewer.loadCape(capeUrl, { backEquipment: mode === 'elytra' ? 'elytra' : 'cape' }));
+    else p.push(viewer.loadCape(null));
+    Promise.all(p).then(function () {
+      // 手动摆动四肢模拟走路（比引入animation类更可控，逐帧确定）
+      var phase = frame * Math.PI / 4;
+      var swing = Math.sin(phase) * 25;
+      var obj = viewer.playerObject;
+      if (obj.leftArm) obj.leftArm.rotation.x = swing * Math.PI / 180;
+      if (obj.rightArm) obj.rightArm.rotation.x = -swing * Math.PI / 180;
+      if (obj.leftLeg) obj.leftLeg.rotation.x = -swing * Math.PI / 180;
+      if (obj.rightLeg) obj.rightLeg.rotation.x = swing * Math.PI / 180;
+      obj.rotation.y = Math.PI - Math.PI / 6;
+      viewer.render();
+      renderDone(requestId, [canvas.toDataURL('image/png')]);
+    }).catch(function () { renderDone(requestId, [null]); });
+  };
+
+  window.renderBatch = function (requestId, items) {
+    createViewer();
+    if (!viewer) { renderDone(requestId, []); return; }
     var results = [];
-    for (var i = 0; i < items.length; i++) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) { renderDone(requestId, results); return; }
+      var it = items[i++];
       try {
-        var it = items[i];
         var p = [];
-        if (it.skin && it.skin !== lastSkinUrl) {
-          p.push(viewer.loadSkin(it.skin));
-          lastSkinUrl = it.skin;
-        }
+        if (it.skin && it.skin !== lastSkinUrl) { p.push(viewer.loadSkin(it.skin)); lastSkinUrl = it.skin; }
         if (it.cape && it.mode !== 'none')
           p.push(viewer.loadCape(it.cape, { backEquipment: it.mode === 'elytra' ? 'elytra' : 'cape' }));
         else
           p.push(viewer.loadCape(null));
-        await Promise.all(p);
-        viewer.playerObject.rotation.y = Math.PI - Math.PI / 6;
-        viewer.render();
-        results.push(canvas.toDataURL('image/png'));
-      } catch (e) {
-        results.push(null);
-      }
+        Promise.all(p).then(function () {
+          viewer.playerObject.rotation.y = Math.PI - Math.PI / 6;
+          viewer.render();
+          results.push(canvas.toDataURL('image/png'));
+        }).catch(function () { results.push(null); }).then(next);
+      } catch (e) { results.push(null); next(); }
     }
-    return JSON.stringify(results);
+    next();
   };
 
   // 调整尺寸

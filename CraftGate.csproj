@@ -221,6 +221,7 @@
     <Compile Include="Services\SkinLibraryService.cs" />
     <Compile Include="Services\CapeElytraComposer.cs" />
     <Compile Include="Services\SkinViewRenderService.cs" />
+    <Compile Include="Helpers\WebView2HwndHelper.cs" />
     <Compile Include="Services\VersionService.cs" />
     <Compile Include="Services\UpdateService.cs" />
     <Compile Include="Services\UpdateInstaller.cs" />

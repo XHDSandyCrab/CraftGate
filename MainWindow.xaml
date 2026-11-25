@@ -137,12 +137,12 @@
                 </Border>
             </Grid>
         </Border>
-        <!-- skinview3d 渲染引擎：放右下角、半透明。Webview2原生HWND无法真正隐藏
-             (移出/1x1/裁剪都会让Chromium暂停渲染)，只能降低存在感；放角落不挡侧边栏。 -->
-        <Border x:Name="HiddenRenderHost" Width="64" Height="64" IsHitTestVisible="False"
-                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,6,6" Panel.ZIndex="-1"
-                Background="Transparent" Opacity="0.15">
-            <wv2:WebView2 x:Name="SkinViewWebView" Width="64" Height="64"/>
+        <!-- skinview3d 渲染引擎：保持100x100(缩小/裁剪会让Chromium暂停WebGL)。
+             黑块由代码用Win32 layered window透明化+鼠标穿透隐藏，用户看不到也点不到。 -->
+        <Border x:Name="HiddenRenderHost" Width="100" Height="100" IsHitTestVisible="False"
+                HorizontalAlignment="Left" VerticalAlignment="Top" Panel.ZIndex="-1"
+                Background="Transparent">
+            <wv2:WebView2 x:Name="SkinViewWebView" Width="100" Height="100"/>
         </Border>
     </Grid>
 </Window>

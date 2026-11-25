@@ -8,40 +8,37 @@ using System.Windows;
 using System.Windows.Media.Imaging;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
+using Newtonsoft.Json;
 
 namespace CraftGate.Services
 {
     /// <summary>
     /// 基于 skinview3d(Three.js) 的皮肤/披风/鞘翅渲染服务。
-    /// 单 WebView2 实例 = 单 WebGL 上下文，避免多实例内存爆炸；
-    /// 渲染请求串行入队处理（渲染个数同步），渲染完导出 PNG 快照缓存。
+    /// 单 WebView2 = 单 WebGL 上下文；渲染请求串行入队；结果通过 postMessage+requestId 回传。
+    /// 注意：WebView2 1.0.3719 的 ExecuteScriptAsync 不支持 await Promise(async 函数返回 {})，
+    ///       所以渲染结果必须走 WebMessage 回调。
     /// </summary>
     public static class SkinViewRenderService
     {
         private static WebView2 _webView;
         private static bool _initialized;
         private static readonly SemaphoreSlim _renderLock = new SemaphoreSlim(1, 1);
-        private static TaskCompletionSource<bool> _renderSignal;
+        private static readonly ConcurrentDictionary<int, TaskCompletionSource<List<string>>> _pending =
+            new ConcurrentDictionary<int, TaskCompletionSource<List<string>>>();
+        private static int _nextRequestId = 1;
         private static string _webAssetsDir;
 
-        // 快照缓存：key = skin路径|cape路径|mode
         private static readonly ConcurrentDictionary<string, BitmapImage> _cache =
             new ConcurrentDictionary<string, BitmapImage>();
 
-        /// <summary>在 UI 线程初始化 WebView2 渲染引擎（用 MainWindow 里的宿主控件）。
-        /// 注意：WebView2 必须保持在主窗口内且可见(100x100)，移出屏幕/缩到1x1都会让
-        /// Chromium 暂停 WebGL 渲染导致快照失败。左上角小块由深色HTML背景减轻视觉冲击。</summary>
         public static async Task InitAsync(WebView2 webView)
         {
             if (_initialized) return;
             try
             {
                 Application.Current.Dispatcher.VerifyAccess();
-
                 _webAssetsDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "WebAssets");
                 Directory.CreateDirectory(_webAssetsDir);
-
-                // 确保 bundle 和 html 存在（开发目录没有就拷贝）
                 CopyResourceIfMissing("skinview3d.bundle.js");
                 CopyResourceIfMissing("skinview.html");
 
@@ -53,167 +50,173 @@ namespace CraftGate.Services
                 var env = await CoreWebView2Environment.CreateAsync(null, userData);
                 await _webView.EnsureCoreWebView2Async(env);
 
-                // 虚拟路径映射，让 HTML 能离线加载 bundle.js
                 _webView.CoreWebView2.SetVirtualHostNameToFolderMapping(
                     "craftgate.local", _webAssetsDir, CoreWebView2HostResourceAccessKind.Allow);
 
+                // 统一消息处理：渲染结果带 id 回传，唤醒对应等待者
                 _webView.CoreWebView2.WebMessageReceived += (s, e) =>
                 {
-                    string msg = e.WebMessageAsJson?.Trim('"') ?? "";
-                    if (msg == "rendered" || msg.StartsWith("error:"))
+                    try
                     {
-                        var tcs = _renderSignal;
-                        if (tcs != null && !tcs.Task.IsCompleted) tcs.TrySetResult(true);
+                        string msg = e.WebMessageAsJson;
+                        if (string.IsNullOrEmpty(msg)) return;
+                        // 简单消息：ready / rendered / error:xxx
+                        if (msg == "\"ready\"" || msg == "\"rendered\"" || msg.StartsWith("\"error:"))
+                        {
+                            Log("webmsg: " + msg);
+                            return;
+                        }
+                        // 渲染结果：msg可能被JSON二次编码("{\"id\":...}")，先解成字符串再解析对象
+                        string inner = msg;
+                        if (msg.TrimStart().StartsWith("\""))
+                        {
+                            try { inner = JsonConvert.DeserializeObject<string>(msg); } catch { }
+                        }
+                        var obj = JsonConvert.DeserializeObject<RenderResult>(inner);
+                        if (obj == null) return;
+                        if (_pending.TryRemove(obj.id, out var tcs))
+                            tcs.TrySetResult(obj.images ?? new List<string>());
                     }
+                    catch (Exception ex) { Log("消息解析失败: " + ex.Message); }
                 };
 
                 _webView.Source = new Uri("https://craftgate.local/skinview.html");
                 _webView.NavigationCompleted += async (s, e) =>
                 {
                     if (!e.IsSuccess) return;
-                    var initResult = await _webView.ExecuteScriptAsync("window.init()");
-                    Log("window.init() => " + initResult);
+                    await _webView.ExecuteScriptAsync("window.init()");
                 };
 
                 _initialized = true;
                 Log("初始化成功");
+
+                // 延迟：等Chromium子窗口创建后透明化(WS_EX_LAYERED alpha=0)，并自检
+                _ = Task.Run(async () =>
+                {
+                    await Task.Delay(2500);
+                    await RunOnUI(() =>
+                    {
+                        int n = CraftGate.Helpers.WebView2HwndHelper.Hide(Application.Current.MainWindow);
+                        Log("HWND透明化: " + n + " 个窗口");
+                    });
+                    // 自检：渲染一张真实图，确认透明化后WebGL仍工作
+                    string t = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "skins", "Steve.png");
+                    var img = await RenderInternalAsync(null, t, "none");
+                    Log("透明化后自检: " + (img != null ? "OK" : "失败"));
+                });
             }
             catch (Exception ex)
             {
                 Log("初始化失败: " + ex.Message);
-                System.Diagnostics.Debug.WriteLine("skinview3d 渲染服务初始化失败: " + ex.Message);
                 _initialized = false;
             }
         }
 
+        private class RenderResult { public int id { get; set; } public List<string> images { get; set; } }
+
+        private static async Task RunOnUI(Action a)
+        {
+            if (Application.Current.Dispatcher.CheckAccess()) a();
+            else await Application.Current.Dispatcher.InvokeAsync(a);
+        }
+
         private static void Log(string msg)
         {
-            try
-            {
-                string p = Path.Combine(Path.GetTempPath(), "CraftGate_skinview.log");
-                File.AppendAllText(p, $"{DateTime.Now:HH:mm:ss} {msg}\n");
-            }
+            try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "CraftGate_skinview.log"), $"{DateTime.Now:HH:mm:ss} {msg}\n"); }
             catch { }
         }
 
         private static void CopyResourceIfMissing(string fileName)
         {
-            // 资源文件随源码放 WebAssets 目录；发布时由 csproj 复制到输出目录
             string dest = Path.Combine(_webAssetsDir, fileName);
             if (File.Exists(dest)) return;
-            // 从 exe 目录下的 WebAssets 找（发布时已复制）
             string src = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "WebAssets", fileName);
             if (File.Exists(src) && !string.Equals(src, dest, StringComparison.OrdinalIgnoreCase))
                 File.Copy(src, dest, true);
         }
 
-        /// <summary>
-        /// 渲染皮肤+背部装备，返回 PNG 快照。mode: cape / elytra。
-        /// 串行处理 + 缓存，线程安全。
-        /// </summary>
+        /// <summary>单张渲染（供外部/自检用）。</summary>
         public static async Task<BitmapImage> RenderAsync(string skinPath, string capePath, string mode)
+            => await RenderInternalAsync(skinPath, capePath, mode);
+
+        private static async Task<BitmapImage> RenderInternalAsync(string skinPath, string capePath, string mode)
         {
             string key = $"{skinPath}|{capePath}|{mode}";
             if (_cache.TryGetValue(key, out var cached)) return cached;
-
-            if (!_initialized || _webView == null) return null;
-            await _renderLock.WaitAsync();
-            try
-            {
-                if (_cache.TryGetValue(key, out cached)) return cached;
-
-                string skinUrl = ToDataUrl(skinPath);
-                string capeUrl = ToDataUrl(capePath);
-                if (skinUrl == null && capeUrl == null) return null;
-
-                _renderSignal = new TaskCompletionSource<bool>();
-                string js = $"window.setModel({JsStr(skinUrl)}, {JsStr(capeUrl)}, {JsStr(mode)}); window.setBack(true);";
-                await _webView.ExecuteScriptAsync(js);
-
-                // 等待渲染完成信号（最多 3 秒）
-                var timeout = Task.Delay(3000);
-                await Task.WhenAny(_renderSignal.Task, timeout);
-
-                string dataUrl = await _webView.ExecuteScriptAsync("window.snapshot()");
-                Log("snapshot => " + (dataUrl?.Length ?? 0) + " chars");
-                if (string.IsNullOrEmpty(dataUrl) || dataUrl == "null") return null;
-                // ExecuteScriptAsync 返回的是 JSON 字符串（带引号）
-                dataUrl = dataUrl.Trim().Trim('"').Replace("\\/", "/");
-                if (!dataUrl.StartsWith("data:image/png;base64,")) return null;
-
-                string base64 = dataUrl.Substring("data:image/png;base64,".Length);
-                var img = new BitmapImage();
-                img.BeginInit();
-                img.CacheOption = BitmapCacheOption.OnLoad;
-                img.StreamSource = new MemoryStream(Convert.FromBase64String(base64));
-                img.EndInit();
-                img.Freeze();
-                _cache[key] = img;
-                return img;
-            }
-            catch (Exception ex)
-            {
-                Log("渲染失败: " + ex.Message);
-                System.Diagnostics.Debug.WriteLine("skinview3d 渲染失败: " + ex.Message);
-                return null;
-            }
-            finally { _renderLock.Release(); }
+            var list = await RenderBatchInternalAsync(new[] { (key, skinPath, capePath, mode) });
+            return list.Count > 0 ? list[0] : null;
         }
 
         /// <summary>
-        /// 批量渲染：一次调用渲染多张，皮肤只加载一次，避免逐张 C#↔JS 往返（大幅提升速度）。
-        /// 返回 key(dataUrl) → BitmapImage 的字典。
+        /// 批量渲染：一次 JS 调用渲染多张，皮肤只load一次。结果走 WebMessage 回传（requestId 匹配）。
         /// </summary>
         public static async Task RenderBatchAsync(IReadOnlyList<(string key, string skinPath, string capePath, string mode)> items)
+            => await RenderBatchInternalAsync(items);
+
+        private static async Task<List<BitmapImage>> RenderBatchInternalAsync(
+            IReadOnlyList<(string key, string skinPath, string capePath, string mode)> items)
         {
-            if (!_initialized || _webView == null || items == null || items.Count == 0) return;
+            var resultImages = new List<BitmapImage>();
+            if (!_initialized || _webView == null || items == null || items.Count == 0) return resultImages;
+
             await _renderLock.WaitAsync();
             try
             {
-                // 构造 JS 数组字面量（base64 较长，但一次传完比多次往返快很多）
-                var sb = new System.Text.StringBuilder("[");
+                // 过滤已缓存
+                var jobs = new List<(string key, string skin, string cape, string mode)>();
                 foreach (var it in items)
+                    if (!_cache.ContainsKey(it.key)) jobs.Add(it);
+                if (jobs.Count == 0) return resultImages;
+
+                int id = Interlocked.Increment(ref _nextRequestId);
+                var tcs = new TaskCompletionSource<List<string>>();
+                _pending[id] = tcs;
+
+                var sb = new System.Text.StringBuilder("[");
+                foreach (var it in jobs)
                 {
-                    if (_cache.ContainsKey(it.key)) continue;
-                    string skinUrl = ToDataUrl(it.skinPath) ?? "";
-                    string capeUrl = ToDataUrl(it.capePath) ?? "";
+                    string skinUrl = ToDataUrl(it.skin) ?? "";
+                    string capeUrl = ToDataUrl(it.cape) ?? "";
                     sb.Append("{skin:").Append(JsStr(skinUrl))
                       .Append(",cape:").Append(JsStr(capeUrl))
                       .Append(",mode:").Append(JsStr(it.mode ?? "none")).Append("},");
                 }
                 sb.Append("]");
-                string json = await _webView.ExecuteScriptAsync($"window.renderBatch({sb})");
-                if (string.IsNullOrEmpty(json) || json == "null") return;
-                json = json.Trim().Trim('"').Replace("\\\"", "\"").Replace("\\/", "/");
 
-                // 解析返回数组（简单拆分 data:image/png;base64, 段）
-                var parts = System.Text.RegularExpressions.Regex.Split(json, "data:image/png;base64,");
-                var images = new System.Collections.Generic.List<string>();
-                for (int i = 1; i < parts.Length; i++)
-                {
-                    string b64 = parts[i].Split('"')[0].Split('\\')[0];
-                    images.Add(b64);
-                }
+                await RunOnUI(() => _webView.ExecuteScriptAsync($"window.renderBatch({id},{sb})"));
+
+                // 等待渲染结果（最多 15 秒，批量慢一些）
+                var timeout = Task.Delay(15000);
+                var done = await Task.WhenAny(tcs.Task, timeout) == tcs.Task;
+                if (!done) { Log("批量渲染超时"); _pending.TryRemove(id, out _); return resultImages; }
+
+                var dataUrls = await tcs.Task;
+                Log("批量渲染返回: " + dataUrls.Count + " 张");
+
                 int idx = 0;
-                foreach (var it in items)
+                foreach (var it in jobs)
                 {
-                    if (_cache.ContainsKey(it.key) || idx >= images.Count) continue;
+                    if (idx >= dataUrls.Count) break;
+                    string du = dataUrls[idx++];
+                    if (string.IsNullOrEmpty(du) || !du.StartsWith("data:image/png;base64,")) continue;
                     try
                     {
+                        string b64 = du.Substring("data:image/png;base64,".Length);
                         var img = new BitmapImage();
                         img.BeginInit();
                         img.CacheOption = BitmapCacheOption.OnLoad;
-                        img.StreamSource = new MemoryStream(Convert.FromBase64String(images[idx++]));
+                        img.StreamSource = new MemoryStream(Convert.FromBase64String(b64));
                         img.EndInit();
                         img.Freeze();
                         _cache[it.key] = img;
+                        resultImages.Add(img);
                     }
-                    catch { idx++; }
+                    catch { }
                 }
-                Log("批量渲染完成: " + images.Count + " 张");
             }
             catch (Exception ex) { Log("批量渲染失败: " + ex.Message); }
             finally { _renderLock.Release(); }
+            return resultImages;
         }
 
         private static string ToDataUrl(string path)
@@ -235,10 +238,7 @@ namespace CraftGate.Services
             return "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
         }
 
-        /// <summary>取缓存的快照。</summary>
         public static bool TryGet(string key, out BitmapImage img) => _cache.TryGetValue(key, out img);
-
-        /// <summary>清空快照缓存（换了皮肤/披风时调用）。</summary>
         public static void ClearCache() => _cache.Clear();
     }
 }
