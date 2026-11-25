@@ -824,7 +824,7 @@ namespace CraftGate.ViewModels
             _ = RenderVisibleSnapshotsAsync();
         }
 
-        // 用 skinview3d 渲染当前显示页的披风/鞘翅快照（只渲染当前页，控制并发）
+        // 用 skinview3d 批量渲染当前显示页的披风/鞘翅快照（一次调用，皮肤只load一次，秒级完成）
         private bool _isRenderingSnapshots;
         private async Task RenderVisibleSnapshotsAsync()
         {
@@ -833,20 +833,34 @@ namespace CraftGate.ViewModels
             try
             {
                 string skinPath = SelectedSkin?.TexturePath;
-                var capes = BuiltinCapePage.Concat(OnlineCapePage).ToList();
-                foreach (var c in capes)
+                var jobs = new List<(string key, string skin, string cape, string mode)>();
+                var capeItems = BuiltinCapePage.Concat(OnlineCapePage).Where(c => c.RenderedImage == null).ToList();
+                foreach (var c in capeItems)
                 {
-                    if (c.RenderedImage != null) continue;
-                    var img = await SkinViewRenderService.RenderAsync(skinPath, c.TexturePath, "cape");
-                    if (img != null)
+                    string key = $"{skinPath}|{c.TexturePath}|cape";
+                    jobs.Add((key, skinPath, c.TexturePath, "cape"));
+                }
+                var elytraItems = ElytraLibrary.Take(12).Where(e => e.RenderedImage == null).ToList();
+                foreach (var e in elytraItems)
+                {
+                    string key = $"{skinPath}|{e.TexturePath}|elytra";
+                    jobs.Add((key, skinPath, e.TexturePath, "elytra"));
+                }
+                if (jobs.Count == 0) return;
+
+                await SkinViewRenderService.RenderBatchAsync(jobs);
+
+                // 批量渲染完，把快照回填到对应条目
+                foreach (var c in capeItems)
+                {
+                    string key = $"{skinPath}|{c.TexturePath}|cape";
+                    if (SkinViewRenderService.TryGet(key, out var img))
                         Application.Current.Dispatcher.Invoke(() => c.RenderedImage = img);
                 }
-                var elytras = ElytraLibrary.Take(12).ToList();
-                foreach (var e in elytras)
+                foreach (var e in elytraItems)
                 {
-                    if (e.RenderedImage != null) continue;
-                    var img = await SkinViewRenderService.RenderAsync(skinPath, e.TexturePath, "elytra");
-                    if (img != null)
+                    string key = $"{skinPath}|{e.TexturePath}|elytra";
+                    if (SkinViewRenderService.TryGet(key, out var img))
                         Application.Current.Dispatcher.Invoke(() => e.RenderedImage = img);
                 }
             }

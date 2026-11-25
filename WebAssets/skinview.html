@@ -27,6 +27,8 @@
   window.notifyRendered = function () { post('rendered'); };
   window.notifyError = function (e) { post('error:' + e); };
 
+  var lastSkinUrl = null; // 皮肤缓存：同一皮肤只load一次（渲染提速关键）
+
   function createViewer() {
     if (viewer) return;
     // 固定渲染分辨率 100x100：控件本体只有1x1(避免原生窗口漏出)，但WebGL离屏canvas按此尺寸渲染
@@ -42,8 +44,9 @@
     });
     // 视角：默认略侧，便于看到披风/鞘翅；showBack=true 时转到背面
     viewer.zoom = 1.0;
-    viewer.cameraLight.intensity = 0.8;
-    viewer.globalLight.intensity = 1.0;
+    // 调亮：全局光拉高、相机光略降，消除"黑黑的"（黑=阴影太重）
+    viewer.cameraLight.intensity = 0.35;
+    viewer.globalLight.intensity = 2.6;
     ready = true;
     window.notifyReady && window.notifyReady();
   }
@@ -54,13 +57,19 @@
       createViewer();
       if (!viewer) return false;
       var p = [];
-      if (skinDataUrl) p.push(viewer.loadSkin(skinDataUrl));
+      // 皮肤缓存：同一皮肤跳过load，避免12张卡重复加载同一张皮肤（提速关键）
+      if (skinDataUrl && skinDataUrl !== lastSkinUrl) {
+        p.push(viewer.loadSkin(skinDataUrl));
+        lastSkinUrl = skinDataUrl;
+      }
       if (capeDataUrl && mode !== 'none') {
         p.push(viewer.loadCape(capeDataUrl, { backEquipment: mode === 'elytra' ? 'elytra' : 'cape' }));
       } else {
         p.push(viewer.loadCape(null));
       }
       Promise.all(p).then(function () {
+        // 人物背面 + 轻微左转30°（π - 30°），能看到披风/鞘翅又有立体感
+        viewer.playerObject.rotation.y = Math.PI - Math.PI / 6;
         viewer.render();
         window.notifyRendered && window.notifyRendered();
       }).catch(function (e) {
@@ -73,10 +82,10 @@
     }
   };
 
-  // 控制是否显示背面（披风/鞘翅卡需要看背面）
+  // 控制角度：背面左转30°
   window.setBack = function (isBack) {
     if (!viewer) return;
-    viewer.playerObject.rotation.y = isBack ? Math.PI : 0;
+    viewer.playerObject.rotation.y = isBack ? (Math.PI - Math.PI / 6) : (-Math.PI / 6);
     viewer.render();
   };
 
@@ -91,6 +100,35 @@
     if (!viewer) return null;
     viewer.render();
     return canvas.toDataURL('image/png');
+  };
+
+  // 批量渲染：一次传入多张，皮肤只load一次，全部渲染完一次性返回dataURL数组。
+  // items格式：[{skin:"data:...", cape:"data:...", mode:"cape"}, ...]
+  window.renderBatch = async function (items) {
+    createViewer();
+    if (!viewer) return '[]';
+    var results = [];
+    for (var i = 0; i < items.length; i++) {
+      try {
+        var it = items[i];
+        var p = [];
+        if (it.skin && it.skin !== lastSkinUrl) {
+          p.push(viewer.loadSkin(it.skin));
+          lastSkinUrl = it.skin;
+        }
+        if (it.cape && it.mode !== 'none')
+          p.push(viewer.loadCape(it.cape, { backEquipment: it.mode === 'elytra' ? 'elytra' : 'cape' }));
+        else
+          p.push(viewer.loadCape(null));
+        await Promise.all(p);
+        viewer.playerObject.rotation.y = Math.PI - Math.PI / 6;
+        viewer.render();
+        results.push(canvas.toDataURL('image/png'));
+      } catch (e) {
+        results.push(null);
+      }
+    }
+    return JSON.stringify(results);
   };
 
   // 调整尺寸
