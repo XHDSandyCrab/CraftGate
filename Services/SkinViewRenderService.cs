@@ -27,7 +27,9 @@ namespace CraftGate.Services
         private static readonly ConcurrentDictionary<string, BitmapImage> _cache =
             new ConcurrentDictionary<string, BitmapImage>();
 
-        /// <summary>在 UI 线程初始化隐藏的 WebView2 渲染引擎（传入 MainWindow 里的隐藏 WebView2 控件）。</summary>
+        /// <summary>在 UI 线程初始化 WebView2 渲染引擎（用 MainWindow 里的宿主控件）。
+        /// 注意：WebView2 必须保持在主窗口内且可见(100x100)，移出屏幕/缩到1x1都会让
+        /// Chromium 暂停 WebGL 渲染导致快照失败。左上角小块由深色HTML背景减轻视觉冲击。</summary>
         public static async Task InitAsync(WebView2 webView)
         {
             if (_initialized) return;
@@ -42,7 +44,6 @@ namespace CraftGate.Services
                 CopyResourceIfMissing("skinview3d.bundle.js");
                 CopyResourceIfMissing("skinview.html");
 
-                // 使用 MainWindow 中承载的隐藏 WebView2（单独 new Window 会触发全局样式 Setter 异常）
                 _webView = webView;
                 if (_webView == null) { Log("Init失败：webView=null"); return; }
 
