@@ -423,11 +423,16 @@ namespace CraftGate.ViewModels
                 {
                     foreach (var item in CapeLibrary) item.IsSelected = (item == c);
                     SelectedCape = c;
+                    _ = PlayCardAnimationAsync(c.TexturePath, "cape", c);
                 }
             });
             PickElytraCommand = new RelayCommand(param =>
             {
-                if (param is ElytraEntry e) SelectedElytra = e;
+                if (param is ElytraEntry e)
+                {
+                    SelectedElytra = e;
+                    _ = PlayCardAnimationAsync(e.TexturePath, "elytra", e);
+                }
             });
             ShowBuiltinElytraTabCommand = new RelayCommand(_ => { IsBuiltinElytraTab = true; OnPropertyChanged(nameof(IsOnlineElytraTab)); });
             ShowOnlineElytraTabCommand = new RelayCommand(_ => { IsBuiltinElytraTab = false; OnPropertyChanged(nameof(IsOnlineElytraTab)); });
@@ -822,6 +827,59 @@ namespace CraftGate.ViewModels
             foreach (var e in ElytraLibrary) e.ModelSkin = skin;
             // 触发 skinview3d 渲染当前页快照（串行队列，渲染个数同步）
             _ = RenderVisibleSnapshotsAsync();
+        }
+
+        // 选中卡片后播放走路动画：预渲染8帧到内存，DispatcherTimer轮播（选中项才渲染，省资源）
+        private System.Windows.Threading.DispatcherTimer _animTimer;
+        private readonly List<ImageSource> _animFrames = new List<ImageSource>();
+        private Action<ImageSource> _animSetter;
+        private int _animIndex;
+        private async Task PlayCardAnimationAsync(string capePath, string mode, object entry)
+        {
+            try
+            {
+                string skin = SelectedSkin?.TexturePath;
+                var frames = new List<ImageSource>();
+                for (int f = 0; f < 8; f++)
+                {
+                    var img = await SkinViewRenderService.RenderAnimFrameAsync(skin, capePath, mode, f);
+                    if (img != null) frames.Add(img);
+                }
+                if (frames.Count < 2) return;
+
+                await Application.Current.Dispatcher.InvokeAsync(() =>
+                {
+                    if (_animTimer != null) { _animTimer.Stop(); _animTimer = null; }
+                    _animFrames.Clear();
+                    _animFrames.AddRange(frames);
+                    _animIndex = 0;
+
+                    if (entry is CapeEntry ce)
+                    {
+                        ce.UseAnimation = true;
+                        _animSetter = img => ce.AnimFrame = img;
+                    }
+                    else if (entry is ElytraEntry ee)
+                    {
+                        ee.UseAnimation = true;
+                        _animSetter = img => ee.AnimFrame = img;
+                    }
+                    else return;
+
+                    _animSetter(_animFrames[0]);
+                    _animTimer = new System.Windows.Threading.DispatcherTimer
+                    {
+                        Interval = TimeSpan.FromMilliseconds(120)
+                    };
+                    _animTimer.Tick += (_, __) =>
+                    {
+                        _animIndex = (_animIndex + 1) % _animFrames.Count;
+                        _animSetter(_animFrames[_animIndex]);
+                    };
+                    _animTimer.Start();
+                });
+            }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine("动画播放失败: " + ex.Message); }
         }
 
         // 用 skinview3d 批量渲染当前显示页的披风/鞘翅快照（一次调用，皮肤只load一次，秒级完成）

@@ -219,6 +219,39 @@ namespace CraftGate.Services
             return resultImages;
         }
 
+        /// <summary>渲染一帧走路动画（frame=0..7），供选中卡片轮播。结果走WebMessage回传。</summary>
+        public static async Task<BitmapImage> RenderAnimFrameAsync(string skinPath, string capePath, string mode, int frame)
+        {
+            if (!_initialized || _webView == null) return null;
+            await _renderLock.WaitAsync();
+            try
+            {
+                int id = Interlocked.Increment(ref _nextRequestId);
+                var tcs = new TaskCompletionSource<List<string>>();
+                _pending[id] = tcs;
+                string skinUrl = ToDataUrl(skinPath) ?? "";
+                string capeUrl = ToDataUrl(capePath) ?? "";
+                await RunOnUI(() => _webView.ExecuteScriptAsync(
+                    $"window.renderAnimFrame({id},{JsStr(skinUrl)},{JsStr(capeUrl)},{JsStr(mode ?? "none")},{frame})"));
+                var timeout = Task.Delay(8000);
+                if (await Task.WhenAny(tcs.Task, timeout) != tcs.Task) { _pending.TryRemove(id, out _); return null; }
+                var urls = await tcs.Task;
+                if (urls.Count == 0 || string.IsNullOrEmpty(urls[0])) return null;
+                string du = urls[0];
+                if (!du.StartsWith("data:image/png;base64,")) return null;
+                string b64 = du.Substring("data:image/png;base64,".Length);
+                var img = new BitmapImage();
+                img.BeginInit();
+                img.CacheOption = BitmapCacheOption.OnLoad;
+                img.StreamSource = new MemoryStream(Convert.FromBase64String(b64));
+                img.EndInit();
+                img.Freeze();
+                return img;
+            }
+            catch (Exception ex) { Log("动画帧渲染失败: " + ex.Message); return null; }
+            finally { _renderLock.Release(); }
+        }
+
         private static string ToDataUrl(string path)
         {
             if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return null;

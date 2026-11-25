@@ -41,6 +41,10 @@ namespace CraftGate.Services
         // skinview3d 渲染的快照（人物+披风同步渲染结果），UI 卡片显示用它
         private ImageSource _renderedImage;
         public ImageSource RenderedImage { get => _renderedImage; set => Set(ref _renderedImage, value); }
+        // 选中时的走路动画帧（轮播显示）
+        private ImageSource _animFrame;
+        public ImageSource AnimFrame { get => _animFrame; set => Set(ref _animFrame, value); }
+        public bool UseAnimation { get; set; }
         public string Source { get; set; } = "本地";
         private bool _isSelected;
         public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value); }
@@ -60,6 +64,9 @@ namespace CraftGate.Services
         // skinview3d 渲染的快照（人物+鞘翅同步渲染结果）
         private ImageSource _renderedImage;
         public ImageSource RenderedImage { get => _renderedImage; set => Set(ref _renderedImage, value); }
+        private ImageSource _animFrame;
+        public ImageSource AnimFrame { get => _animFrame; set => Set(ref _animFrame, value); }
+        public bool UseAnimation { get; set; }
         public string Source { get; set; } = "本地";
         private bool _isSelected;
         public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value); }
