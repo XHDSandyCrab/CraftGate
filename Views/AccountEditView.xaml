@@ -162,13 +162,11 @@
                         VerticalAlignment="Bottom" HorizontalAlignment="Center">
                     <Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Button.Template>
                     <StackPanel VerticalAlignment="Bottom">
-                        <!-- 3D 角色穿该披风；皮肤取当前角色皮肤，Cape 取本卡片披风 -->
-                        <controls:SkinPreview3D Skin="{Binding ModelSkin}"
-                                                Cape="{Binding CapeImage}"
-                                                ShowBack="True"
-                                                Animate="{Binding IsSelected}"
-                                                AutoActivate="True"
-                                                Width="100" Height="100"/>
+                        <!-- skinview3d 渲染快照（人物+披风同步渲染） -->
+                        <Grid Width="100" Height="100">
+                            <Image Source="{Binding RenderedImage}" Width="100" Height="100"
+                                   Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Grid>
                         <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
                                    HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" MaxWidth="104"/>
                         <TextBlock Text="{Binding Source}" FontSize="9" Foreground="{StaticResource TextMutedBrush}"
@@ -210,12 +208,11 @@
                         VerticalAlignment="Bottom" HorizontalAlignment="Center">
                     <Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Button.Template>
                     <StackPanel VerticalAlignment="Bottom">
-                        <controls:SkinPreview3D Skin="{Binding ModelSkin}"
-                                                Elytra="{Binding ElytraImage}"
-                                                ShowBack="True"
-                                                Animate="{Binding IsSelected}"
-                                                AutoActivate="True"
-                                                Width="100" Height="100"/>
+                        <!-- skinview3d 渲染快照（人物+鞘翅同步渲染） -->
+                        <Grid Width="100" Height="100">
+                            <Image Source="{Binding RenderedImage}" Width="100" Height="100"
+                                   Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Grid>
                         <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
                                    HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" MaxWidth="104"/>
                         <TextBlock Text="{Binding Source}" FontSize="9" Foreground="{StaticResource TextMutedBrush}"

@@ -49,6 +49,8 @@ namespace CraftGate
             Loaded += async (_, __) =>
             {
                 ShowPage("launch");
+                // 初始化 skinview3d 渲染引擎（隐藏 WebView2，供披风/鞘翅卡片生成快照）
+                _ = CraftGate.Services.SkinViewRenderService.InitAsync(SkinViewWebView);
                 // 更新模式：Auto/NotifyOnly/ForceOnly/Paused；手动检查始终可用。
                 string updateMode = CraftGate.Services.ConfigManager.Settings.UpdateMode ?? "Auto";
                 // 兼容旧配置：没设过UpdateMode时按旧AutoUpdate/PauseUpdate换算

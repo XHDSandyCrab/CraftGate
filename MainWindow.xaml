@@ -4,6 +4,7 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         xmlns:views="clr-namespace:CraftGate.Views"
         xmlns:fluent="clr-namespace:FluentWpfCore.AttachedProperties;assembly=FluentWpfCore"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         Title="CraftGate"
         Icon="pack://application:,,,/CraftGate;component/Assets/app_icon.png"
         Width="1180" Height="740"
@@ -135,6 +136,11 @@
                     </Grid>
                 </Border>
             </Grid>
+        </Border>
+        <!-- 隐藏的 skinview3d 渲染引擎（单 WebView2 实例，供披风/鞘翅卡片生成快照） -->
+        <Border x:Name="HiddenRenderHost" Width="1" Height="1" Opacity="0" IsHitTestVisible="False"
+                HorizontalAlignment="Left" VerticalAlignment="Top" Panel.ZIndex="-1">
+            <wv2:WebView2 x:Name="SkinViewWebView" Width="100" Height="100"/>
         </Border>
     </Grid>
 </Window>

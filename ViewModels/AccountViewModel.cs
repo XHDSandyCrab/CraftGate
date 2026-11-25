@@ -819,6 +819,39 @@ namespace CraftGate.ViewModels
             foreach (var c in CapeLibrary) c.ModelSkin = skin;
             foreach (var c in BuiltinCapes) c.ModelSkin = skin;
             foreach (var c in OnlineCapes) c.ModelSkin = skin;
+            foreach (var e in ElytraLibrary) e.ModelSkin = skin;
+            // 触发 skinview3d 渲染当前页快照（串行队列，渲染个数同步）
+            _ = RenderVisibleSnapshotsAsync();
+        }
+
+        // 用 skinview3d 渲染当前显示页的披风/鞘翅快照（只渲染当前页，控制并发）
+        private bool _isRenderingSnapshots;
+        private async Task RenderVisibleSnapshotsAsync()
+        {
+            if (_isRenderingSnapshots) return;
+            _isRenderingSnapshots = true;
+            try
+            {
+                string skinPath = SelectedSkin?.TexturePath;
+                var capes = BuiltinCapePage.Concat(OnlineCapePage).ToList();
+                foreach (var c in capes)
+                {
+                    if (c.RenderedImage != null) continue;
+                    var img = await SkinViewRenderService.RenderAsync(skinPath, c.TexturePath, "cape");
+                    if (img != null)
+                        Application.Current.Dispatcher.Invoke(() => c.RenderedImage = img);
+                }
+                var elytras = ElytraLibrary.Take(12).ToList();
+                foreach (var e in elytras)
+                {
+                    if (e.RenderedImage != null) continue;
+                    var img = await SkinViewRenderService.RenderAsync(skinPath, e.TexturePath, "elytra");
+                    if (img != null)
+                        Application.Current.Dispatcher.Invoke(() => e.RenderedImage = img);
+                }
+            }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine("快照渲染异常: " + ex.Message); }
+            finally { _isRenderingSnapshots = false; }
         }
 
         // 生成"省略号"页码：首页、末页、当前页±2，中间用 ... 省略（参考常见分页样式）

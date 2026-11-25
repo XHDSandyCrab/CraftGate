@@ -38,6 +38,9 @@ namespace CraftGate.Services
         // 3D 预览用的角色皮肤（1280 放大图），由 ViewModel 填充（当前皮肤或默认 Steve）
         private ImageSource _modelSkin;
         public ImageSource ModelSkin { get => _modelSkin; set => Set(ref _modelSkin, value); }
+        // skinview3d 渲染的快照（人物+披风同步渲染结果），UI 卡片显示用它
+        private ImageSource _renderedImage;
+        public ImageSource RenderedImage { get => _renderedImage; set => Set(ref _renderedImage, value); }
         public string Source { get; set; } = "本地";
         private bool _isSelected;
         public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value); }
@@ -54,6 +57,9 @@ namespace CraftGate.Services
         public ImageSource ElytraImage { get => _elytraImage; set => Set(ref _elytraImage, value); }
         private ImageSource _modelSkin;
         public ImageSource ModelSkin { get => _modelSkin; set => Set(ref _modelSkin, value); }
+        // skinview3d 渲染的快照（人物+鞘翅同步渲染结果）
+        private ImageSource _renderedImage;
+        public ImageSource RenderedImage { get => _renderedImage; set => Set(ref _renderedImage, value); }
         public string Source { get; set; } = "本地";
         private bool _isSelected;
         public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value); }

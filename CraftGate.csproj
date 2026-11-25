@@ -103,6 +103,16 @@
       <Private>True</Private>
       <SpecificVersion>False</SpecificVersion>
     </Reference>
+    <Reference Include="Microsoft.Web.WebView2.Core, Version=1.0.3719.77, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Web.WebView2.1.0.3719.77\lib\net462\Microsoft.Web.WebView2.Core.dll</HintPath>
+      <Private>True</Private>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.Wpf, Version=1.0.3719.77, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Web.WebView2.1.0.3719.77\lib\net462\Microsoft.Web.WebView2.Wpf.dll</HintPath>
+      <Private>True</Private>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\System.Buffers.4.6.1\lib\net462\System.Buffers.dll</HintPath>
@@ -210,6 +220,7 @@
     <Compile Include="Services\SkinHeadService.cs" />
     <Compile Include="Services\SkinLibraryService.cs" />
     <Compile Include="Services\CapeElytraComposer.cs" />
+    <Compile Include="Services\SkinViewRenderService.cs" />
     <Compile Include="Services\VersionService.cs" />
     <Compile Include="Services\UpdateService.cs" />
     <Compile Include="Services\UpdateInstaller.cs" />
@@ -396,6 +407,12 @@
     <Content Include="Assets\capes\gold.png"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
     <Content Include="Assets\capes\purple.png"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
     <None Include="FodyWeavers.xml" />
+    <Content Include="WebAssets\skinview3d.bundle.js"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="WebAssets\skinview.html"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="packages\Microsoft.Web.WebView2.1.0.3719.77\runtimes\win-x86\native\WebView2Loader.dll" Condition="Exists('packages\Microsoft.Web.WebView2.1.0.3719.77\runtimes\win-x86\native\WebView2Loader.dll')">
+      <Link>WebView2Loader.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- Fody + Costura：把依赖 DLL 嵌入单个 exe，实现单文件 + 秒开（PCL 同款方案） -->

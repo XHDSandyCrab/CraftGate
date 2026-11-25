@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  #skin_container { width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<canvas id="skin_container"></canvas>
+<script src="skinview3d.bundle.js"></script>
+<script>
+(function () {
+  var viewer = null;
+  var canvas = document.getElementById('skin_container');
+  var ready = false;
+
+  // 与 C# 通信的回调：优先用 WebView2 的 postMessage，降级到 window 函数
+  function post(msg) {
+    if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(msg);
+  }
+  window.notifyReady = function () { post('ready'); };
+  window.notifyRendered = function () { post('rendered'); };
+  window.notifyError = function (e) { post('error:' + e); };
+
+  function createViewer() {
+    if (viewer) return;
+    var w = canvas.clientWidth || 100, h = canvas.clientHeight || 100;
+    viewer = new skinview3d.SkinViewer({
+      canvas: canvas,
+      width: w,
+      height: h,
+      background: null,          // 透明背景
+      skin: null,
+      preserveDrawingBuffer: true // 允许截图(toDataURL)
+    });
+    // 视角：默认略侧，便于看到披风/鞘翅；showBack=true 时转到背面
+    viewer.zoom = 1.0;
+    viewer.cameraLight.intensity = 0.8;
+    viewer.globalLight.intensity = 1.0;
+    ready = true;
+    window.notifyReady && window.notifyReady();
+  }
+
+  // 同步设置模型：skin/cape/elytra 全部一次到位（mode: 'cape' | 'elytra' | 'none'）
+  window.setModel = function (skinDataUrl, capeDataUrl, mode) {
+    try {
+      createViewer();
+      if (!viewer) return false;
+      var p = [];
+      if (skinDataUrl) p.push(viewer.loadSkin(skinDataUrl));
+      if (capeDataUrl && mode !== 'none') {
+        p.push(viewer.loadCape(capeDataUrl, { backEquipment: mode === 'elytra' ? 'elytra' : 'cape' }));
+      } else {
+        p.push(viewer.loadCape(null));
+      }
+      Promise.all(p).then(function () {
+        viewer.render();
+        window.notifyRendered && window.notifyRendered();
+      }).catch(function (e) {
+        window.notifyError && window.notifyError(String(e));
+      });
+      return true;
+    } catch (e) {
+      window.notifyError && window.notifyError(String(e));
+      return false;
+    }
+  };
+
+  // 控制是否显示背面（披风/鞘翅卡需要看背面）
+  window.setBack = function (isBack) {
+    if (!viewer) return;
+    viewer.playerObject.rotation.y = isBack ? Math.PI : 0;
+    viewer.render();
+  };
+
+  // 自动旋转开关
+  window.setAutoRotate = function (on) {
+    if (!viewer) return;
+    viewer.autoRotate = !!on;
+  };
+
+  // 截图导出（供静态预览缓存用）
+  window.snapshot = function () {
+    if (!viewer) return null;
+    viewer.render();
+    return canvas.toDataURL('image/png');
+  };
+
+  // 调整尺寸
+  window.resize = function (w, h) {
+    if (!viewer) return;
+    viewer.width = w;
+    viewer.height = h;
+  };
+
+  // 销毁释放 WebGL context（渲染个数同步：离开可视区时调用）
+  window.dispose = function () {
+    if (!viewer) return;
+    try { viewer.dispose(); } catch (e) {}
+    viewer = null;
+    ready = false;
+  };
+
+  // 由 C# 在 WebView2 就绪后显式调用（避免过早创建 WebGL 上下文）
+  window.init = function () { createViewer(); return ready; };
+})();
+</script>
+</body>
+</html>
