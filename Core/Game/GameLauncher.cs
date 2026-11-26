@@ -254,7 +254,8 @@ namespace CraftGate.Core.Game
         public static async Task<bool> StartAsync(
             string version, string javaPath, string playerName, // 注意：这里的 javaPath 参数外部仍然需要传入（作为兜底），但内部会优先使用自动匹配的
             string additionalArgs, bool disableMods,
-            Action<string> logCallback, Action onGameExit)
+            Action<string> logCallback, Action onGameExit,
+            bool fastLaunch = false) // 极速启动：跳过CSL网络检查等非必要步骤
         {
             bool modsMoved = false;
             string modsDir = null;
@@ -407,7 +408,10 @@ namespace CraftGate.Core.Game
                     else if (version.Contains("fabric") || version.Contains("forge"))
                     {
                         // ≤1.19.2 + Mod 版：CustomSkinLoader 方案，皮肤+披风分别写
-                        await EnsureCustomSkinLoaderAsync(gameDirToUse, version, logCallback).ConfigureAwait(false);
+                        if (fastLaunch)
+                            logCallback("[极速] 跳过换肤引擎网络检查（使用本地缓存）");
+                        else
+                            await EnsureCustomSkinLoaderAsync(gameDirToUse, version, logCallback).ConfigureAwait(false);
                         await InjectLocalSkinAsync(gameDirToUse, playerName, skinPath, capePath, logCallback).ConfigureAwait(false);
                     }
                     else

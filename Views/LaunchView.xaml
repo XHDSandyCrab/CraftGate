@@ -4,6 +4,7 @@
              xmlns:controls="clr-namespace:CraftGate.Controls"
              xmlns:helpers="clr-namespace:CraftGate.Helpers">
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <!-- 分类胶囊标签（同下载页样式：选中绿底、未选中灰底、hover 绿描边） -->
         <Style x:Key="TabCapsuleStyle" TargetType="RadioButton">
             <Setter Property="Cursor" Value="Hand"/>
@@ -387,7 +388,8 @@
                     </Grid>
                 </Grid>
 
-                <Grid Grid.Row="6" x:Name="LaunchOptionsGrid" Margin="0,16,0,0" HorizontalAlignment="Center" Opacity="1">
+                <Grid Grid.Row="6" x:Name="LaunchOptionsGrid" Margin="0,16,0,0" HorizontalAlignment="Center" Opacity="1"
+                      Visibility="{Binding ShowLaunchOptions, Converter={StaticResource BoolToVis}}">
                     <Grid.Style>
                         <Style TargetType="Grid">
                             <Style.Triggers>

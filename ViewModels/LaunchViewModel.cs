@@ -104,6 +104,8 @@ namespace CraftGate.ViewModels
         // 版本下拉菜单显示项（带实例图标+名称，与创建向导统一）
         public ObservableCollection<VersionDisplayItem> VersionItems { get; } = new ObservableCollection<VersionDisplayItem>();
         public ObservableCollection<LaunchOption> LaunchOptions { get; } = new ObservableCollection<LaunchOption>();
+        // 只有一种启动项(仅正常启动)时隐藏底部横条——没有切换意义
+        public bool ShowLaunchOptions => LaunchOptions.Count > 1;
         public ObservableCollection<string> Logs { get; } = new ObservableCollection<string>();
 
         public ICommand LaunchCommand { get; }
@@ -193,6 +195,7 @@ namespace CraftGate.ViewModels
             foreach (var o in LaunchOptions) o.IsSelected = false;
             target.IsSelected = true;
             SelectedLaunchOption = target;
+            OnPropertyChanged(nameof(ShowLaunchOptions));
         }
 
         public async Task InitializeAsync()
@@ -308,6 +311,8 @@ namespace CraftGate.ViewModels
             IsVersionPopupOpen = false;
             Progress = 0;
             Logs.Clear();
+            _fastLaunchActive = SelectedLaunchOption.Id == "fast";
+            if (_fastLaunchActive) AddLog("[极速] 极速启动模式：跳过非必要等待，目标1-3秒拉起游戏");
             AddLog("========== 启动流程开始 ==========");
 
             string gameDir = PathManager.GetCurrentAccountGameDir(SelectedVersion);
@@ -350,8 +355,9 @@ namespace CraftGate.ViewModels
             await AnimateProgressToAsync(15);
 
             // 这里的 javaPath 只是作为兜底，因为 GameLauncher 内部会优先使用 JavaManager 自动匹配的
-            string javaPath = JavaDetector.DetectJava();
-            if (string.IsNullOrEmpty(javaPath))
+            // 极速启动跳过外层系统Java扫描（内部 EnsureJavaAsync 已覆盖，避免重复检测耗时）
+            string javaPath = _fastLaunchActive ? null : JavaDetector.DetectJava();
+            if (string.IsNullOrEmpty(javaPath) && !_fastLaunchActive)
             {
                 AddLog("[提示] 未检测到系统 Java 环境，启动器将尝试为您自动下载内置 JRE...");
             }
@@ -394,6 +400,7 @@ namespace CraftGate.ViewModels
                 playerName: launchName,
                 additionalArgs: additionalArgs,
                 disableMods: disableMods,
+                fastLaunch: _fastLaunchActive,
                 logCallback: (msg) => AddLog(msg),
                 onGameExit: () =>
                 {
@@ -428,8 +435,12 @@ namespace CraftGate.ViewModels
             }
         }
 
+        // 极速启动标志：LaunchAsync 期间为真，进度动画直接跳过（省2-3秒）
+        private bool _fastLaunchActive;
+
         private async Task AnimateProgressToAsync(double target)
         {
+            if (_fastLaunchActive) { Progress = target; return; } // 极速：瞬间到位
             while (Progress < target - 0.1)
             {
                 await Task.Delay(30);
@@ -443,6 +454,7 @@ namespace CraftGate.ViewModels
             Progress = 0;
             LatestStatusText = "准备就绪";
             IsLaunching = false;
+            _fastLaunchActive = false;
             AddLog("========== 启动流程结束 ==========");
         }
 

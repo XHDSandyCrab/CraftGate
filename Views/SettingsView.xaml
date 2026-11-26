@@ -107,7 +107,7 @@
                         <TextBlock Text="启动项管理" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
                         <TextBlock Text="勾选的启动项会显示在启动页；点方块标题可设为默认。正常启动必须保留。" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
                         <ItemsControl ItemsSource="{Binding LaunchManageItems}">
-                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border Background="#141820" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
@@ -146,21 +146,27 @@
                                             <!-- 勾选框：是否在启动页显示 -->
                                             <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Style="{StaticResource AppCheckBoxStyle}"
                                                       IsEnabled="{Binding CanUncheck}" ToolTip="在启动页显示" VerticalAlignment="Center" Margin="4,0,6,0"/>
-                                            <!-- 红色垃圾桶：删除（内置项置灰不可点） -->
+                                            <!-- 垃圾桶：灰色方块背景；内置项置灰=图标本身变灰(不可删) -->
                                             <Button Command="{Binding DataContext.DeleteLaunchOptionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                     CommandParameter="{Binding}" IsEnabled="{Binding CanDelete}" ToolTip="删除启动项"
-                                                    Background="Transparent" BorderThickness="0" Cursor="Hand" Padding="4" VerticalAlignment="Center">
-                                                <Button.Style>
-                                                    <Style TargetType="Button">
-                                                        <Setter Property="Opacity" Value="0.3"/>
-                                                        <Style.Triggers>
-                                                            <Trigger Property="IsEnabled" Value="True"><Setter Property="Opacity" Value="1"/></Trigger>
-                                                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.8"/></Trigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Button.Style>
-                                                <TextBlock Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                                           FontSize="16" Foreground="#FF6B6B"/>
+                                                    Width="28" Height="28" Cursor="Hand" VerticalAlignment="Center" Margin="4,0,0,0">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="TrashBg" Width="28" Height="28" CornerRadius="6" Background="#2D3036">
+                                                            <TextBlock x:Name="TrashIcon" Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                                       FontSize="14" Foreground="#FF6B6B"
+                                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsEnabled" Value="False">
+                                                                <Setter TargetName="TrashIcon" Property="Foreground" Value="#6A6E75"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="TrashBg" Property="Background" Value="#3A4048"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
                                             </Button>
                                         </StackPanel>
                                     </Border>
