@@ -10,7 +10,14 @@ namespace CraftGate.Core.Game
 {
     public static class JavaManager
     {
-        private static readonly HttpClient _client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+        // 加 User-Agent：部分镜像站(清华TUNA)会拒绝无UA的HttpClient请求返回403，浏览器式UA可正常访问
+        private static readonly HttpClient _client = CreateClient();
+        private static HttpClient CreateClient()
+        {
+            var c = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+            c.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) CraftGate/1.0");
+            return c;
+        }
         private static readonly string RuntimesRoot = Path.Combine(PathManager.LauncherDir, "runtimes");
 
         public static int GetRequiredJavaMajorVersion(JObject versionJson)

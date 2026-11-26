@@ -7,6 +7,9 @@ namespace CraftGate
     {
         protected override void OnStartup(StartupEventArgs e)
         {
+            // 单exe：先把嵌入的 WebView2Loader.dll 释放到 exe 同目录（必须在WebView2使用前）
+            CraftGate.Helpers.EmbeddedDllExtractor.ExtractAll();
+
             // 捕获未处理的 UI 异常并写日志，避免 WPF 静默崩溃难以排查
             DispatcherUnhandledException += (s, args) =>
             {

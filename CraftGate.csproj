@@ -183,6 +183,7 @@
     <Compile Include="Core\Game\VersionDownloader.cs" />
     <Compile Include="Core\Game\VersionJsonHelper.cs" />
     <Compile Include="Helpers\EqualityConverter.cs" />
+    <Compile Include="Helpers\EmbeddedDllExtractor.cs" />
     <Compile Include="Helpers\InverseBoolConverter.cs" />
     <Compile Include="Helpers\PercentageToWidthConverter.cs" />
     <Compile Include="Helpers\ProgressToScaleConverter.cs" />
@@ -415,6 +416,11 @@
       <Link>WebView2Loader.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- 同一DLL作为嵌入资源打进exe：运行时由EmbeddedDllExtractor释放，实现对外单exe -->
+    <EmbeddedResource Include="packages\Microsoft.Web.WebView2.1.0.3719.77\runtimes\win-x86\native\WebView2Loader.dll"
+                      Condition="Exists('packages\Microsoft.Web.WebView2.1.0.3719.77\runtimes\win-x86\native\WebView2Loader.dll')">
+      <LogicalName>CraftGate.Resources.WebView2Loader.dll</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- Fody + Costura：把依赖 DLL 嵌入单个 exe，实现单文件 + 秒开（PCL 同款方案） -->
