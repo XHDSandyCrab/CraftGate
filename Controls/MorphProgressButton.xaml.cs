@@ -21,6 +21,9 @@ namespace CraftGate.Controls
             // 初始化 Label 文本（DP 默认值不会触发回调，手动同步一次）
             Label.Text = Text;
 
+            // 显式初始高度=按钮态48（去掉XAML的MinHeight，否则会钳制进度条动画到8px）
+            Height = ButtonHeight;
+
             Loaded += (_, __) => UpdateFill(false);
             Track.SizeChanged += (_, __) => UpdateFill(false);
         }
@@ -139,6 +142,7 @@ namespace CraftGate.Controls
             heightAnim.Completed += (_, __) =>
             {
                 BeginAnimation(HeightProperty, null);
+                Height = ButtonHeight; // 清动画后显式固定按钮态高度，避免回NaN
                 Track.BeginAnimation(Border.CornerRadiusProperty, null);
                 Track.CornerRadius = new CornerRadius(ButtonRadius);
                 Track.Background = (Brush)FindResource("AccentBrush");
