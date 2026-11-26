@@ -463,6 +463,32 @@ namespace CraftGate.ViewModels
             string logLine = $"[{DateTime.Now:HH:mm:ss}] {text}";
             if (Application.Current.Dispatcher.CheckAccess()) Logs.Add(logLine);
             else Application.Current.Dispatcher.Invoke(() => Logs.Add(logLine));
+
+            // JRE首次下载可能几分钟：把日志里的下载百分比接到进度条，避免卡在70%装死。
+            // 映射到 70→99%（下载发生在进度已经走到70%之后，必须Higher才会更新）
+            if (!string.IsNullOrEmpty(text) && IsLaunching)
+            {
+                var m = Regex.Match(text, @"下载 JRE \d+:\s*(\d+)%");
+                if (m.Success && int.TryParse(m.Groups[1].Value, out int pct))
+                {
+                    double target = 70 + pct * 0.29;
+                    if (Application.Current.Dispatcher.CheckAccess())
+                    {
+                        if (target > Progress) Progress = target;
+                        LatestStatusText = $"首次下载 Java 运行环境 {pct}%...";
+                    }
+                    else Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        if (target > Progress) Progress = target;
+                        LatestStatusText = $"首次下载 Java 运行环境 {pct}%...";
+                    });
+                }
+                else if (text.Contains("JRE") && text.Contains("解压"))
+                {
+                    if (Application.Current.Dispatcher.CheckAccess()) LatestStatusText = "Java 环境解压中...";
+                    else Application.Current.Dispatcher.Invoke(() => LatestStatusText = "Java 环境解压中...");
+                }
+            }
         }
     }
 }
