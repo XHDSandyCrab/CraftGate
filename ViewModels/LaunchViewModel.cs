@@ -141,13 +141,8 @@ namespace CraftGate.ViewModels
                 _progressTickTimer.Interval = TimeSpan.FromMilliseconds(remain > 3 ? 8 : (remain > 0.5 ? 20 : 45));
             };
 
-            LaunchOptions.Add(new LaunchOption { Id = "normal", Name = "正常启动", ButtonText = "启动游戏", IsSelected = true });
-            LaunchOptions.Add(new LaunchOption { Id = "safe", Name = "安全模式", ButtonText = "安全启动 (无Mod)" });
-            LaunchOptions.Add(new LaunchOption { Id = "pure", Name = "纯净启动", ButtonText = "纯净启动" });
-            LaunchOptions.Add(new LaunchOption { Id = "backup", Name = "备份启动", ButtonText = "备份并启动" });
-            LaunchOptions.Add(new LaunchOption { Id = "new_survival", Name = "新建生存", ButtonText = "新建生存游戏", IsNewWorld = true });
-
-            SelectedLaunchOption = LaunchOptions[0];
+            // 从统一目录构建启动项，按设置页的勾选状态过滤（未勾选的不在启动页显示）
+            RefreshLaunchOptions();
 
             LaunchCommand = new RelayCommand(_ => { if (!IsLaunching) _ = LaunchAsync(); });
 
@@ -172,6 +167,32 @@ namespace CraftGate.ViewModels
                     AddLog($"[启动项] 已切换至 {opt.Name}");
                 }
             });
+        }
+
+        /// <summary>按设置页勾选状态重建启动项列表；默认项设为 DefaultLaunchOptionId。</summary>
+        public void RefreshLaunchOptions()
+        {
+            string prevId = SelectedLaunchOption?.Id;
+            LaunchOptions.Clear();
+            foreach (var def in CraftGate.Models.LaunchOptionCatalog.All)
+            {
+                if (!CraftGate.Models.LaunchOptionCatalog.IsVisible(def.Id)) continue;
+                LaunchOptions.Add(new LaunchOption
+                {
+                    Id = def.Id, Name = def.Name, ButtonText = def.ButtonText,
+                    Description = def.Description, IsNewWorld = def.IsNewWorld
+                });
+            }
+            if (LaunchOptions.Count == 0) return;
+
+            // 默认启动项：优先用配置里的 DefaultLaunchOptionId，找不到则 normal，再兜底第一项
+            string defaultId = CraftGate.Services.ConfigManager.Settings.DefaultLaunchOptionId;
+            var target = LaunchOptions.FirstOrDefault(o => o.Id == defaultId)
+                      ?? LaunchOptions.FirstOrDefault(o => o.Id == "normal")
+                      ?? LaunchOptions[0];
+            foreach (var o in LaunchOptions) o.IsSelected = false;
+            target.IsSelected = true;
+            SelectedLaunchOption = target;
         }
 
         public async Task InitializeAsync()

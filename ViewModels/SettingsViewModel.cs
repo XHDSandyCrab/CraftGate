@@ -49,6 +49,34 @@ namespace CraftGate.ViewModels
         }
     }
 
+    // 设置页"启动项管理"里的单个方块项
+    public class LaunchManageItem : ViewModelBase
+    {
+        private readonly Action<LaunchManageItem, bool> _onCheckedChanged;
+        public LaunchManageItem(Action<LaunchManageItem, bool> onCheckedChanged = null) { _onCheckedChanged = onCheckedChanged; }
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public string ButtonText { get; set; }
+        public string IconCode { get; set; }
+        public bool CanDelete { get; set; }        // 内置项=false(垃圾桶置灰)
+        public bool CanUncheck { get; set; } = true; // normal=false(勾选框置灰)
+        public bool IsDefault { get; set; }        // 是否默认启动项
+
+        private bool _isChecked;
+        public bool IsChecked
+        {
+            get => _isChecked;
+            set
+            {
+                if (_isChecked == value) return;
+                if (!CanUncheck) return; // 强制勾选项不允许取消
+                if (Set(ref _isChecked, value)) _onCheckedChanged?.Invoke(this, value);
+            }
+        }
+        // 初始化时不触发回调
+        public void SetCheckedSilent(bool v) => _isChecked = v;
+    }
+
     public class SettingsViewModel : ViewModelBase
     {
         private bool _useMirror;
@@ -335,7 +363,12 @@ namespace CraftGate.ViewModels
             }
         }
 
-        public ICommand ManageLaunchOptionsCommand { get; }
+        // 启动项管理：所有内置启动项方块
+        public System.Collections.ObjectModel.ObservableCollection<LaunchManageItem> LaunchManageItems { get; }
+            = new System.Collections.ObjectModel.ObservableCollection<LaunchManageItem>();
+        public ICommand SetDefaultLaunchOptionCommand { get; }
+        public ICommand DeleteLaunchOptionCommand { get; }
+
         public ICommand CheckUpdateCommand { get; }
         public ICommand ToggleUpdateMenuCommand { get; }
         public ICommand SetUpdateModeCommand { get; }
@@ -415,6 +448,44 @@ namespace CraftGate.ViewModels
             }
         }
 
+        /// <summary>加载所有内置启动项为管理方块，勾选状态从配置读；normal强制勾选+置灰。</summary>
+        private void LoadLaunchManageItems()
+        {
+            LaunchManageItems.Clear();
+            string defaultId = ConfigManager.Settings.DefaultLaunchOptionId;
+            foreach (var def in CraftGate.Models.LaunchOptionCatalog.All)
+            {
+                bool visible = CraftGate.Models.LaunchOptionCatalog.IsVisible(def.Id);
+                var item = new LaunchManageItem(OnLaunchCheckedChanged)
+                {
+                    Id = def.Id,
+                    Name = def.Name,
+                    ButtonText = def.ButtonText,
+                    IconCode = def.IconCode,
+                    CanDelete = false,                 // 内置项垃圾桶置灰
+                    CanUncheck = !def.ForceChecked,    // normal 勾选框置灰
+                    IsDefault = def.Id == defaultId
+                };
+                // 强制勾选项(normal)永远选中；其余按配置的勾选状态
+                item.SetCheckedSilent(def.ForceChecked || visible);
+                LaunchManageItems.Add(item);
+            }
+        }
+
+        // 勾选变化：写入配置JSON并保存
+        private void OnLaunchCheckedChanged(LaunchManageItem item, bool isChecked)
+        {
+            var states = ConfigManager.Settings.LaunchOptionStates;
+            states[item.Id] = isChecked;
+            // 取消勾选的项如果正好是默认项，默认回退到 normal
+            if (!isChecked && ConfigManager.Settings.DefaultLaunchOptionId == item.Id)
+            {
+                ConfigManager.Settings.DefaultLaunchOptionId = "normal";
+                foreach (var m in LaunchManageItems) m.IsDefault = (m.Id == "normal");
+            }
+            ConfigManager.Save();
+        }
+
         public SettingsViewModel()
         {
             var s = ConfigManager.Settings;
@@ -426,12 +497,28 @@ namespace CraftGate.ViewModels
             _backgroundImagePath = s.BackgroundImagePath ?? "";
             _microsoftClientId = s.MicrosoftClientId ?? "";
 
-            ManageLaunchOptionsCommand = new RelayCommand(_ =>
+            // ===== 启动项管理：加载所有内置启动项方块 + 勾选/默认状态 =====
+            LoadLaunchManageItems();
+
+            // 设为默认启动项
+            SetDefaultLaunchOptionCommand = new RelayCommand(param =>
             {
-                if (Application.Current.MainWindow is MainWindow mainWin)
-                {
-                    mainWin.ShowToastSuccess("自定义启动项管理将在后续版本开放！");
-                }
+                var item = param as LaunchManageItem;
+                if (item == null || !item.IsChecked) return; // 未勾选的不能设为默认
+                ConfigManager.Settings.DefaultLaunchOptionId = item.Id;
+                ConfigManager.Save();
+                foreach (var m in LaunchManageItems) m.IsDefault = (m.Id == item.Id);
+            });
+
+            // 删除启动项（内置项垃圾桶置灰，此命令一般只对自定义项生效，预留）
+            DeleteLaunchOptionCommand = new RelayCommand(param =>
+            {
+                var item = param as LaunchManageItem;
+                if (item == null || !item.CanDelete) return;
+                LaunchManageItems.Remove(item);
+                var states = ConfigManager.Settings.LaunchOptionStates;
+                if (states.ContainsKey(item.Id)) states.Remove(item.Id);
+                ConfigManager.Save();
             });
 
             // 检查更新：调 GitHub Releases，结果用 Toast 反馈

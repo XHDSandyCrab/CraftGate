@@ -196,6 +196,7 @@
     <Compile Include="Models\AccountModels.cs" />
     <Compile Include="Models\DownloadModels.cs" />
     <Compile Include="Models\LaunchOption.cs" />
+    <Compile Include="Models\LaunchOptionCatalog.cs" />
     <Compile Include="Models\LoaderModels.cs" />
     <Compile Include="Models\ModrinthModels.cs" />
     <Compile Include="Models\SettingsModel.cs" />

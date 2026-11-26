@@ -1,4 +1,6 @@
-﻿namespace CraftGate.Models
+﻿using System.Collections.Generic;
+
+namespace CraftGate.Models
 {
     public class SettingsModel
     {
@@ -33,5 +35,11 @@
         // 更新模式：Auto=有新版本自动更新 / NotifyOnly=有新版本仅通知 /
         // ForceOnly=仅在要求强制更新时更新 / Paused=暂停更新
         public string UpdateMode { get; set; } = "Auto";
+
+        // ===== 启动项管理 =====
+        // 每个启动项是否在启动页显示（Id → 是否勾选显示）。没记录的项默认显示。
+        public Dictionary<string, bool> LaunchOptionStates { get; set; } = new Dictionary<string, bool>();
+        // 默认启动项 Id（启动游戏默认用哪个模式），空则用 "normal"
+        public string DefaultLaunchOptionId { get; set; } = "normal";
     }
 }

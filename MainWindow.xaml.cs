@@ -509,7 +509,11 @@ namespace CraftGate
             {
                 case "launch":
                     if (_launchView == null) _launchView = new LaunchView();
-                    if (_launchView.DataContext is ViewModels.LaunchViewModel launchVm) _ = launchVm.RefreshAccountAsync();
+                    if (_launchView.DataContext is ViewModels.LaunchViewModel launchVm)
+                    {
+                        launchVm.RefreshLaunchOptions();       // 同步设置页改过的启动项勾选/默认
+                        _ = launchVm.RefreshAccountAsync();
+                    }
                     ContentHost.Content = _launchView;
                     break;
                 case "download":
