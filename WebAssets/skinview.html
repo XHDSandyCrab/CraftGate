@@ -43,7 +43,7 @@
       preserveDrawingBuffer: true // 允许截图(toDataURL)
     });
     // 视角：默认略侧，便于看到披风/鞘翅；showBack=true 时转到背面
-    viewer.zoom = 1.0;
+    viewer.zoom = 0.85; // 拉远一点，人物(含脚)完整显示不被裁切
     // 调亮：全局光拉高、相机光略降，消除"黑黑的"（黑=阴影太重）
     viewer.cameraLight.intensity = 0.35;
     viewer.globalLight.intensity = 2.6;
@@ -137,18 +137,25 @@
     if (capeUrl && mode !== 'none') p.push(viewer.loadCape(capeUrl, { backEquipment: mode === 'elytra' ? 'elytra' : 'cape' }));
     else p.push(viewer.loadCape(null));
     Promise.all(p).then(function () {
-      // 动态动画：手臂+腿摆动 + 披风/鞘翅飘动（模拟走路带风）
-      var phase = frame * Math.PI / 4;
-      var swing = Math.sin(phase) * 35; // 加大幅度更明显
+      // 动态动画：只做手臂内外摆动(rotation.z)。腿不动(否则脚穿出画面)；披风慢摇；鞘翅不摇。
+      var phase = frame * Math.PI / 8; // 16帧=一个完整来回
+      var armSwing = Math.sin(phase) * 28; // 手臂左右张开/合拢 ±28°
       var obj = viewer.playerObject;
-      if (obj.leftArm) obj.leftArm.rotation.x = swing * Math.PI / 180;
-      if (obj.rightArm) obj.rightArm.rotation.x = -swing * Math.PI / 180;
-      if (obj.leftLeg) obj.leftLeg.rotation.x = -swing * Math.PI / 180;
-      if (obj.rightLeg) obj.rightLeg.rotation.x = swing * Math.PI / 180;
-      // 披风飘动：capes/elytra 的 rotation.x 随步伐摆动
-      var flutter = (Math.sin(phase - 0.5) * 12 + 8) * Math.PI / 180;
-      if (obj.cape) obj.cape.rotation.x = flutter;
-      if (obj.elytra) obj.elytra.rotation.x = flutter;
+      // 手臂内外摆（绕Z轴：左臂正、右臂负，对称张开合拢）
+      if (obj.leftArm) obj.leftArm.rotation.z = armSwing * Math.PI / 180;
+      if (obj.rightArm) obj.rightArm.rotation.z = -armSwing * Math.PI / 180;
+      // 腿保持静止：显式归零，避免上一帧残留/默认姿态导致脚空
+      if (obj.leftLeg) obj.leftLeg.rotation.x = 0;
+      if (obj.rightLeg) obj.rightLeg.rotation.x = 0;
+      // 披风：只有披风模式才慢摇(幅度小、频率低)，鞘翅模式不摇
+      if (mode === 'cape') {
+        var flutter = (Math.sin(phase * 0.5) * 5 + 8) * Math.PI / 180; // ±5°，慢速
+        if (obj.cape) obj.cape.rotation.x = flutter;
+        if (obj.elytra) obj.elytra.rotation.x = 0;
+      } else {
+        if (obj.cape) obj.cape.rotation.x = 0;
+        if (obj.elytra) obj.elytra.rotation.x = 0;
+      }
       obj.rotation.y = Math.PI - Math.PI / 6;
       viewer.render();
       renderDone(requestId, [canvas.toDataURL('image/png')]);
