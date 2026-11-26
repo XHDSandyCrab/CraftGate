@@ -112,63 +112,69 @@
                                 <DataTemplate>
                                     <Border Background="#141820" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
                                             CornerRadius="10" Padding="12,10" Margin="0,0,10,10">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <!-- 方块：图标 + 名称/说明，点名称设为默认 -->
-                                            <Border Width="40" Height="40" CornerRadius="8" Background="#1E2A22" Margin="0,0,10,0">
-                                                <TextBlock Text="{Binding IconCode}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                                           FontSize="20" Foreground="{StaticResource AccentBrush}"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            </Border>
-                                            <StackPanel Width="130" VerticalAlignment="Center">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Cursor="Hand">
-                                                        <TextBlock.InputBindings>
-                                                            <MouseBinding MouseAction="LeftClick" Command="{Binding DataContext.SetDefaultLaunchOptionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
-                                                        </TextBlock.InputBindings>
-                                                    </TextBlock>
-                                                    <!-- 默认标记 -->
-                                                    <TextBlock Text="默认" FontSize="9" Foreground="#0E2419" Background="{StaticResource AccentBrush}"
-                                                               Padding="4,1" Margin="6,0,0,0" VerticalAlignment="Center">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding IsDefault}" Value="True">
-                                                                        <Setter Property="Visibility" Value="Visible"/>
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
+                                        <Grid VerticalAlignment="Center">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <!-- 列0：图标 + 名称/说明，点名称设为默认 -->
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border Width="40" Height="40" CornerRadius="8" Background="#1E2A22" Margin="0,0,10,0">
+                                                    <TextBlock Text="{Binding IconCode}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                               FontSize="20" Foreground="{StaticResource AccentBrush}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Cursor="Hand">
+                                                            <TextBlock.InputBindings>
+                                                                <MouseBinding MouseAction="LeftClick" Command="{Binding DataContext.SetDefaultLaunchOptionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                                            </TextBlock.InputBindings>
+                                                        </TextBlock>
+                                                        <!-- 默认标记（圆角） -->
+                                                        <Border Background="{StaticResource AccentBrush}" CornerRadius="4" Padding="5,1"
+                                                                Margin="6,0,0,0" VerticalAlignment="Center">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsDefault}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <TextBlock Text="默认" FontSize="9" Foreground="#0E2419"/>
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding ButtonText}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
                                                 </StackPanel>
-                                                <TextBlock Text="{Binding ButtonText}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
-                                            <!-- 勾选框：是否在启动页显示 -->
-                                            <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Style="{StaticResource AppCheckBoxStyle}"
-                                                      IsEnabled="{Binding CanUncheck}" ToolTip="在启动页显示" VerticalAlignment="Center" Margin="4,0,6,0"/>
-                                            <!-- 垃圾桶：灰色方块背景；内置项置灰=图标本身变灰(不可删) -->
-                                            <Button Command="{Binding DataContext.DeleteLaunchOptionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            <!-- 列1：勾选框（最右侧区域） -->
+                                            <CheckBox Grid.Column="1" IsChecked="{Binding IsChecked, Mode=TwoWay}" Style="{StaticResource AppCheckBoxStyle}"
+                                                      IsEnabled="{Binding CanUncheck}" ToolTip="在启动页显示" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                            <!-- 列2：垃圾桶（无底板；内置项图标本身灰、不可点） -->
+                                            <Button Grid.Column="2" Command="{Binding DataContext.DeleteLaunchOptionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                     CommandParameter="{Binding}" IsEnabled="{Binding CanDelete}" ToolTip="删除启动项"
-                                                    Width="28" Height="28" Cursor="Hand" VerticalAlignment="Center" Margin="4,0,0,0">
+                                                    Width="28" Height="28" Cursor="Hand" VerticalAlignment="Center" Background="Transparent" BorderThickness="0">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
-                                                        <Border x:Name="TrashBg" Width="28" Height="28" CornerRadius="6" Background="#2D3036">
-                                                            <TextBlock x:Name="TrashIcon" Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                                                       FontSize="14" Foreground="#FF6B6B"
-                                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
+                                                        <TextBlock x:Name="TrashIcon" Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                                   FontSize="16" Foreground="#FF6B6B"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                         <ControlTemplate.Triggers>
                                                             <Trigger Property="IsEnabled" Value="False">
                                                                 <Setter TargetName="TrashIcon" Property="Foreground" Value="#6A6E75"/>
                                                             </Trigger>
                                                             <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="TrashBg" Property="Background" Value="#3A4048"/>
+                                                                <Setter TargetName="TrashIcon" Property="Foreground" Value="#FF9292"/>
                                                             </Trigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>
                                                 </Button.Template>
                                             </Button>
-                                        </StackPanel>
+                                        </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

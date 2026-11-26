@@ -103,8 +103,10 @@ namespace CraftGate.Controls
             Label.BeginAnimation(OpacityProperty,
                 new DoubleAnimation(0, TimeSpan.FromMilliseconds(120)));
 
+            // 显式From：Height未设时默认NaN，DoubleAnimation用NaN作origin会抛AnimationException
             BeginAnimation(HeightProperty, new DoubleAnimation
             {
+                From = ButtonHeight,
                 To = BarHeight,
                 Duration = TimeSpan.FromMilliseconds(260),
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
@@ -129,6 +131,7 @@ namespace CraftGate.Controls
 
             var heightAnim = new DoubleAnimation
             {
+                From = BarHeight,
                 To = ButtonHeight,
                 Duration = TimeSpan.FromMilliseconds(260),
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
@@ -173,8 +176,10 @@ namespace CraftGate.Controls
 
             if (animate)
             {
+                double from = double.IsNaN(Fill.Width) ? 0 : Fill.Width;
                 Fill.BeginAnimation(WidthProperty, new DoubleAnimation
                 {
+                    From = from,
                     To = target,
                     Duration = TimeSpan.FromMilliseconds(240),
                     EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
