@@ -137,14 +137,18 @@
     if (capeUrl && mode !== 'none') p.push(viewer.loadCape(capeUrl, { backEquipment: mode === 'elytra' ? 'elytra' : 'cape' }));
     else p.push(viewer.loadCape(null));
     Promise.all(p).then(function () {
-      // 手动摆动四肢模拟走路（比引入animation类更可控，逐帧确定）
+      // 动态动画：手臂+腿摆动 + 披风/鞘翅飘动（模拟走路带风）
       var phase = frame * Math.PI / 4;
-      var swing = Math.sin(phase) * 25;
+      var swing = Math.sin(phase) * 35; // 加大幅度更明显
       var obj = viewer.playerObject;
       if (obj.leftArm) obj.leftArm.rotation.x = swing * Math.PI / 180;
       if (obj.rightArm) obj.rightArm.rotation.x = -swing * Math.PI / 180;
       if (obj.leftLeg) obj.leftLeg.rotation.x = -swing * Math.PI / 180;
       if (obj.rightLeg) obj.rightLeg.rotation.x = swing * Math.PI / 180;
+      // 披风飘动：capes/elytra 的 rotation.x 随步伐摆动
+      var flutter = (Math.sin(phase - 0.5) * 12 + 8) * Math.PI / 180;
+      if (obj.cape) obj.cape.rotation.x = flutter;
+      if (obj.elytra) obj.elytra.rotation.x = flutter;
       obj.rotation.y = Math.PI - Math.PI / 6;
       viewer.render();
       renderDone(requestId, [canvas.toDataURL('image/png')]);

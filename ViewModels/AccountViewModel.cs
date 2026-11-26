@@ -773,7 +773,38 @@ namespace CraftGate.ViewModels
                         ElytraLibrary.Add(e);
                     });
                 }).ConfigureAwait(false);
+
+                // 【关键】鞘翅加载完成后必须单独触发渲染！之前只在披风加载时触发，
+                // 那时ElytraLibrary还是空的→鞘翅卡只有文字没图。单独一个batch避免披风抢名额。
+                await Application.Current.Dispatcher.InvokeAsync(async () =>
+                {
+                    await RenderElytraSnapshotsAsync();
+                });
             }
+        }
+
+        // 鞘翅快照单独批量渲染（和披风分开，避免超时/名额冲突）
+        private bool _isRenderingElytra;
+        private async Task RenderElytraSnapshotsAsync()
+        {
+            if (_isRenderingElytra) return;
+            _isRenderingElytra = true;
+            try
+            {
+                string skinPath = SelectedSkin?.TexturePath;
+                var items = ElytraLibrary.Take(12).Where(e => e.RenderedImage == null).ToList();
+                if (items.Count == 0) return;
+                var jobs = items.Select(e => ($"{skinPath}|{e.TexturePath}|elytra", skinPath, e.TexturePath, "elytra")).ToList();
+                await SkinViewRenderService.RenderBatchAsync(jobs);
+                foreach (var e in items)
+                {
+                    string key = $"{skinPath}|{e.TexturePath}|elytra";
+                    if (SkinViewRenderService.TryGet(key, out var img))
+                        Application.Current.Dispatcher.Invoke(() => e.RenderedImage = img);
+                }
+            }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine("鞘翅快照渲染失败: " + ex.Message); }
+            finally { _isRenderingElytra = false; }
         }
 
         // 翻到末页时加载下一批披风（skinmc 下一页，12张=1显示页）
@@ -898,12 +929,7 @@ namespace CraftGate.ViewModels
                     string key = $"{skinPath}|{c.TexturePath}|cape";
                     jobs.Add((key, skinPath, c.TexturePath, "cape"));
                 }
-                var elytraItems = ElytraLibrary.Take(12).Where(e => e.RenderedImage == null).ToList();
-                foreach (var e in elytraItems)
-                {
-                    string key = $"{skinPath}|{e.TexturePath}|elytra";
-                    jobs.Add((key, skinPath, e.TexturePath, "elytra"));
-                }
+                // 鞘翅由 RenderElytraSnapshotsAsync 单独渲染，这里只渲染披风
                 if (jobs.Count == 0) return;
 
                 await SkinViewRenderService.RenderBatchAsync(jobs);
@@ -914,12 +940,6 @@ namespace CraftGate.ViewModels
                     string key = $"{skinPath}|{c.TexturePath}|cape";
                     if (SkinViewRenderService.TryGet(key, out var img))
                         Application.Current.Dispatcher.Invoke(() => c.RenderedImage = img);
-                }
-                foreach (var e in elytraItems)
-                {
-                    string key = $"{skinPath}|{e.TexturePath}|elytra";
-                    if (SkinViewRenderService.TryGet(key, out var img))
-                        Application.Current.Dispatcher.Invoke(() => e.RenderedImage = img);
                 }
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine("快照渲染异常: " + ex.Message); }

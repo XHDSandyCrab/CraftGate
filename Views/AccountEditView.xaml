@@ -163,17 +163,7 @@
                     <Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Button.Template>
                     <StackPanel VerticalAlignment="Bottom">
                         <!-- skinview3d 渲染快照（人物+披风同步渲染） -->
-                        <Border x:Name="CardBorder" Width="100" Height="100" BorderThickness="2" BorderBrush="Transparent" CornerRadius="4">
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                            <Setter Property="Background" Value="#14FFFFFF"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
+                        <Border Width="100" Height="100" Background="Transparent">
                             <Image Width="100" Height="100" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
                                 <Image.Style>
                                     <Style TargetType="Image">
@@ -229,17 +219,7 @@
                     <Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Button.Template>
                     <StackPanel VerticalAlignment="Bottom">
                         <!-- skinview3d 渲染快照（人物+鞘翅同步渲染） -->
-                        <Border x:Name="CardBorder" Width="100" Height="100" BorderThickness="2" BorderBrush="Transparent" CornerRadius="4">
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                            <Setter Property="Background" Value="#14FFFFFF"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
+                        <Border Width="100" Height="100" Background="Transparent">
                             <Image Width="100" Height="100" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
                                 <Image.Style>
                                     <Style TargetType="Image">
