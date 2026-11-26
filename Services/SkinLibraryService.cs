@@ -44,7 +44,8 @@ namespace CraftGate.Services
         // 选中时的走路动画帧（轮播显示）
         private ImageSource _animFrame;
         public ImageSource AnimFrame { get => _animFrame; set => Set(ref _animFrame, value); }
-        public bool UseAnimation { get; set; }
+        private bool _useAnimation;
+        public bool UseAnimation { get => _useAnimation; set => Set(ref _useAnimation, value); }
         public string Source { get; set; } = "本地";
         private bool _isSelected;
         public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value); }
@@ -66,7 +67,8 @@ namespace CraftGate.Services
         public ImageSource RenderedImage { get => _renderedImage; set => Set(ref _renderedImage, value); }
         private ImageSource _animFrame;
         public ImageSource AnimFrame { get => _animFrame; set => Set(ref _animFrame, value); }
-        public bool UseAnimation { get; set; }
+        private bool _useAnimation;
+        public bool UseAnimation { get => _useAnimation; set => Set(ref _useAnimation, value); }
         public string Source { get; set; } = "本地";
         private bool _isSelected;
         public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value); }

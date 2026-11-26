@@ -236,7 +236,7 @@ namespace CraftGate.Services
                 var timeout = Task.Delay(8000);
                 if (await Task.WhenAny(tcs.Task, timeout) != tcs.Task) { _pending.TryRemove(id, out _); return null; }
                 var urls = await tcs.Task;
-                if (urls.Count == 0 || string.IsNullOrEmpty(urls[0])) return null;
+                if (urls.Count == 0 || string.IsNullOrEmpty(urls[0])) { Log("动画帧" + frame + ": 空"); return null; }
                 string du = urls[0];
                 if (!du.StartsWith("data:image/png;base64,")) return null;
                 string b64 = du.Substring("data:image/png;base64,".Length);

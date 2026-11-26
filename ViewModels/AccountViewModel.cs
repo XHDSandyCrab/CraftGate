@@ -864,18 +864,34 @@ namespace CraftGate.ViewModels
         private System.Windows.Threading.DispatcherTimer _animTimer;
         private readonly List<ImageSource> _animFrames = new List<ImageSource>();
         private Action<ImageSource> _animSetter;
+        private object _lastAnimEntry;
         private int _animIndex;
         private async Task PlayCardAnimationAsync(string capePath, string mode, object entry)
         {
             try
             {
+                // 先停掉旧动画并把旧的UseAnimation复位（否则旧卡永远停在最后一帧）
+                await Application.Current.Dispatcher.InvokeAsync(() =>
+                {
+                    if (_animTimer != null) { _animTimer.Stop(); _animTimer = null; }
+                    if (_animSetter != null)
+                    {
+                        // 把上一次的entry标记回静态图
+                        if (_lastAnimEntry is CapeEntry oldC) oldC.UseAnimation = false;
+                        else if (_lastAnimEntry is ElytraEntry oldE) oldE.UseAnimation = false;
+                    }
+                });
+                _lastAnimEntry = entry;
+
                 string skin = SelectedSkin?.TexturePath;
                 var frames = new List<ImageSource>();
-                for (int f = 0; f < 8; f++)
+                const int frameCount = 16; // 16帧循环，接近皮肤那种平滑动画
+                for (int f = 0; f < frameCount; f++)
                 {
                     var img = await SkinViewRenderService.RenderAnimFrameAsync(skin, capePath, mode, f);
                     if (img != null) frames.Add(img);
                 }
+                System.Diagnostics.Debug.WriteLine($"动画帧预渲染: {frames.Count}/{frameCount}");
                 if (frames.Count < 2) return;
 
                 await Application.Current.Dispatcher.InvokeAsync(() =>
@@ -900,7 +916,7 @@ namespace CraftGate.ViewModels
                     _animSetter(_animFrames[0]);
                     _animTimer = new System.Windows.Threading.DispatcherTimer
                     {
-                        Interval = TimeSpan.FromMilliseconds(120)
+                        Interval = TimeSpan.FromMilliseconds(70) // 70ms切帧≈14fps，接近流畅
                     };
                     _animTimer.Tick += (_, __) =>
                     {
