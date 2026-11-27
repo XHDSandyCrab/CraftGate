@@ -5,6 +5,27 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
+        <!-- 加载中占位：渲染快照未就绪时显示转圈+文字，统一三卡使用 -->
+        <DataTemplate x:Key="LoadingPlaceholder">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.65">
+                <TextBlock Text="◌" FontSize="30" Foreground="{StaticResource AccentBrush}"
+                           HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                    <TextBlock.RenderTransform><RotateTransform x:Name="Spin"/></TextBlock.RenderTransform>
+                    <TextBlock.Triggers>
+                        <EventTrigger RoutedEvent="Loaded">
+                            <BeginStoryboard><Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Spin" Storyboard.TargetProperty="Angle"
+                                                 From="0" To="360" Duration="0:0:1.2" RepeatBehavior="Forever"/>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </TextBlock.Triggers>
+                </TextBlock>
+                <TextBlock Text="加载中" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"
+                           HorizontalAlignment="Center" Margin="0,2,0,0"/>
+            </StackPanel>
+        </DataTemplate>
+
         <Style x:Key="SoftButton" TargetType="Button">
             <Setter Property="Background" Value="#2D3036"/>
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
@@ -97,10 +118,20 @@
                                     </Style.Triggers>
                                 </Style>
                             </StackPanel.Style>
-                            <!-- 底层放大皮肤图兜底 + 上层skinview3d人物快照（选中播动画） -->
+                            <!-- 加载中占位 + skinview3d人物快照（选中播动画），三卡统一 -->
                             <Grid Width="100" Height="100" Background="Transparent">
-                                <Image Width="100" Height="100" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
-                                       Source="{Binding SkinImage}" Opacity="0.9"/>
+                                <ContentPresenter ContentTemplate="{StaticResource LoadingPlaceholder}">
+                                    <ContentPresenter.Style>
+                                        <Style TargetType="ContentPresenter">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RenderedImage}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ContentPresenter.Style>
+                                </ContentPresenter>
                                 <Image Width="100" Height="100" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
                                     <Image.Style>
                                         <Style TargetType="Image">
@@ -178,11 +209,20 @@
                         VerticalAlignment="Bottom" HorizontalAlignment="Center">
                     <Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Button.Template>
                     <StackPanel VerticalAlignment="Bottom">
-                        <!-- 底层原图（渲染未完成时立即可见，杜绝空白）+ 上层skinview3d快照 -->
+                        <!-- 加载中占位 + skinview3d快照（三卡统一） -->
                         <Grid Width="100" Height="100" Background="Transparent">
-                            <Image Width="100" Height="100" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
-                                   Source="{Binding CapeImage}" Opacity="0.9" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   MaxWidth="50" MaxHeight="50"/>
+                            <ContentPresenter ContentTemplate="{StaticResource LoadingPlaceholder}">
+                                <ContentPresenter.Style>
+                                    <Style TargetType="ContentPresenter">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding RenderedImage}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ContentPresenter.Style>
+                            </ContentPresenter>
                             <Image Width="100" Height="100" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
                                 <Image.Style>
                                     <Style TargetType="Image">
@@ -240,11 +280,20 @@
                         VerticalAlignment="Bottom" HorizontalAlignment="Center">
                     <Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Button.Template>
                     <StackPanel VerticalAlignment="Bottom">
-                        <!-- 底层原图兜底 + 上层skinview3d渲染快照（人物+鞘翅） -->
+                        <!-- 加载中占位 + skinview3d快照（三卡统一） -->
                         <Grid Width="100" Height="100" Background="Transparent">
-                            <Image Width="100" Height="100" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
-                                   Source="{Binding ElytraImage}" Opacity="0.9" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   MaxWidth="50" MaxHeight="50"/>
+                            <ContentPresenter ContentTemplate="{StaticResource LoadingPlaceholder}">
+                                <ContentPresenter.Style>
+                                    <Style TargetType="ContentPresenter">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding RenderedImage}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ContentPresenter.Style>
+                            </ContentPresenter>
                             <Image Width="100" Height="100" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
                                 <Image.Style>
                                     <Style TargetType="Image">

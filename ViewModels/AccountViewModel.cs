@@ -799,9 +799,7 @@ namespace CraftGate.ViewModels
                     string key = $"{skinPath}|{e.TexturePath}|elytra";
                     if (SkinViewRenderService.TryGet(key, out var img))
                         Application.Current.Dispatcher.Invoke(() => e.RenderedImage = img);
-                    else
-                        // 【防空白】渲染失败回退到原始鞘翅图，不留空卡片
-                        Application.Current.Dispatcher.Invoke(() => e.RenderedImage = e.ElytraImage ?? e.PreviewImage);
+                    // 未渲染成功保持null→卡片显示"加载中"，翻页回来会重试
                 }
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine("鞘翅快照渲染失败: " + ex.Message); }
@@ -963,9 +961,7 @@ namespace CraftGate.ViewModels
                     string key = $"{skinPath}|{c.TexturePath}|cape";
                     if (SkinViewRenderService.TryGet(key, out var img))
                         Application.Current.Dispatcher.Invoke(() => c.RenderedImage = img);
-                    else
-                        // 【防空白】回退到原始披风图
-                        Application.Current.Dispatcher.Invoke(() => c.RenderedImage = c.CapeImage ?? c.PreviewImage);
+                    // 未渲染成功保持null→卡片显示"加载中"，翻页回来会重试
                 }
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine("快照渲染异常: " + ex.Message); }
@@ -1124,9 +1120,7 @@ namespace CraftGate.ViewModels
                     string key = $"{s.TexturePath}|null|none";
                     if (SkinViewRenderService.TryGet(key, out var img))
                         Application.Current.Dispatcher.Invoke(() => s.RenderedImage = img);
-                    else
-                        // 【防空白】回退到放大皮肤图
-                        Application.Current.Dispatcher.Invoke(() => s.RenderedImage = s.SkinImage ?? s.HeadImage);
+                    // 未渲染成功保持null→卡片显示"加载中"，翻页回来会重试
                 }
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine("皮肤快照渲染异常: " + ex.Message); }
