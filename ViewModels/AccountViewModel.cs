@@ -162,7 +162,7 @@ namespace CraftGate.ViewModels
             get => _columnsPerRow;
             set
             {
-                int v = Math.Max(2, Math.Min(10, value));
+                int v = Math.Max(2, Math.Min(12, value));
                 if (_columnsPerRow == v) return;
                 _columnsPerRow = v;
                 OnPropertyChanged(nameof(BuiltinPageSize));
@@ -729,13 +729,16 @@ namespace CraftGate.ViewModels
             RefreshEditType();
             RefreshHead();
 
-            // 【懒加载】只加载本地皮肤；在线皮肤要点"皮肤网站"tab才联网（见EnsureOnlineSkinsLoadedAsync）
+            // 【懒加载】加载本地皮肤 + 已缓存的云端皮肤（不联网）；只有缓存不足时才联网
             if (SkinLibrary.Count == 0)
             {
-                var builtin = SkinLibraryService.GetBuiltinSkins();
-                foreach (var s in builtin) SkinLibrary.Add(s);
+                var local = await SkinLibraryService.GetSkinsAsync(offlineOnly: true).ConfigureAwait(false);
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    foreach (var s in local) SkinLibrary.Add(s);
+                });
             }
-            SplitSkins();
+            Application.Current.Dispatcher.Invoke(() => SplitSkins());
             // 按账户"当前真实皮肤"内容匹配并高亮，而不是无脑选第一个。
             // 账户 SkinPath 是复制到 skin_{id}.png 的副本，文件名对不上，用内容指纹识别。
             var currentFp = SkinLibraryService.GetSkinFingerprint(acc.SkinPath);

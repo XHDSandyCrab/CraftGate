@@ -130,7 +130,7 @@ namespace CraftGate.Services
         }
 
         /// <summary>获取皮肤列表（内置 + 在线）。</summary>
-        public static async Task<List<SkinEntry>> GetSkinsAsync()
+        public static async Task<List<SkinEntry>> GetSkinsAsync(bool offlineOnly = false)
         {
             var list = GetBuiltinSkins();
 
@@ -161,7 +161,7 @@ namespace CraftGate.Services
             // 缓存已充足时跳过联网：皮肤站 API 在国内常 404/超时，
             // 每次开编辑页都等 10 秒超时体验很差；缓存天然离线可用。
             // 需要更新时由界面上的"刷新/加载更多"显式触发（SearchSkinsAsync）。
-            if (cachedNames.Count >= 12) return list;
+            if (cachedNames.Count >= 12 || offlineOnly) return list;
 
             // 缓存不足时才尝试联网补充（双源：minecraftskins API → minotar 精选兜底）
             var online = await ScanOnlineSkinsAsync().ConfigureAwait(false);

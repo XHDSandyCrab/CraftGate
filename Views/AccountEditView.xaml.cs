@@ -56,7 +56,8 @@ namespace CraftGate.Views
             double width = PageScroll.ViewportWidth;
             if (width <= 0) return;
             // 预留一点边距，算每行卡片数（至少2，最多10）
-            int cols = Math.Max(2, Math.Min(10, (int)Math.Floor((width - 12) / CardSlotWidth)));
+            // 尽量铺满：可用宽度直接除以格子宽，不留多余边距
+            int cols = Math.Max(2, Math.Min(12, (int)Math.Floor(width / CardSlotWidth)));
             if (cols == _lastColumns) return;
             _lastColumns = cols;
             vm.ColumnsPerRow = cols;

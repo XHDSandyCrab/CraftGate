@@ -97,13 +97,18 @@
                                     </Style.Triggers>
                                 </Style>
                             </StackPanel.Style>
-                            <!-- skinview3d + GPU 渲染的人物快照（选中时播动画帧） -->
-                            <Border Width="100" Height="100" Background="Transparent">
+                            <!-- 底层放大皮肤图兜底 + 上层skinview3d人物快照（选中播动画） -->
+                            <Grid Width="100" Height="100" Background="Transparent">
+                                <Image Width="100" Height="100" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                                       Source="{Binding SkinImage}" Opacity="0.9"/>
                                 <Image Width="100" Height="100" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
                                     <Image.Style>
                                         <Style TargetType="Image">
                                             <Setter Property="Source" Value="{Binding RenderedImage}"/>
                                             <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RenderedImage}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
                                                 <DataTrigger Binding="{Binding UseAnimation}" Value="True">
                                                     <Setter Property="Source" Value="{Binding AnimFrame}"/>
                                                 </DataTrigger>
@@ -111,7 +116,7 @@
                                         </Style>
                                     </Image.Style>
                                 </Image>
-                            </Border>
+                            </Grid>
                             <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{StaticResource TextPrimaryBrush}"
                                        HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
                                 <TextBlock.Style>
@@ -173,13 +178,19 @@
                         VerticalAlignment="Bottom" HorizontalAlignment="Center">
                     <Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Button.Template>
                     <StackPanel VerticalAlignment="Bottom">
-                        <!-- skinview3d 渲染快照（人物+披风同步渲染） -->
-                        <Border Width="100" Height="100" Background="Transparent">
+                        <!-- 底层原图（渲染未完成时立即可见，杜绝空白）+ 上层skinview3d快照 -->
+                        <Grid Width="100" Height="100" Background="Transparent">
+                            <Image Width="100" Height="100" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                                   Source="{Binding CapeImage}" Opacity="0.9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   MaxWidth="50" MaxHeight="50"/>
                             <Image Width="100" Height="100" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
                                 <Image.Style>
                                     <Style TargetType="Image">
                                         <Setter Property="Source" Value="{Binding RenderedImage}"/>
                                         <Style.Triggers>
+                                            <DataTrigger Binding="{Binding RenderedImage}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
                                             <DataTrigger Binding="{Binding UseAnimation}" Value="True">
                                                 <Setter Property="Source" Value="{Binding AnimFrame}"/>
                                             </DataTrigger>
@@ -187,7 +198,7 @@
                                     </Style>
                                 </Image.Style>
                             </Image>
-                        </Border>
+                        </Grid>
                         <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
                                    HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" MaxWidth="104"/>
                         <TextBlock Text="{Binding Source}" FontSize="9" Foreground="{StaticResource TextMutedBrush}"
@@ -229,13 +240,19 @@
                         VerticalAlignment="Bottom" HorizontalAlignment="Center">
                     <Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Button.Template>
                     <StackPanel VerticalAlignment="Bottom">
-                        <!-- skinview3d 渲染快照（人物+鞘翅同步渲染） -->
-                        <Border Width="100" Height="100" Background="Transparent">
+                        <!-- 底层原图兜底 + 上层skinview3d渲染快照（人物+鞘翅） -->
+                        <Grid Width="100" Height="100" Background="Transparent">
+                            <Image Width="100" Height="100" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                                   Source="{Binding ElytraImage}" Opacity="0.9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   MaxWidth="50" MaxHeight="50"/>
                             <Image Width="100" Height="100" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
                                 <Image.Style>
                                     <Style TargetType="Image">
                                         <Setter Property="Source" Value="{Binding RenderedImage}"/>
                                         <Style.Triggers>
+                                            <DataTrigger Binding="{Binding RenderedImage}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
                                             <DataTrigger Binding="{Binding UseAnimation}" Value="True">
                                                 <Setter Property="Source" Value="{Binding AnimFrame}"/>
                                             </DataTrigger>
@@ -243,7 +260,7 @@
                                     </Style>
                                 </Image.Style>
                             </Image>
-                        </Border>
+                        </Grid>
                         <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
                                    HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" MaxWidth="104"/>
                         <TextBlock Text="{Binding Source}" FontSize="9" Foreground="{StaticResource TextMutedBrush}"
@@ -524,7 +541,7 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <ItemsControl ItemsSource="{Binding BuiltinPageSkins}" ItemTemplate="{StaticResource SkinCardTemplate}">
-                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemWidth="118" ItemHeight="142"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                 </ItemsControl>
                             </StackPanel>
 
@@ -575,7 +592,7 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                     <ItemsControl ItemsSource="{Binding OnlinePageSkins}" ItemTemplate="{StaticResource SkinCardTemplate}">
-                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemWidth="118" ItemHeight="142"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                 </ItemsControl>
                             </StackPanel>
                         </StackPanel>
@@ -688,7 +705,7 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <ItemsControl ItemsSource="{Binding BuiltinCapePage}" ItemTemplate="{StaticResource CapeCardTemplate}">
-                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemWidth="118" ItemHeight="142"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                 </ItemsControl>
                             </StackPanel>
 
@@ -732,7 +749,7 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <ItemsControl ItemsSource="{Binding OnlineCapePage}" ItemTemplate="{StaticResource CapeCardTemplate}">
-                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemWidth="118" ItemHeight="142"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                 </ItemsControl>
                             </StackPanel>
                         </StackPanel>
@@ -838,12 +855,24 @@
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Button.Style>
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="B" Background="Transparent" CornerRadius="8"
+                                                                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+                                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#3A4048"/></Trigger>
+                                                                <DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
                                                 </Button>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <ItemsControl ItemsSource="{Binding ElytraPage}" ItemTemplate="{StaticResource ElytraCardTemplate}">
-                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemWidth="118" ItemHeight="142"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                     </ItemsControl>
                             </StackPanel>
                         </StackPanel>
