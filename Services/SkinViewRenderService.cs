@@ -47,7 +47,13 @@ namespace CraftGate.Services
 
                 var userData = Path.Combine(PathManager.ConfigDir, "WebView2");
                 Directory.CreateDirectory(userData);
-                var env = await CoreWebView2Environment.CreateAsync(null, userData);
+                // 【GPU加速渲染】WebGL皮肤渲染走ANGLE/DirectX硬件加速；忽略GPU黑名单避免老显卡被禁用
+                var options = new CoreWebView2EnvironmentOptions
+                {
+                    AdditionalBrowserArguments =
+                        "--ignore-gpu-blocklist --enable-gpu --enable-webgl --use-gl=angle --use-angle=d3d11"
+                };
+                var env = await CoreWebView2Environment.CreateAsync(null, userData, options);
                 await _webView.EnsureCoreWebView2Async(env);
 
                 _webView.CoreWebView2.SetVirtualHostNameToFolderMapping(

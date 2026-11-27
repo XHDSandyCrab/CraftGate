@@ -421,6 +421,13 @@
                       Condition="Exists('packages\Microsoft.Web.WebView2.1.0.3719.77\runtimes\win-x86\native\WebView2Loader.dll')">
       <LogicalName>CraftGate.Resources.WebView2Loader.dll</LogicalName>
     </EmbeddedResource>
+    <!-- skinview3d渲染页面：嵌入释放，彻底不需要外部WebAssets文件夹 -->
+    <EmbeddedResource Include="WebAssets\skinview.html">
+      <LogicalName>CraftGate.Resources.skinview.html</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="WebAssets\skinview3d.bundle.js">
+      <LogicalName>CraftGate.Resources.skinview3d.bundle.js</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- Fody + Costura：把依赖 DLL 嵌入单个 exe，实现单文件 + 秒开（PCL 同款方案） -->
