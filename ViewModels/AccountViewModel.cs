@@ -1067,6 +1067,33 @@ namespace CraftGate.ViewModels
             UpdateBuiltinPage();
             if (_onlinePageIndex >= TotalOnlinePages) _onlinePageIndex = 0;
             UpdateOnlinePage();
+            // skinview3d + GPU 渲染当前页皮肤人物快照
+            _ = RenderVisibleSkinSnapshotsAsync();
+        }
+
+        // skinview3d 渲染当前页皮肤卡（mode=none 纯人物，GPU加速）
+        private bool _isRenderingSkinSnapshots;
+        private async Task RenderVisibleSkinSnapshotsAsync()
+        {
+            if (_isRenderingSkinSnapshots) return;
+            _isRenderingSkinSnapshots = true;
+            try
+            {
+                var skinItems = BuiltinPageSkins.Concat(OnlinePageSkins)
+                    .Where(s => !s.IsUpload && s.RenderedImage == null).ToList();
+                if (skinItems.Count == 0) return;
+                var jobs = skinItems.Select(s =>
+                    ($"{s.TexturePath}|null|none", s.TexturePath, (string)null, "none")).ToList();
+                await SkinViewRenderService.RenderBatchAsync(jobs);
+                foreach (var s in skinItems)
+                {
+                    string key = $"{s.TexturePath}|null|none";
+                    if (SkinViewRenderService.TryGet(key, out var img))
+                        Application.Current.Dispatcher.Invoke(() => s.RenderedImage = img);
+                }
+            }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine("皮肤快照渲染异常: " + ex.Message); }
+            finally { _isRenderingSkinSnapshots = false; }
         }
 
         // ===== 在线tab首次点击时才联网加载（没点开只显示本地）=====
@@ -1081,10 +1108,11 @@ namespace CraftGate.ViewModels
                 {
                     Application.Current.Dispatcher.Invoke(() =>
                     {
-                        if (SkinLibrary.Any(x => x.Name == s.Name)) return;
+                        // 【修复】按TexturePath去重（按Name去重会误杀UUID前8位相同的不同皮肤）
+                        if (SkinLibrary.Any(x => x.TexturePath == s.TexturePath)) return;
                         SkinLibrary.Add(s);
                     });
-                }).ConfigureAwait(false);
+                }, maxCount: DownloadBatchSize).ConfigureAwait(false);
                 await Application.Current.Dispatcher.InvokeAsync(new System.Action(() => SplitSkins()));
                 if (OnlineSkins.Count > 0) _onlineSkinsLoaded = true; // 失败可重试
             }
@@ -1166,6 +1194,7 @@ namespace CraftGate.ViewModels
                 BuiltinPageSkins.Add(BuiltinSkins[i]);
             FillPageNumbers(BuiltinPageNumbers, TotalBuiltinPages, _builtinPageIndex);
             OnPropertyChanged(nameof(TotalBuiltinPages));
+            _ = RenderVisibleSkinSnapshotsAsync();
         }
 
         // 更新皮肤网站当前页（两排）
@@ -1177,6 +1206,7 @@ namespace CraftGate.ViewModels
                 OnlinePageSkins.Add(OnlineSkins[i]);
             FillPageNumbers(OnlinePageNumbers, TotalOnlinePages, _onlinePageIndex);
             OnPropertyChanged(nameof(TotalOnlinePages));
+            _ = RenderVisibleSkinSnapshotsAsync();
         }
 
         private void RefreshHead()

@@ -22,6 +22,11 @@ namespace CraftGate.Helpers
                 System.IO.Directory.CreateDirectory(webDir);
                 Extract("CraftGate.Resources.skinview.html", Path.Combine(webDir, "skinview.html"));
                 Extract("CraftGate.Resources.skinview3d.bundle.js", Path.Combine(webDir, "skinview3d.bundle.js"));
+                // 内置默认披风：释放到 Assets/capes（GetCapes 从这里扫描），实现单exe自带披风
+                string capesDir = Path.Combine(dir, "Assets", "capes");
+                System.IO.Directory.CreateDirectory(capesDir);
+                foreach (var name in new[] { "classic_red.png", "blue.png", "green.png", "gold.png", "purple.png" })
+                    Extract("CraftGate.Resources.capes." + name, Path.Combine(capesDir, name));
             }
             catch (Exception ex)
             {

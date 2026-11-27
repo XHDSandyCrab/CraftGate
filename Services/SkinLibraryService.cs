@@ -21,6 +21,13 @@ namespace CraftGate.Services
         public ImageSource HeadImage { get; set; }
         // 完整皮肤放大图（用于 3D 立体预览）
         public ImageSource SkinImage { get; set; }
+        // skinview3d + GPU 渲染的人物快照（mode=none，纯皮肤人物）
+        private ImageSource _renderedImage;
+        public ImageSource RenderedImage { get => _renderedImage; set => Set(ref _renderedImage, value); }
+        private ImageSource _animFrame;
+        public ImageSource AnimFrame { get => _animFrame; set => Set(ref _animFrame, value); }
+        private bool _useAnimation;
+        public bool UseAnimation { get => _useAnimation; set => Set(ref _useAnimation, value); }
         private bool _isSelected;
         public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value); }
     }
@@ -186,7 +193,7 @@ namespace CraftGate.Services
         /// 原图 = /api/v1/renders/skins/{uuid}/skin 【必须带 Referer 详情页头，否则返回64x32预览图而非64x64原图】。
         /// </summary>
         public static async Task<List<SkinEntry>> ScanOnlineSkinsAsync(string query = "", int offset = 0,
-            Action<SkinEntry> onItem = null)
+            Action<SkinEntry> onItem = null, int maxCount = 0)
         {
             var result = new List<SkinEntry>();
             string cacheDir = Path.Combine(PathManager.SkinsCacheDir, "library", "skins");
@@ -194,23 +201,25 @@ namespace CraftGate.Services
             try
             {
                 string kw = string.IsNullOrWhiteSpace(query) ? "skin" : Uri.EscapeDataString(query);
-                // skinmc 用 page 分页（offset 无效）：每页约18个，offset/18+1
-                int page = offset / 18 + 1;
-                string searchUrl = $"https://skinmc.net/s?search={kw}&tab=skins&page={page}";
-                string html = await _http.GetStringAsync(searchUrl).ConfigureAwait(false);
-
-                // 抓 /skins/{uuid} 详情链接，去重保序
+                int target = maxCount > 0 ? maxCount : 48; // 默认一次4页
                 var ids = new System.Collections.Generic.List<string>();
-                foreach (System.Text.RegularExpressions.Match m in
-                    System.Text.RegularExpressions.Regex.Matches(html, @"/skins/([0-9a-fA-F-]{36})"))
+                int startPage = offset / 18 + 1;
+
+                // 【多页抓取】一页约18个，凑够target(4页=48)才停；最多翻8页防止死循环
+                for (int page = startPage; page < startPage + 8 && ids.Count < target; page++)
                 {
-                    string id = m.Groups[1].Value.ToLowerInvariant();
-                    if (!ids.Contains(id)) ids.Add(id);
-                    if (ids.Count >= 48) break;
+                    string searchUrl = $"https://skinmc.net/s?search={kw}&tab=skins&page={page}";
+                    string html = await _http.GetStringAsync(searchUrl).ConfigureAwait(false);
+                    foreach (System.Text.RegularExpressions.Match m in
+                        System.Text.RegularExpressions.Regex.Matches(html, @"/skins/([0-9a-fA-F-]{36})"))
+                    {
+                        string id = m.Groups[1].Value.ToLowerInvariant();
+                        if (!ids.Contains(id)) ids.Add(id);
+                        if (ids.Count >= target) break;
+                    }
                 }
 
-                // 【并行下载】skinmc 单张响应约4秒，串行18张要69秒；并发6路压到十几秒。
-                // 用 SemaphoreSlim 限制并发，避免请求过猛被站点限流。
+                // 【并行下载】并发6路，避免请求过猛被限流
                 using (var throttle = new System.Threading.SemaphoreSlim(6))
                 {
                     var tasks = ids.Select(async id =>
@@ -219,7 +228,8 @@ namespace CraftGate.Services
                         try
                         {
                             string file = Path.Combine(cacheDir, $"skinmc_{id}.png");
-                            if (!File.Exists(file))
+                            // 【修复】缓存文件必须是有效64x64原图，否则重新下载（旧64x32预览图会一直被复用）
+                            if (!File.Exists(file) || !IsValidSkinPng(file))
                             {
                                 // 【关键】必须带 Referer 详情页头，服务器才返回 64x64 原图（否则是64x32预览）
                                 string dlUrl = $"https://skinmc.net/api/v1/renders/skins/{id}/skin";
@@ -228,7 +238,7 @@ namespace CraftGate.Services
                                     req.Headers.Referrer = new Uri($"https://skinmc.net/skins/{id}");
                                     var resp = await _http.SendAsync(req).ConfigureAwait(false);
                                     byte[] data = await resp.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
-                                    if (data.Length < 24 || !(data[0] == 0x89 && data[1] == 'P' && data[2] == 'N' && data[3] == 'G')) return;
+                                    if (!IsSkinPngBytes(data)) return; // 校验PNG magic + 64x64尺寸
                                     File.WriteAllBytes(file, data);
                                 }
                             }
@@ -248,6 +258,21 @@ namespace CraftGate.Services
                 System.Diagnostics.Debug.WriteLine("skinmc 皮肤站扫描失败: " + ex.Message);
             }
             return result;
+        }
+
+        // PNG校验：magic + 宽高（皮肤必须64x64；非64x64的可能是预览图/错误页）
+        private static bool IsSkinPngBytes(byte[] data)
+        {
+            if (data == null || data.Length < 24) return false;
+            if (!(data[0] == 0x89 && data[1] == 'P' && data[2] == 'N' && data[3] == 'G')) return false;
+            int w = (data[16] << 24) | (data[17] << 16) | (data[18] << 8) | data[19];
+            int h = (data[20] << 24) | (data[21] << 16) | (data[22] << 8) | data[23];
+            // 原版皮肤：64x64(1.8+) 或 64x32(经典)；排除64x16等预览图
+            return w == 64 && (h == 64 || h == 32);
+        }
+        private static bool IsValidSkinPng(string path)
+        {
+            try { return IsSkinPngBytes(File.ReadAllBytes(path)); } catch { return false; }
         }
 
         private static SkinEntry MakeEntry(string name, string file, string source) => new SkinEntry

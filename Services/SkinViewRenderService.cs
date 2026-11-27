@@ -47,9 +47,14 @@ namespace CraftGate.Services
 
                 var userData = Path.Combine(PathManager.ConfigDir, "WebView2");
                 Directory.CreateDirectory(userData);
-                // WebView2 默认已启用GPU硬件加速（Chromium默认行为），无需强制参数。
-                // 之前强制 --use-angle=d3d11 导致部分机器渲染异常，已回退。
-                var env = await CoreWebView2Environment.CreateAsync(null, userData);
+                // 【GPU硬件加速】皮肤/披风/鞘翅的WebGL渲染全部走这里。
+                // 只开温和参数：不强制 --use-angle（那会让部分机器渲染异常），
+                // enable-gpu + ignore-gpu-blocklist 确保GPU生效、老显卡不被Chromium黑名单禁用。
+                var options = new CoreWebView2EnvironmentOptions
+                {
+                    AdditionalBrowserArguments = "--enable-gpu --ignore-gpu-blocklist --enable-webgl --disable-gpu-sandbox"
+                };
+                var env = await CoreWebView2Environment.CreateAsync(null, userData, options);
                 await _webView.EnsureCoreWebView2Async(env);
 
                 _webView.CoreWebView2.SetVirtualHostNameToFolderMapping(

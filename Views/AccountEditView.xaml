@@ -97,10 +97,21 @@
                                     </Style.Triggers>
                                 </Style>
                             </StackPanel.Style>
-                            <controls:SkinPreview3D Skin="{Binding SkinImage}"
-                                                   Animate="{Binding IsSelected}"
-                                                   Width="100" Height="100"
-                                                   Loaded="SkinPreview_Loaded"/>
+                            <!-- skinview3d + GPU 渲染的人物快照（选中时播动画帧） -->
+                            <Border Width="100" Height="100" Background="Transparent">
+                                <Image Width="100" Height="100" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                                    <Image.Style>
+                                        <Style TargetType="Image">
+                                            <Setter Property="Source" Value="{Binding RenderedImage}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding UseAnimation}" Value="True">
+                                                    <Setter Property="Source" Value="{Binding AnimFrame}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Image.Style>
+                                </Image>
+                            </Border>
                             <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{StaticResource TextPrimaryBrush}"
                                        HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
                                 <TextBlock.Style>

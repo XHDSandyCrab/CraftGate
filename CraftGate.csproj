@@ -428,6 +428,12 @@
     <EmbeddedResource Include="WebAssets\skinview3d.bundle.js">
       <LogicalName>CraftGate.Resources.skinview3d.bundle.js</LogicalName>
     </EmbeddedResource>
+    <!-- 内置默认披风：嵌入释放到Assets/capes，单exe自带 -->
+    <EmbeddedResource Include="Assets\capes\classic_red.png"><LogicalName>CraftGate.Resources.capes.classic_red.png</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Assets\capes\blue.png"><LogicalName>CraftGate.Resources.capes.blue.png</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Assets\capes\green.png"><LogicalName>CraftGate.Resources.capes.green.png</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Assets\capes\gold.png"><LogicalName>CraftGate.Resources.capes.gold.png</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Assets\capes\purple.png"><LogicalName>CraftGate.Resources.capes.purple.png</LogicalName></EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- Fody + Costura：把依赖 DLL 嵌入单个 exe，实现单文件 + 秒开（PCL 同款方案） -->
