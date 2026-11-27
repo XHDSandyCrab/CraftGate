@@ -40,7 +40,8 @@
       height: h,
       background: null,          // 透明背景
       skin: null,
-      preserveDrawingBuffer: true // 允许截图(toDataURL)
+      preserveDrawingBuffer: true, // 允许截图(toDataURL)
+      renderPaused: true         // 停掉rAF循环：动画帧由C#手动推进，避免draw()覆盖progress
     });
     // 视角：默认略侧，便于看到披风/鞘翅；showBack=true 时转到背面
     viewer.zoom = 0.85; // 拉远一点，人物(含脚)完整显示不被裁切
@@ -126,10 +127,11 @@
     }).catch(function () { renderDone(requestId, [null]); });
   };
 
-  // 批量渲染：皮肤只load一次，全部完成后一次性postMessage回传
-  // 动画帧渲染：启动Walking动画，推进t后渲染一帧。多次调用形成动画序列。
-  // frame参数=0..N-1，用 sin 模拟走路摆动幅度。
-  window.renderAnimFrame = function (requestId, skinUrl, capeUrl, mode, frame) {
+  // 动画帧渲染：使用 skinview3d 官方动画类(IdleAnimation/WalkingAnimation)，
+  // 手动设置 progress 推进到指定帧，再 update+render 截图。frame=0..N-1。
+  var _anim = null;         // 官方动画实例
+  var _animLastSkin = null; // 动画绑定的皮肤
+  window.renderAnimFrame = function (requestId, skinUrl, capeUrl, mode, frame, frameCount) {
     createViewer();
     if (!viewer) { renderDone(requestId, [null]); return; }
     var p = [];
@@ -137,25 +139,26 @@
     if (capeUrl && mode !== 'none') p.push(viewer.loadCape(capeUrl, { backEquipment: mode === 'elytra' ? 'elytra' : 'cape' }));
     else p.push(viewer.loadCape(null));
     Promise.all(p).then(function () {
-      // 动态动画：只做手臂内外摆动(rotation.z)。腿不动(否则脚穿出画面)；披风慢摇；鞘翅不摇。
-      var phase = frame * Math.PI / 8; // 16帧=一个完整来回
-      var armSwing = Math.sin(phase) * 28; // 手臂左右张开/合拢 ±28°
-      var obj = viewer.playerObject;
-      // 手臂内外摆（绕Z轴：左臂正、右臂负，对称张开合拢）
-      if (obj.leftArm) obj.leftArm.rotation.z = armSwing * Math.PI / 180;
-      if (obj.rightArm) obj.rightArm.rotation.z = -armSwing * Math.PI / 180;
-      // 腿保持静止：显式归零，避免上一帧残留/默认姿态导致脚空
-      if (obj.leftLeg) obj.leftLeg.rotation.x = 0;
-      if (obj.rightLeg) obj.rightLeg.rotation.x = 0;
-      // 披风：只有披风模式才慢摇(幅度小、频率低)，鞘翅模式不摇
-      if (mode === 'cape') {
-        var flutter = (Math.sin(phase * 0.5) * 5 + 8) * Math.PI / 180; // ±5°，慢速
-        if (obj.cape) obj.cape.rotation.x = flutter;
-        if (obj.elytra) obj.elytra.rotation.x = 0;
-      } else {
-        if (obj.cape) obj.cape.rotation.x = 0;
-        if (obj.elytra) obj.elytra.rotation.x = 0;
+      // 官方动画：用 IdleAnimation（站立待机，手臂+披风自然摆动），游戏同款
+      if (!_anim || _animLastSkin !== skinUrl) {
+        _anim = new skinview3d.IdleAnimation();
+        _anim.speed = 1;
+        _animLastSkin = skinUrl;
       }
+      // 用 skinview3d 官方 IdleAnimation/WalkingAnimation 的角度公式，手动应用到正确关节路径。
+      // 注意：关节在 playerObject.skin.* 下（之前写 obj.leftArm 是错的，导致动画一直无效）。
+      var total = frameCount || 16;
+      var t = (frame / total) * Math.PI * 2; // 一个完整周期
+      var obj = viewer.playerObject;
+      obj.resetJoints();
+      if (obj.skin) {
+        // 官方 IdleAnimation 公式，幅度放大到游戏内可见程度
+        obj.skin.leftArm.rotation.z = 0.14 * Math.cos(t) + 0.04;
+        obj.skin.rightArm.rotation.z = 0.14 * Math.cos(t + Math.PI) - 0.04;
+      }
+      // 披风慢摇（官方风格：基准后倾 + 正弦摆动）
+      if (mode === 'cape' && obj.cape)
+        obj.cape.rotation.x = 10.8 * Math.PI/180 + 0.03 * Math.sin(t);
       obj.rotation.y = Math.PI - Math.PI / 6;
       viewer.render();
       renderDone(requestId, [canvas.toDataURL('image/png')]);

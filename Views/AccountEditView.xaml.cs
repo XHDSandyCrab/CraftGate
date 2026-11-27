@@ -28,6 +28,38 @@ namespace CraftGate.Views
             }));
             // 布局/tab/分页变化后重新计算可见项
             LayoutUpdated += (_, __) => QueueRefreshVisible();
+            // 窗口大小变化：按可用宽度重算每行卡片数（两排铺满）
+            Loaded += (_, __) =>
+            {
+                if (PageScroll != null) PageScroll.SizeChanged += PageScroll_SizeChanged;
+                Dispatcher.BeginInvoke(new System.Action(UpdateColumns));
+            };
+            Unloaded += (_, __) =>
+            {
+                if (PageScroll != null) PageScroll.SizeChanged -= PageScroll_SizeChanged;
+            };
+        }
+
+        private const double CardSlotWidth = 118; // 卡片110 + 右margin8
+        private int _lastColumns = -1;
+
+        private void PageScroll_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (e.WidthChanged) UpdateColumns();
+        }
+
+        // 按 ScrollViewer 可用宽度算每行能放几个卡片，设到 VM 触发重新分页
+        private void UpdateColumns()
+        {
+            var vm = DataContext as AccountViewModel;
+            if (PageScroll == null || vm == null) return;
+            double width = PageScroll.ViewportWidth;
+            if (width <= 0) return;
+            // 预留一点边距，算每行卡片数（至少2，最多10）
+            int cols = Math.Max(2, Math.Min(10, (int)Math.Floor((width - 12) / CardSlotWidth)));
+            if (cols == _lastColumns) return;
+            _lastColumns = cols;
+            vm.ColumnsPerRow = cols;
         }
 
         // 由 MainWindow 注入共享的 ViewModel

@@ -219,8 +219,8 @@ namespace CraftGate.Services
             return resultImages;
         }
 
-        /// <summary>渲染一帧走路动画（frame=0..7），供选中卡片轮播。结果走WebMessage回传。</summary>
-        public static async Task<BitmapImage> RenderAnimFrameAsync(string skinPath, string capePath, string mode, int frame)
+        /// <summary>渲染一帧官方Idle动画（frame=0..frameCount-1），供选中卡片轮播。结果走WebMessage回传。</summary>
+        public static async Task<BitmapImage> RenderAnimFrameAsync(string skinPath, string capePath, string mode, int frame, int frameCount = 16)
         {
             if (!_initialized || _webView == null) return null;
             await _renderLock.WaitAsync();
@@ -232,7 +232,7 @@ namespace CraftGate.Services
                 string skinUrl = ToDataUrl(skinPath) ?? "";
                 string capeUrl = ToDataUrl(capePath) ?? "";
                 await RunOnUI(() => _webView.ExecuteScriptAsync(
-                    $"window.renderAnimFrame({id},{JsStr(skinUrl)},{JsStr(capeUrl)},{JsStr(mode ?? "none")},{frame})"));
+                    $"window.renderAnimFrame({id},{JsStr(skinUrl)},{JsStr(capeUrl)},{JsStr(mode ?? "none")},{frame},{frameCount})"));
                 var timeout = Task.Delay(8000);
                 if (await Task.WhenAny(tcs.Task, timeout) != tcs.Task) { _pending.TryRemove(id, out _); return null; }
                 var urls = await tcs.Task;

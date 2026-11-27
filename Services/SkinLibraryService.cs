@@ -296,7 +296,15 @@ namespace CraftGate.Services
                     {
                         if (!File.Exists(file))
                         {
-                            byte[] data = await _http.GetByteArrayAsync($"https://skinmc.net/capes/{id}/download").ConfigureAwait(false);
+                            // 【修复】带 Referer 详情页头，避免服务器拒绝/返回错误图（与皮肤/鞘翅一致）
+                            string dlUrl = $"https://skinmc.net/capes/{id}/download";
+                            byte[] data;
+                            using (var req = new HttpRequestMessage(HttpMethod.Get, dlUrl))
+                            {
+                                req.Headers.Referrer = new Uri($"https://skinmc.net/cape/{id}");
+                                var resp = await _http.SendAsync(req).ConfigureAwait(false);
+                                data = await resp.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                            }
                             // 校验确实是 PNG 且 64x32，避免把错误页当图片存下来
                             if (data.Length < 24 || !(data[0] == 0x89 && data[1] == 'P' && data[2] == 'N' && data[3] == 'G')) continue;
                             File.WriteAllBytes(file, data);
@@ -418,7 +426,13 @@ namespace CraftGate.Services
                     {
                         if (!File.Exists(file))
                         {
-                            byte[] data = await _http.GetByteArrayAsync($"https://skinmc.net/capes/{id}/download").ConfigureAwait(false);
+                            byte[] data;
+                            using (var req = new HttpRequestMessage(HttpMethod.Get, $"https://skinmc.net/capes/{id}/download"))
+                            {
+                                req.Headers.Referrer = new Uri($"https://skinmc.net/cape/{id}");
+                                var resp = await _http.SendAsync(req).ConfigureAwait(false);
+                                data = await resp.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                            }
                             if (data.Length < 24 || !(data[0] == 0x89 && data[1] == 'P' && data[2] == 'N' && data[3] == 'G')) continue;
                             File.WriteAllBytes(file, data);
                         }

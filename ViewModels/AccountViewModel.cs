@@ -155,18 +155,37 @@ namespace CraftGate.ViewModels
         // 两栏：内置皮肤（本地）/ 皮肤网站（云端）
         public ObservableCollection<SkinEntry> BuiltinSkins { get; } = new ObservableCollection<SkinEntry>();
         public ObservableCollection<SkinEntry> OnlineSkins { get; } = new ObservableCollection<SkinEntry>();
-        // 内置皮肤分页：每页两排（12个）
+        // ===== 分页自适应：每页两排，列数随窗口宽度变化，两排数量相同、尽量铺满 =====
+        private int _columnsPerRow = 6;
+        public int ColumnsPerRow
+        {
+            get => _columnsPerRow;
+            set
+            {
+                int v = Math.Max(2, Math.Min(10, value));
+                if (_columnsPerRow == v) return;
+                _columnsPerRow = v;
+                OnPropertyChanged(nameof(BuiltinPageSize));
+                OnPropertyChanged(nameof(OnlinePageSize));
+                OnPropertyChanged(nameof(CapePageSize));
+                // 窗口变化后按新页大小重排所有分页
+                RepaginateAll();
+            }
+        }
+        public int BuiltinPageSize => _columnsPerRow * 2; // 两排
+        public int DownloadBatchSize = 48;               // 每次下载批量固定4页，与显示分页解耦
+
+        // 内置皮肤分页：每页两排
         public ObservableCollection<SkinEntry> BuiltinPageSkins { get; } = new ObservableCollection<SkinEntry>();
-        public const int BuiltinPageSize = 12;
         private int _builtinPageIndex = 0;
         public int BuiltinPageIndex { get => _builtinPageIndex; set { if (Set(ref _builtinPageIndex, value)) UpdateBuiltinPage(); } }
         public int TotalBuiltinPages => BuiltinSkins.Count == 0 ? 1 : (int)Math.Ceiling(BuiltinSkins.Count / (double)BuiltinPageSize);
         public string BuiltinSkinCountText => $"共 {Math.Max(0, BuiltinSkins.Count - 1)} 款";
         public ObservableCollection<PageItem> BuiltinPageNumbers { get; } = new ObservableCollection<PageItem>();
         public ICommand GoBuiltinPageCommand { get; }
-        // 皮肤网站分页：每页两排（12个）
+        // 皮肤网站分页：每页两排
         public ObservableCollection<SkinEntry> OnlinePageSkins { get; } = new ObservableCollection<SkinEntry>();
-        public const int OnlinePageSize = 12;
+        public int OnlinePageSize => _columnsPerRow * 2;
         private int _onlinePageIndex = 0;
         public int OnlinePageIndex { get => _onlinePageIndex; set { if (Set(ref _onlinePageIndex, value)) UpdateOnlinePage(); } }
         public int TotalOnlinePages => OnlineSkins.Count == 0 ? 1 : (int)Math.Ceiling(OnlineSkins.Count / (double)OnlinePageSize);
@@ -197,8 +216,8 @@ namespace CraftGate.ViewModels
         public ICommand ShowBuiltinCapeTabCommand { get; }
         public ICommand ShowOnlineCapeTabCommand { get; }
 
-        // 披风分页（每页 12 个，两排）
-        public const int CapePageSize = 12;
+        // 披风分页（每页两排）
+        public int CapePageSize => _columnsPerRow * 2;
         public ObservableCollection<CapeEntry> BuiltinCapePage { get; } = new ObservableCollection<CapeEntry>();
         public ObservableCollection<CapeEntry> OnlineCapePage { get; } = new ObservableCollection<CapeEntry>();
         public ObservableCollection<PageItem> BuiltinCapePageNumbers { get; } = new ObservableCollection<PageItem>();
@@ -207,6 +226,8 @@ namespace CraftGate.ViewModels
         private int _onlineCapePageIndex = 0;
         // 懒加载：skinmc 已加载的批次数（每批48张=4个显示页），翻到最后一批时自动加载下一批
         private int _loadedCapeBatches = 0;
+        // 三个在线tab是否已首次加载（没点开就不联网，只显示本地）
+        private bool _onlineSkinsLoaded, _onlineCapesLoaded, _onlineElytrasLoaded;
         private bool _isLoadingMoreCapes;
         public bool IsLoadingMoreCapes { get => _isLoadingMoreCapes; set => Set(ref _isLoadingMoreCapes, value); }
         public int TotalBuiltinCapePages => BuiltinCapes.Count == 0 ? 1 : (int)Math.Ceiling(BuiltinCapes.Count / (double)CapePageSize);
@@ -358,9 +379,18 @@ namespace CraftGate.ViewModels
                 await ConvertCurrentToMicrosoft();
             });
             ShowBuiltinTabCommand = new RelayCommand(_ => IsBuiltinTab = true);
-            ShowOnlineTabCommand = new RelayCommand(_ => IsBuiltinTab = false);
+            // 点开在线tab才联网加载（首次4页，没点开只显示本地）
+            ShowOnlineTabCommand = new RelayCommand(async _ =>
+            {
+                IsBuiltinTab = false;
+                if (!_onlineSkinsLoaded) await EnsureOnlineSkinsLoadedAsync();
+            });
             ShowBuiltinCapeTabCommand = new RelayCommand(_ => IsBuiltinCapeTab = true);
-            ShowOnlineCapeTabCommand = new RelayCommand(_ => IsBuiltinCapeTab = false);
+            ShowOnlineCapeTabCommand = new RelayCommand(async _ =>
+            {
+                IsBuiltinCapeTab = false;
+                if (!_onlineCapesLoaded) await EnsureOnlineCapesLoadedAsync();
+            });
             SearchCapeCommand = new RelayCommand(async _ => await SearchCapesAsync());
             GoBuiltinCapePageCommand = new RelayCommand(p =>
             {
@@ -373,8 +403,9 @@ namespace CraftGate.ViewModels
                 if (p is PageItem page && page.Number >= 0 && page.Number < TotalOnlineCapePages)
                 {
                     _onlineCapePageIndex = page.Number;
-                    // 翻到已加载的最后一页 → 自动加载下一批（每批12张=1页）
-                    if (_onlineCapePageIndex >= _loadedCapeBatches - 1)
+                    // 翻到已加载的最后一页 → 自动加载下一批(4页)
+                    int loadedPages = Math.Max(1, (int)Math.Ceiling(OnlineCapes.Count / (double)CapePageSize));
+                    if (_onlineCapePageIndex >= loadedPages - 1)
                         await LoadMoreCapesAsync();
                 }
                 UpdateCapePages();
@@ -435,7 +466,12 @@ namespace CraftGate.ViewModels
                 }
             });
             ShowBuiltinElytraTabCommand = new RelayCommand(_ => { IsBuiltinElytraTab = true; OnPropertyChanged(nameof(IsOnlineElytraTab)); });
-            ShowOnlineElytraTabCommand = new RelayCommand(_ => { IsBuiltinElytraTab = false; OnPropertyChanged(nameof(IsOnlineElytraTab)); });
+            ShowOnlineElytraTabCommand = new RelayCommand(async _ =>
+            {
+                IsBuiltinElytraTab = false;
+                OnPropertyChanged(nameof(IsOnlineElytraTab));
+                if (!_onlineElytrasLoaded) await EnsureOnlineElytrasLoadedAsync();
+            });
             CloseNoticeCommand = new RelayCommand(_ => CloseNotice());
             ConfirmNoticeCommand = new RelayCommand(_ => { var a = _noticeConfirmAction; CloseNotice(); a?.Invoke(); });
 
@@ -674,28 +710,13 @@ namespace CraftGate.ViewModels
             RefreshEditType();
             RefreshHead();
 
-            // 【随取随用】内置皮肤立即显示；在线 skinmc 皮肤边下边显示（和披风同款渐进加载）
+            // 【懒加载】只加载本地皮肤；在线皮肤要点"皮肤网站"tab才联网（见EnsureOnlineSkinsLoadedAsync）
             if (SkinLibrary.Count == 0)
             {
                 var builtin = SkinLibraryService.GetBuiltinSkins();
                 foreach (var s in builtin) SkinLibrary.Add(s);
-                SplitSkins(); // 先显示内置，不让用户干等联网
-
-                // 在线皮肤：下载一张显示一张，回调在后台线程 → 逐张切回 UI 添加
-                await SkinLibraryService.ScanOnlineSkinsAsync("", 0, s =>
-                {
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        if (SkinLibrary.Any(x => x.Name == s.Name)) return; // 去重
-                        SkinLibrary.Add(s);
-                        if (SkinLibrary.Count(x => x.Source == "云端") % OnlinePageSize == 1)
-                            SplitSkins(); // 边下边刷新两栏
-                    });
-                }).ConfigureAwait(false);
-                Application.Current.Dispatcher.Invoke(() => SplitSkins());
             }
-            else
-                SplitSkins();
+            SplitSkins();
             // 按账户"当前真实皮肤"内容匹配并高亮，而不是无脑选第一个。
             // 账户 SkinPath 是复制到 skin_{id}.png 的副本，文件名对不上，用内容指纹识别。
             var currentFp = SkinLibraryService.GetSkinFingerprint(acc.SkinPath);
@@ -721,37 +742,11 @@ namespace CraftGate.ViewModels
             if (match != null) SelectSkinSilently(match);
             try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_cape_diag.log"),
                 $"{DateTime.Now:HH:mm:ss} [OpenEdit披风] CapeLibrary.Count={CapeLibrary.Count} 开始加载\n"); } catch { }
+            // 【懒加载】只加载内置披风；在线披风要点"披风网站"tab才联网（见EnsureOnlineCapesLoadedAsync）
             if (CapeLibrary.Count == 0)
             {
-                // 联网补充云端披风（失败不影响本地）
-                // 【修复】原代码用 ConfigureAwait(false) 导致 await 后掉到后台线程，
-                // CapeLibrary 绑定 CollectionView，跨线程 Add 抛 NotSupportedException。
-                // 这里联网仍可后台跑，但拿到结果后统一切回 UI 线程再改集合。
                 var localCapes = SkinLibraryService.GetCapes();
-                // 内置披风立即显示
-                Application.Current.Dispatcher.Invoke(() =>
-                {
-                    foreach (var c in localCapes) { CapeLibrary.Add(c); BuiltinCapes.Add(c); }
-                });
-                // 在线披风：下载一张显示一张（渐进），回调在后台线程，逐张切回 UI 添加
-                var modelSkinRef = SelectedSkin?.SkinImage ?? SkinImage;
-                // 【随取随用】首批只加载12张(1页)，避免一次性48张放大建3D模型导致内存爆炸/卡死
-                await SkinLibraryService.ScanOnlineCapesPageAsync(1, c =>
-                {
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        c.ModelSkin = modelSkinRef;
-                        CapeLibrary.Add(c);
-                        OnlineCapes.Add(c);
-                        UpdateCapePages(); // 边下边刷新
-                    });
-                }, maxCount: CapePageSize).ConfigureAwait(false);
-                Application.Current.Dispatcher.Invoke(() =>
-                {
-                _loadedCapeBatches = 1; // 首批48张=4个显示页
-                try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_cape_diag.log"),
-                    $"{DateTime.Now:HH:mm:ss} [OpenEdit披风完成] OnlineCapes.Count={OnlineCapes.Count} CapeLibrary.Count={CapeLibrary.Count}\n"); } catch { }
-                });
+                foreach (var c in localCapes) { CapeLibrary.Add(c); BuiltinCapes.Add(c); }
             }
             // 披风卡片用 3D 角色预览：给每张卡填充角色皮肤（当前皮肤 or 默认 Steve）。
             // 同样切回 UI 线程改绑定属性。
@@ -761,26 +756,7 @@ namespace CraftGate.ViewModels
                 UpdateCapePages();
             });
 
-            // 鞘翅库：和披风一样随取随用（首批12张，边下边显示）
-            if (ElytraLibrary.Count == 0)
-            {
-                var modelSkinRef = SelectedSkin?.SkinImage ?? SkinImage;
-                await SkinLibraryService.ScanOnlineElytrasAsync(1, e =>
-                {
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        e.ModelSkin = modelSkinRef;
-                        ElytraLibrary.Add(e);
-                    });
-                }).ConfigureAwait(false);
-
-                // 【关键】鞘翅加载完成后必须单独触发渲染！之前只在披风加载时触发，
-                // 那时ElytraLibrary还是空的→鞘翅卡只有文字没图。单独一个batch避免披风抢名额。
-                await Application.Current.Dispatcher.InvokeAsync(async () =>
-                {
-                    await RenderElytraSnapshotsAsync();
-                });
-            }
+            // 【懒加载】鞘翅无内置项：点"鞘翅网站"tab才联网（见EnsureOnlineElytrasLoadedAsync）
         }
 
         // 鞘翅快照单独批量渲染（和披风分开，避免超时/名额冲突）
@@ -828,7 +804,7 @@ namespace CraftGate.ViewModels
                         CapeLibrary.Add(c);
                         UpdateCapePages();
                     });
-                }, maxCount: CapePageSize).ConfigureAwait(false);
+                }, maxCount: DownloadBatchSize).ConfigureAwait(false);
                 await Application.Current.Dispatcher.InvokeAsync(new System.Action(() =>
                 {
                     if (OnlineCapes.Count > before) _loadedCapeBatches = nextBatch;
@@ -1091,6 +1067,93 @@ namespace CraftGate.ViewModels
             UpdateBuiltinPage();
             if (_onlinePageIndex >= TotalOnlinePages) _onlinePageIndex = 0;
             UpdateOnlinePage();
+        }
+
+        // ===== 在线tab首次点击时才联网加载（没点开只显示本地）=====
+        private async Task EnsureOnlineSkinsLoadedAsync()
+        {
+            if (_onlineSkinsLoaded) return;
+            _onlineSkinsLoaded = true;
+            try
+            {
+                // 缓存里已有云端皮肤就直接用，不再联网
+                if (OnlineSkins.Count >= DownloadBatchSize) { SplitSkins(); return; }
+                await SkinLibraryService.ScanOnlineSkinsAsync("", 0, s =>
+                {
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        if (SkinLibrary.Any(x => x.Name == s.Name)) return;
+                        SkinLibrary.Add(s);
+                    });
+                }).ConfigureAwait(false);
+                await Application.Current.Dispatcher.InvokeAsync(new System.Action(() => SplitSkins()));
+            }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine("加载在线皮肤失败: " + ex.Message); }
+        }
+
+        private async Task EnsureOnlineCapesLoadedAsync()
+        {
+            if (_onlineCapesLoaded) return;
+            _onlineCapesLoaded = true;
+            try
+            {
+                if (OnlineCapes.Count >= DownloadBatchSize) { UpdateCapePages(); return; }
+                var modelSkinRef = SelectedSkin?.SkinImage ?? SkinImage;
+                await SkinLibraryService.ScanOnlineCapesPageAsync(1, c =>
+                {
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        c.ModelSkin = modelSkinRef;
+                        if (CapeLibrary.Any(x => x.Name == c.Name)) return;
+                        CapeLibrary.Add(c);
+                        OnlineCapes.Add(c);
+                        UpdateCapePages();
+                    });
+                }, maxCount: DownloadBatchSize).ConfigureAwait(false);
+                await Application.Current.Dispatcher.InvokeAsync(new System.Action(() =>
+                {
+                    _loadedCapeBatches = 1;
+                    RefreshCapeModelSkin();
+                    UpdateCapePages();
+                }));
+            }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine("加载在线披风失败: " + ex.Message); }
+        }
+
+        private async Task EnsureOnlineElytrasLoadedAsync()
+        {
+            if (_onlineElytrasLoaded) return;
+            _onlineElytrasLoaded = true;
+            try
+            {
+                if (ElytraLibrary.Count >= DownloadBatchSize) return;
+                var modelSkinRef = SelectedSkin?.SkinImage ?? SkinImage;
+                await SkinLibraryService.ScanOnlineElytrasAsync(1, e =>
+                {
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        e.ModelSkin = modelSkinRef;
+                        ElytraLibrary.Add(e);
+                    });
+                }, maxCount: DownloadBatchSize).ConfigureAwait(false);
+                await Application.Current.Dispatcher.InvokeAsync(new System.Action(async () =>
+                {
+                    await RenderElytraSnapshotsAsync();
+                }));
+            }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine("加载在线鞘翅失败: " + ex.Message); }
+        }
+
+        // 窗口宽度变化后：按新页大小重排四栏分页（保持当前页码不越界）
+        private void RepaginateAll()
+        {
+            if (_builtinPageIndex >= TotalBuiltinPages) _builtinPageIndex = 0;
+            if (_onlinePageIndex >= TotalOnlinePages) _onlinePageIndex = 0;
+            if (_builtinCapePageIndex >= TotalBuiltinCapePages) _builtinCapePageIndex = 0;
+            if (_onlineCapePageIndex >= TotalOnlineCapePages) _onlineCapePageIndex = 0;
+            UpdateBuiltinPage();
+            UpdateOnlinePage();
+            UpdateCapePages();
         }
 
         // 更新内置皮肤当前页（两排）
