@@ -361,21 +361,25 @@ namespace CraftGate.Services
         /// 列表 /s?search=elytra&amp;tab=capes → /cape/{id}；原图 /capes/{id}/download（带 Referer 才给64x32原图）。
         /// </summary>
         public static async Task<List<ElytraEntry>> ScanOnlineElytrasAsync(int page = 1,
-            Action<ElytraEntry> onItem = null, int maxCount = 12)
+            Action<ElytraEntry> onItem = null, int maxCount = 48)
         {
             var result = new List<ElytraEntry>();
             string cacheDir = Path.Combine(PathManager.SkinsCacheDir, "library", "elytras");
             Directory.CreateDirectory(cacheDir);
             try
             {
-                string html = await _http.GetStringAsync($"https://skinmc.net/s?search=elytra&tab=capes&page={page}").ConfigureAwait(false);
+                // 【多页抓取】凑够maxCount(4页=48)才停，最多翻8页；与皮肤一致
                 var ids = new List<string>();
-                foreach (System.Text.RegularExpressions.Match m in
-                    System.Text.RegularExpressions.Regex.Matches(html, @"/cape/(\d+)"))
+                for (int p = page; p < page + 8 && ids.Count < maxCount; p++)
                 {
-                    string id = m.Groups[1].Value;
-                    if (!ids.Contains(id)) ids.Add(id);
-                    if (ids.Count >= maxCount) break;
+                    string html = await _http.GetStringAsync($"https://skinmc.net/s?search=elytra&tab=capes&page={p}").ConfigureAwait(false);
+                    foreach (System.Text.RegularExpressions.Match m in
+                        System.Text.RegularExpressions.Regex.Matches(html, @"/cape/(\d+)"))
+                    {
+                        string id = m.Groups[1].Value;
+                        if (!ids.Contains(id)) ids.Add(id);
+                        if (ids.Count >= maxCount) break;
+                    }
                 }
 
                 // 并行下载（6路），和皮肤站一样避免串行慢

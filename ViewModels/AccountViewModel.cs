@@ -168,6 +168,7 @@ namespace CraftGate.ViewModels
                 OnPropertyChanged(nameof(BuiltinPageSize));
                 OnPropertyChanged(nameof(OnlinePageSize));
                 OnPropertyChanged(nameof(CapePageSize));
+                OnPropertyChanged(nameof(ElytraPageSize));
                 // 窗口变化后按新页大小重排所有分页
                 RepaginateAll();
             }
@@ -292,9 +293,17 @@ namespace CraftGate.ViewModels
             set { if (Set(ref _selectedCape, value) && value != null) ApplyCape(value); }
         }
 
-        // ===== 鞘翅库 =====
+        // ===== 鞘翅库（分页：每页两排，随窗口宽度自适应）=====
         public System.Collections.ObjectModel.ObservableCollection<ElytraEntry> ElytraLibrary { get; }
             = new System.Collections.ObjectModel.ObservableCollection<ElytraEntry>();
+        public ObservableCollection<ElytraEntry> ElytraPage { get; }
+            = new ObservableCollection<ElytraEntry>();
+        public ObservableCollection<PageItem> ElytraPageNumbers { get; }
+            = new ObservableCollection<PageItem>();
+        public int ElytraPageSize => _columnsPerRow * 2;
+        private int _elytraPageIndex;
+        public int TotalElytraPages => ElytraLibrary.Count == 0 ? 1 : (int)Math.Ceiling(ElytraLibrary.Count / (double)ElytraPageSize);
+        public ICommand GoElytraPageCommand { get; }
         private ElytraEntry _selectedElytra;
         public ElytraEntry SelectedElytra
         {
@@ -410,6 +419,14 @@ namespace CraftGate.ViewModels
                 }
                 UpdateCapePages();
             });
+            GoElytraPageCommand = new RelayCommand(p =>
+            {
+                int page = p is PageItem pi ? pi.Number : (p is int i ? i : 0);
+                if (page >= 0 && page < TotalElytraPages) _elytraPageIndex = page;
+                UpdateElytraPage();
+                // 【修复】翻页后新进入的项未渲染 → 触发渲染（有缓存的跳过）
+                _ = RenderElytraSnapshotsAsync();
+            });
             ConfirmSkinNameCommand = new RelayCommand(_ => ConfirmSkinName());
             CancelSkinNameCommand = new RelayCommand(_ => { IsSkinNameModalOpen = false; _pendingSkinPath = null; });
             GoBuiltinPageCommand = new RelayCommand(p =>
@@ -446,6 +463,8 @@ namespace CraftGate.ViewModels
                     }
                     foreach (var item in SkinLibrary) item.IsSelected = (item == s);
                     SelectedSkin = s;
+                    // 【点击动画】皮肤也播走路动画（mode=none，摆臂）
+                    _ = PlayCardAnimationAsync(s.TexturePath, "none", s);
                 }
             });
             PickCapeCommand = new RelayCommand(param =>
@@ -768,7 +787,7 @@ namespace CraftGate.ViewModels
             try
             {
                 string skinPath = SelectedSkin?.TexturePath;
-                var items = ElytraLibrary.Take(12).Where(e => e.RenderedImage == null).ToList();
+                var items = ElytraPage.Where(e => e.RenderedImage == null).ToList();
                 if (items.Count == 0) return;
                 var jobs = items.Select(e => ($"{skinPath}|{e.TexturePath}|elytra", skinPath, e.TexturePath, "elytra")).ToList();
                 await SkinViewRenderService.RenderBatchAsync(jobs);
@@ -777,6 +796,9 @@ namespace CraftGate.ViewModels
                     string key = $"{skinPath}|{e.TexturePath}|elytra";
                     if (SkinViewRenderService.TryGet(key, out var img))
                         Application.Current.Dispatcher.Invoke(() => e.RenderedImage = img);
+                    else
+                        // 【防空白】渲染失败回退到原始鞘翅图，不留空卡片
+                        Application.Current.Dispatcher.Invoke(() => e.RenderedImage = e.ElytraImage ?? e.PreviewImage);
                 }
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine("鞘翅快照渲染失败: " + ex.Message); }
@@ -855,6 +877,7 @@ namespace CraftGate.ViewModels
                         // 把上一次的entry标记回静态图
                         if (_lastAnimEntry is CapeEntry oldC) oldC.UseAnimation = false;
                         else if (_lastAnimEntry is ElytraEntry oldE) oldE.UseAnimation = false;
+                        else if (_lastAnimEntry is SkinEntry oldS) oldS.UseAnimation = false;
                     }
                 });
                 _lastAnimEntry = entry;
@@ -886,6 +909,11 @@ namespace CraftGate.ViewModels
                     {
                         ee.UseAnimation = true;
                         _animSetter = img => ee.AnimFrame = img;
+                    }
+                    else if (entry is SkinEntry se)
+                    {
+                        se.UseAnimation = true;
+                        _animSetter = img => se.AnimFrame = img;
                     }
                     else return;
 
@@ -932,6 +960,9 @@ namespace CraftGate.ViewModels
                     string key = $"{skinPath}|{c.TexturePath}|cape";
                     if (SkinViewRenderService.TryGet(key, out var img))
                         Application.Current.Dispatcher.Invoke(() => c.RenderedImage = img);
+                    else
+                        // 【防空白】回退到原始披风图
+                        Application.Current.Dispatcher.Invoke(() => c.RenderedImage = c.CapeImage ?? c.PreviewImage);
                 }
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine("快照渲染异常: " + ex.Message); }
@@ -1090,6 +1121,9 @@ namespace CraftGate.ViewModels
                     string key = $"{s.TexturePath}|null|none";
                     if (SkinViewRenderService.TryGet(key, out var img))
                         Application.Current.Dispatcher.Invoke(() => s.RenderedImage = img);
+                    else
+                        // 【防空白】回退到放大皮肤图
+                        Application.Current.Dispatcher.Invoke(() => s.RenderedImage = s.SkinImage ?? s.HeadImage);
                 }
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine("皮肤快照渲染异常: " + ex.Message); }
@@ -1161,12 +1195,14 @@ namespace CraftGate.ViewModels
                     {
                         e.ModelSkin = modelSkinRef;
                         ElytraLibrary.Add(e);
+                        UpdateElytraPage(); // 边下边刷新分页
                     });
                 }, maxCount: DownloadBatchSize).ConfigureAwait(false);
                 // 只有真的拿到数据才算加载完成（失败可重试）
                 if (ElytraLibrary.Count > 0) _onlineElytrasLoaded = true;
                 await Application.Current.Dispatcher.InvokeAsync(new System.Action(async () =>
                 {
+                    UpdateElytraPage();
                     await RenderElytraSnapshotsAsync();
                 }));
             }
@@ -1180,9 +1216,25 @@ namespace CraftGate.ViewModels
             if (_onlinePageIndex >= TotalOnlinePages) _onlinePageIndex = 0;
             if (_builtinCapePageIndex >= TotalBuiltinCapePages) _builtinCapePageIndex = 0;
             if (_onlineCapePageIndex >= TotalOnlineCapePages) _onlineCapePageIndex = 0;
-            UpdateBuiltinPage();
-            UpdateOnlinePage();
+            if (_elytraPageIndex >= TotalElytraPages) _elytraPageIndex = 0;
+            UpdateBuiltinPage();   // 内部已触发皮肤重渲染
+            UpdateOnlinePage();    // 内部已触发皮肤重渲染
             UpdateCapePages();
+            UpdateElytraPage();
+            // 窗口变化=新列数：重新渲染当前可见的披风/鞘翅快照（已有缓存不会重复渲染）
+            _ = RenderVisibleSnapshotsAsync();
+            _ = RenderElytraSnapshotsAsync();
+        }
+
+        // 更新鞘翅当前页（两排）
+        private void UpdateElytraPage()
+        {
+            ElytraPage.Clear();
+            int start = _elytraPageIndex * ElytraPageSize;
+            for (int i = start; i < Math.Min(start + ElytraPageSize, ElytraLibrary.Count); i++)
+                ElytraPage.Add(ElytraLibrary[i]);
+            FillPageNumbers(ElytraPageNumbers, TotalElytraPages, _elytraPageIndex);
+            OnPropertyChanged(nameof(TotalElytraPages));
         }
 
         // 更新内置皮肤当前页（两排）

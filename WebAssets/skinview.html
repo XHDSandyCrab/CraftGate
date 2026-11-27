@@ -29,6 +29,11 @@
 
   var lastSkinUrl = null; // 皮肤缓存：同一皮肤只load一次（渲染提速关键）
 
+  // 按渲染类型设角度：皮肤=面对左转30°(-π/6)，披风/鞘翅=背对左转30°(π-π/6)
+  function angleForMode(mode) {
+    return mode === 'none' ? (-Math.PI / 6) : (Math.PI - Math.PI / 6);
+  }
+
   function createViewer() {
     if (viewer) return;
     // 渲染分辨率100x100（Webview2需足够大才渲染WebGL），snapshot清晰
@@ -69,8 +74,8 @@
         p.push(viewer.loadCape(null));
       }
       Promise.all(p).then(function () {
-        // 人物背面 + 轻微左转30°（π - 30°），能看到披风/鞘翅又有立体感
-        viewer.playerObject.rotation.y = Math.PI - Math.PI / 2.6;
+        // 按类型：皮肤面对左转30°，披风/鞘翅背对左转30°
+        viewer.playerObject.rotation.y = angleForMode(mode);
         viewer.render();
         window.notifyRendered && window.notifyRendered();
       }).catch(function (e) {
@@ -121,7 +126,7 @@
     if (capeUrl && mode !== 'none') p.push(viewer.loadCape(capeUrl, { backEquipment: mode === 'elytra' ? 'elytra' : 'cape' }));
     else p.push(viewer.loadCape(null));
     Promise.all(p).then(function () {
-      viewer.playerObject.rotation.y = Math.PI - Math.PI / 2.6;
+      viewer.playerObject.rotation.y = angleForMode(mode);
       viewer.render();
       renderDone(requestId, [canvas.toDataURL('image/png')]);
     }).catch(function () { renderDone(requestId, [null]); });
@@ -159,7 +164,7 @@
       // 披风慢摇（官方风格：基准后倾 + 正弦摆动）
       if (mode === 'cape' && obj.cape)
         obj.cape.rotation.x = 10.8 * Math.PI/180 + 0.03 * Math.sin(t);
-      obj.rotation.y = Math.PI - Math.PI / 2.6;
+      obj.rotation.y = angleForMode(mode);
       viewer.render();
       renderDone(requestId, [canvas.toDataURL('image/png')]);
     }).catch(function () { renderDone(requestId, [null]); });
@@ -181,7 +186,7 @@
         else
           p.push(viewer.loadCape(null));
         Promise.all(p).then(function () {
-          viewer.playerObject.rotation.y = Math.PI - Math.PI / 2.6;
+          viewer.playerObject.rotation.y = angleForMode(it.mode);
           viewer.render();
           results.push(canvas.toDataURL('image/png'));
         }).catch(function () { results.push(null); }).then(next);

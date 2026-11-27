@@ -819,9 +819,32 @@
 
                             <!-- 鞘翅网站（skinmc） -->
                             <StackPanel Visibility="{Binding IsOnlineElytraTab, Converter={StaticResource BoolToVis}}">
-                                <ItemsControl ItemsSource="{Binding ElytraLibrary}" ItemTemplate="{StaticResource ElytraCardTemplate}">
-                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                                </ItemsControl>
+                                    <ItemsControl ItemsSource="{Binding ElytraPageNumbers}" HorizontalAlignment="Center" Margin="0,0,0,12">
+                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding DisplayNumber}" Width="32" Height="32" FontSize="13" FontWeight="Bold"
+                                                        Cursor="Hand" Margin="0,0,6,0"
+                                                        Command="{Binding DataContext.GoElytraPageCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button">
+                                                            <Setter Property="IsEnabled" Value="True"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsEllipsis}" Value="True">
+                                                                    <Setter Property="IsEnabled" Value="False"/>
+                                                                    <Setter Property="Width" Value="24"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <ItemsControl ItemsSource="{Binding ElytraPage}" ItemTemplate="{StaticResource ElytraCardTemplate}">
+                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    </ItemsControl>
                             </StackPanel>
                         </StackPanel>
                     </Border>
