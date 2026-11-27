@@ -1073,11 +1073,10 @@ namespace CraftGate.ViewModels
         private async Task EnsureOnlineSkinsLoadedAsync()
         {
             if (_onlineSkinsLoaded) return;
-            _onlineSkinsLoaded = true;
             try
             {
                 // 缓存里已有云端皮肤就直接用，不再联网
-                if (OnlineSkins.Count >= DownloadBatchSize) { SplitSkins(); return; }
+                if (OnlineSkins.Count >= DownloadBatchSize) { _onlineSkinsLoaded = true; SplitSkins(); return; }
                 await SkinLibraryService.ScanOnlineSkinsAsync("", 0, s =>
                 {
                     Application.Current.Dispatcher.Invoke(() =>
@@ -1087,6 +1086,7 @@ namespace CraftGate.ViewModels
                     });
                 }).ConfigureAwait(false);
                 await Application.Current.Dispatcher.InvokeAsync(new System.Action(() => SplitSkins()));
+                if (OnlineSkins.Count > 0) _onlineSkinsLoaded = true; // 失败可重试
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine("加载在线皮肤失败: " + ex.Message); }
         }
@@ -1094,10 +1094,9 @@ namespace CraftGate.ViewModels
         private async Task EnsureOnlineCapesLoadedAsync()
         {
             if (_onlineCapesLoaded) return;
-            _onlineCapesLoaded = true;
             try
             {
-                if (OnlineCapes.Count >= DownloadBatchSize) { UpdateCapePages(); return; }
+                if (OnlineCapes.Count >= DownloadBatchSize) { _onlineCapesLoaded = true; UpdateCapePages(); return; }
                 var modelSkinRef = SelectedSkin?.SkinImage ?? SkinImage;
                 await SkinLibraryService.ScanOnlineCapesPageAsync(1, c =>
                 {
@@ -1116,6 +1115,7 @@ namespace CraftGate.ViewModels
                     RefreshCapeModelSkin();
                     UpdateCapePages();
                 }));
+                if (OnlineCapes.Count > 0) _onlineCapesLoaded = true; // 失败可重试
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine("加载在线披风失败: " + ex.Message); }
         }
@@ -1123,10 +1123,9 @@ namespace CraftGate.ViewModels
         private async Task EnsureOnlineElytrasLoadedAsync()
         {
             if (_onlineElytrasLoaded) return;
-            _onlineElytrasLoaded = true;
             try
             {
-                if (ElytraLibrary.Count >= DownloadBatchSize) return;
+                if (ElytraLibrary.Count >= DownloadBatchSize) { _onlineElytrasLoaded = true; return; }
                 var modelSkinRef = SelectedSkin?.SkinImage ?? SkinImage;
                 await SkinLibraryService.ScanOnlineElytrasAsync(1, e =>
                 {
@@ -1136,6 +1135,8 @@ namespace CraftGate.ViewModels
                         ElytraLibrary.Add(e);
                     });
                 }, maxCount: DownloadBatchSize).ConfigureAwait(false);
+                // 只有真的拿到数据才算加载完成（失败可重试）
+                if (ElytraLibrary.Count > 0) _onlineElytrasLoaded = true;
                 await Application.Current.Dispatcher.InvokeAsync(new System.Action(async () =>
                 {
                     await RenderElytraSnapshotsAsync();

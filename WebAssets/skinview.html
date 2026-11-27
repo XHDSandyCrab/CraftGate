@@ -70,7 +70,7 @@
       }
       Promise.all(p).then(function () {
         // 人物背面 + 轻微左转30°（π - 30°），能看到披风/鞘翅又有立体感
-        viewer.playerObject.rotation.y = Math.PI - Math.PI / 6;
+        viewer.playerObject.rotation.y = Math.PI - Math.PI / 2.6;
         viewer.render();
         window.notifyRendered && window.notifyRendered();
       }).catch(function (e) {
@@ -86,7 +86,7 @@
   // 控制角度：背面左转30°
   window.setBack = function (isBack) {
     if (!viewer) return;
-    viewer.playerObject.rotation.y = isBack ? (Math.PI - Math.PI / 6) : (-Math.PI / 6);
+    viewer.playerObject.rotation.y = isBack ? (Math.PI - Math.PI / 2.6) : (-Math.PI / 6);
     viewer.render();
   };
 
@@ -121,7 +121,7 @@
     if (capeUrl && mode !== 'none') p.push(viewer.loadCape(capeUrl, { backEquipment: mode === 'elytra' ? 'elytra' : 'cape' }));
     else p.push(viewer.loadCape(null));
     Promise.all(p).then(function () {
-      viewer.playerObject.rotation.y = Math.PI - Math.PI / 6;
+      viewer.playerObject.rotation.y = Math.PI - Math.PI / 2.6;
       viewer.render();
       renderDone(requestId, [canvas.toDataURL('image/png')]);
     }).catch(function () { renderDone(requestId, [null]); });
@@ -159,7 +159,7 @@
       // 披风慢摇（官方风格：基准后倾 + 正弦摆动）
       if (mode === 'cape' && obj.cape)
         obj.cape.rotation.x = 10.8 * Math.PI/180 + 0.03 * Math.sin(t);
-      obj.rotation.y = Math.PI - Math.PI / 6;
+      obj.rotation.y = Math.PI - Math.PI / 2.6;
       viewer.render();
       renderDone(requestId, [canvas.toDataURL('image/png')]);
     }).catch(function () { renderDone(requestId, [null]); });
@@ -181,7 +181,7 @@
         else
           p.push(viewer.loadCape(null));
         Promise.all(p).then(function () {
-          viewer.playerObject.rotation.y = Math.PI - Math.PI / 6;
+          viewer.playerObject.rotation.y = Math.PI - Math.PI / 2.6;
           viewer.render();
           results.push(canvas.toDataURL('image/png'));
         }).catch(function () { results.push(null); }).then(next);
