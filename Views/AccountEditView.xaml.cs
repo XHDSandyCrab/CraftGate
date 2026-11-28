@@ -53,7 +53,7 @@ namespace CraftGate.Views
             {
                 _colUpdateQueued = false;
                 UpdateColumns();
-            }), DispatcherPriority.Background);
+            }), DispatcherPriority.ApplicationIdle); // 最低优先级=所有布局完成后的稳定宽度
         }
 
         private void PageScroll_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -70,7 +70,9 @@ namespace CraftGate.Views
         {
             var vm = DataContext as AccountViewModel;
             if (PageScroll == null || vm == null || !IsLoaded) return;
-            double width = PageScroll.ViewportWidth;
+            // 用 ActualWidth 而非 ViewportWidth：后者在SizeChanged时可能滞后，ActualWidth是控件最终宽度
+            double width = PageScroll.ActualWidth;
+            if (width <= 0) width = PageScroll.ViewportWidth;
             if (width <= 0) return;
             // 尽量铺满：可用宽度直接除以格子宽，不留多余边距
             int cols = Math.Max(2, Math.Min(12, (int)Math.Floor(width / CardSlotWidth)));

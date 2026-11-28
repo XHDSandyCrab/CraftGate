@@ -18,6 +18,16 @@ namespace CraftGate.ViewModels
 {
     public class ResourceDownloadViewModel : ViewModelBase
     {
+        // 只认 release 稳定版（version_type 缺失时按版本号兜底）
+        private static bool IsStableVersion(ModrinthVersion v)
+        {
+            if (v == null) return false;
+            if (!string.IsNullOrEmpty(v.VersionType))
+                return v.VersionType.Equals("release", StringComparison.OrdinalIgnoreCase);
+            var n = (v.VersionNumber ?? "").ToLowerInvariant();
+            return !n.Contains("beta") && !n.Contains("alpha") && !n.Contains("-rc") && !n.Contains("preview");
+        }
+
         // 本地已安装版本信息：目录名 + 解析出的 MC 版本 + 加载器
         private class InstalledVersionInfo
         {
@@ -575,14 +585,17 @@ namespace CraftGate.ViewModels
 
                 var depVersions = await ModrinthService.GetVersionsAsync(depProjectId, null, null);
                 var installed = GetInstalledMcVersions();
-                var bestVersion = depVersions.FirstOrDefault(v =>
+                // 优先 release 稳定版，避免自动装到beta造成 mod 间不兼容
+                var stableDeps = depVersions.Where(v => IsStableVersion(v)).ToList();
+                var pool = stableDeps.Count > 0 ? stableDeps : depVersions;
+                var bestVersion = pool.FirstOrDefault(v =>
                         installed.Any(inst =>
                             ModCompatibilityService.IsVersionCompatible(
                                 v.GameVersions, v.Loaders, inst.McVersion, inst.Loader)))
-                    ?? depVersions.FirstOrDefault(v =>
+                    ?? pool.FirstOrDefault(v =>
                         ModCompatibilityService.IsVersionCompatible(
                             v.GameVersions, v.Loaders, _currentMcVersion, _currentLoader))
-                    ?? depVersions.FirstOrDefault();
+                    ?? pool.FirstOrDefault();
                 if (bestVersion == null) return null;
 
                 projInfo.DisplayName = ModTranslationService.TranslateInstant(projInfo.Title);

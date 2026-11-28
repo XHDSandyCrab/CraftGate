@@ -71,8 +71,8 @@
                                         <DataTrigger.EnterActions>
                                             <BeginStoryboard>
                                                 <Storyboard>
-                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.28" Duration="0:0:0.22"/>
-                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.28" Duration="0:0:0.22"/>
+                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.28" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><ElasticEase Oscillations="2" Springiness="4" EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.28" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><ElasticEase Oscillations="2" Springiness="4" EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
                                                 </Storyboard>
                                             </BeginStoryboard>
                                         </DataTrigger.EnterActions>
@@ -190,8 +190,8 @@
                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                 <DataTrigger.EnterActions>
                                     <BeginStoryboard><Storyboard>
-                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.28" Duration="0:0:0.22"/>
-                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.28" Duration="0:0:0.22"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.28" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><ElasticEase Oscillations="2" Springiness="4" EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.28" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><ElasticEase Oscillations="2" Springiness="4" EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
                                     </Storyboard></BeginStoryboard>
                                 </DataTrigger.EnterActions>
                                 <DataTrigger.ExitActions>
@@ -261,8 +261,8 @@
                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                 <DataTrigger.EnterActions>
                                     <BeginStoryboard><Storyboard>
-                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.28" Duration="0:0:0.22"/>
-                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.28" Duration="0:0:0.22"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.28" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><ElasticEase Oscillations="2" Springiness="4" EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.28" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><ElasticEase Oscillations="2" Springiness="4" EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
                                     </Storyboard></BeginStoryboard>
                                 </DataTrigger.EnterActions>
                                 <DataTrigger.ExitActions>
@@ -651,8 +651,22 @@
                     <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
                             CornerRadius="12" Padding="24" Margin="0,20,0,0">
                         <StackPanel>
-                            <TextBlock Text="选择披风" FontSize="16" FontWeight="Bold"
-                                       Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,14"/>
+                            <Grid Margin="0,0,0,14">
+                                <TextBlock Text="选择披风" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12"
+                                           Foreground="{StaticResource TextSecondaryBrush}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="{Binding BuiltinCapeCountText}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsBuiltinCapeTab}" Value="False">
+                                                    <Setter Property="Text" Value="{Binding OnlineCapeCountText}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
 
                             <!-- 两栏切换：内置披风 / 披风网站 -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
@@ -808,8 +822,11 @@
                     <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
                             CornerRadius="12" Padding="24" Margin="0,20,0,0">
                         <StackPanel>
-                            <TextBlock Text="选择鞘翅" FontSize="16" FontWeight="Bold"
-                                       Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,14"/>
+                            <Grid Margin="0,0,0,14">
+                                <TextBlock Text="选择鞘翅" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="{Binding ElytraCountText}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                           FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            </Grid>
 
                             <!-- 两栏切换：内置鞘翅 / 鞘翅网站 -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,18">

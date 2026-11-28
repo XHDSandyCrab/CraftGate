@@ -191,6 +191,10 @@ namespace CraftGate.ViewModels
         public int OnlinePageIndex { get => _onlinePageIndex; set { if (Set(ref _onlinePageIndex, value)) UpdateOnlinePage(); } }
         public int TotalOnlinePages => OnlineSkins.Count == 0 ? 1 : (int)Math.Ceiling(OnlineSkins.Count / (double)OnlinePageSize);
         public string OnlineSkinCountText => $"共 {OnlineSkins.Count} 款";
+        // 披风/鞘翅数量显示（三样统一）
+        public string BuiltinCapeCountText => $"共 {BuiltinCapes.Count} 款";
+        public string OnlineCapeCountText => $"共 {OnlineCapes.Count} 款";
+        public string ElytraCountText => $"共 {ElytraLibrary.Count} 款";
         public ObservableCollection<PageItem> OnlinePageNumbers { get; } = new ObservableCollection<PageItem>();
         public ICommand GoOnlinePageCommand { get; }
         private bool _isBuiltinTab = true;
@@ -419,13 +423,15 @@ namespace CraftGate.ViewModels
                 }
                 UpdateCapePages();
             });
-            GoElytraPageCommand = new RelayCommand(p =>
+            GoElytraPageCommand = new RelayCommand(async p =>
             {
                 int page = p is PageItem pi ? pi.Number : (p is int i ? i : 0);
                 if (page >= 0 && page < TotalElytraPages) _elytraPageIndex = page;
                 UpdateElytraPage();
                 // 【修复】翻页后新进入的项未渲染 → 触发渲染（有缓存的跳过）
                 _ = RenderElytraSnapshotsAsync();
+                // 翻到末页 → 补充下载下一批
+                if (page >= TotalElytraPages - 1) await LoadMoreElytrasAsync();
             });
             ConfirmSkinNameCommand = new RelayCommand(_ => ConfirmSkinName());
             CancelSkinNameCommand = new RelayCommand(_ => { IsSkinNameModalOpen = false; _pendingSkinPath = null; });
@@ -480,6 +486,7 @@ namespace CraftGate.ViewModels
             {
                 if (param is ElytraEntry e)
                 {
+                    foreach (var item in ElytraLibrary) item.IsSelected = (item == e);
                     SelectedElytra = e;
                     _ = PlayCardAnimationAsync(e.TexturePath, "elytra", e);
                 }
@@ -1007,6 +1014,8 @@ namespace CraftGate.ViewModels
             for (int i = os; i < Math.Min(os + CapePageSize, OnlineCapes.Count); i++)
                 OnlineCapePage.Add(OnlineCapes[i]);
             FillPageNumbers(OnlineCapePageNumbers, TotalOnlineCapePages, _onlineCapePageIndex);
+            OnPropertyChanged(nameof(BuiltinCapeCountText));
+            OnPropertyChanged(nameof(OnlineCapeCountText));
         }
 
         // 披风网站搜索：按关键词拉 skinmc 披风，切到在线栏显示
@@ -1026,22 +1035,28 @@ namespace CraftGate.ViewModels
 
         // 皮肤网站翻到末页时加载下一批（随取随用）
         private bool _isLoadingMoreSkins;
+        private int _skinLoadedPages = 1; // 已从网络加载的批次数
         private async Task LoadMoreOnlineSkinsAsync()
         {
             if (_isLoadingMoreSkins) return;
             _isLoadingMoreSkins = true;
             try
             {
-                int offset = SkinLibrary.Count(s => s.Source == "云端");
-                await SkinLibraryService.ScanOnlineSkinsAsync("", offset, s =>
+                int page = _skinLoadedPages + 1;
+                int before = SkinLibrary.Count(s => s.Source == "云端");
+                await SkinLibraryService.ScanOnlineSkinsAsync("", (page - 1) * 18, s =>
                 {
                     Application.Current.Dispatcher.Invoke(() =>
                     {
-                        if (SkinLibrary.Any(x => x.Name == s.Name)) return;
+                        if (SkinLibrary.Any(x => x.TexturePath == s.TexturePath)) return;
                         SkinLibrary.Add(s);
                     });
-                }).ConfigureAwait(false);
-                await Application.Current.Dispatcher.InvokeAsync(new System.Action(() => SplitSkins()));
+                }, maxCount: DownloadBatchSize).ConfigureAwait(false);
+                await Application.Current.Dispatcher.InvokeAsync(new System.Action(() =>
+                {
+                    if (SkinLibrary.Count(s => s.Source == "云端") > before) _skinLoadedPages = page;
+                    SplitSkins();
+                }));
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine("加载更多皮肤失败: " + ex.Message); }
             finally { _isLoadingMoreSkins = false; }
@@ -1184,18 +1199,37 @@ namespace CraftGate.ViewModels
             if (_onlineElytrasLoaded) return;
             try
             {
-                if (ElytraLibrary.Count >= DownloadBatchSize) { _onlineElytrasLoaded = true; return; }
+                // 【先加载缓存全部】缓存目录有132个就全显示，不再只加载40个
                 var modelSkinRef = SelectedSkin?.SkinImage ?? SkinImage;
+                var cached = await Task.Run(() => SkinLibraryService.GetCachedElytras()).ConfigureAwait(false);
+                await Application.Current.Dispatcher.InvokeAsync(new System.Action(() =>
+                {
+                    foreach (var e in cached)
+                    {
+                        if (ElytraLibrary.Any(x => x.TexturePath == e.TexturePath)) continue;
+                        e.ModelSkin = modelSkinRef;
+                        ElytraLibrary.Add(e);
+                    }
+                    UpdateElytraPage();
+                }));
+                // 缓存已够4页就不再联网（慢慢翻页时再补）
+                if (ElytraLibrary.Count >= DownloadBatchSize)
+                {
+                    _onlineElytrasLoaded = true;
+                    _ = RenderElytraSnapshotsAsync();
+                    return;
+                }
+                // 缓存不足才联网补充
                 await SkinLibraryService.ScanOnlineElytrasAsync(1, e =>
                 {
                     Application.Current.Dispatcher.Invoke(() =>
                     {
+                        if (ElytraLibrary.Any(x => x.TexturePath == e.TexturePath)) return;
                         e.ModelSkin = modelSkinRef;
                         ElytraLibrary.Add(e);
-                        UpdateElytraPage(); // 边下边刷新分页
+                        UpdateElytraPage();
                     });
                 }, maxCount: DownloadBatchSize).ConfigureAwait(false);
-                // 只有真的拿到数据才算加载完成（失败可重试）
                 if (ElytraLibrary.Count > 0) _onlineElytrasLoaded = true;
                 await Application.Current.Dispatcher.InvokeAsync(new System.Action(async () =>
                 {
@@ -1204,6 +1238,36 @@ namespace CraftGate.ViewModels
                 }));
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine("加载在线鞘翅失败: " + ex.Message); }
+        }
+
+        // 翻到鞘翅末页时补充下载下一批
+        private bool _isLoadingMoreElytras;
+        private async Task LoadMoreElytrasAsync()
+        {
+            if (_isLoadingMoreElytras) return;
+            _isLoadingMoreElytras = true;
+            try
+            {
+                int page = (_elytraPageIndex / 4) + 2; // 每4页一批，从第2页开始（第1批已加载）
+                var modelSkinRef = SelectedSkin?.SkinImage ?? SkinImage;
+                int before = ElytraLibrary.Count;
+                await SkinLibraryService.ScanOnlineElytrasAsync(page, e =>
+                {
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        if (ElytraLibrary.Any(x => x.TexturePath == e.TexturePath)) return;
+                        e.ModelSkin = modelSkinRef;
+                        ElytraLibrary.Add(e);
+                    });
+                }, maxCount: DownloadBatchSize).ConfigureAwait(false);
+                await Application.Current.Dispatcher.InvokeAsync(new System.Action(async () =>
+                {
+                    if (ElytraLibrary.Count > before) UpdateElytraPage();
+                    await RenderElytraSnapshotsAsync();
+                }));
+            }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine("加载更多鞘翅失败: " + ex.Message); }
+            finally { _isLoadingMoreElytras = false; }
         }
 
         // 窗口宽度变化后：按新页大小重排四栏分页（保持当前页码不越界）
@@ -1232,6 +1296,7 @@ namespace CraftGate.ViewModels
                 ElytraPage.Add(ElytraLibrary[i]);
             FillPageNumbers(ElytraPageNumbers, TotalElytraPages, _elytraPageIndex);
             OnPropertyChanged(nameof(TotalElytraPages));
+            OnPropertyChanged(nameof(ElytraCountText));
         }
 
         // 更新内置皮肤当前页（两排）

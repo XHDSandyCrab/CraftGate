@@ -277,6 +277,16 @@ namespace CraftGate.ViewModels
         /// 解析模块 mod 的 required 前置依赖（如 Fabric API），取兼容当前 MC 版本 + 加载器的最新版。
         /// 返回去重后的 (projectId, 名称) 列表。
         /// </summary>
+        // 只认 release 稳定版（version_type 缺失时按版本号兜底：不含 beta/alpha/rc 后缀视为稳定）
+        private static bool IsStableRelease(ModrinthVersion v)
+        {
+            if (v == null) return false;
+            if (!string.IsNullOrEmpty(v.VersionType))
+                return v.VersionType.Equals("release", StringComparison.OrdinalIgnoreCase);
+            var n = (v.VersionNumber ?? "").ToLowerInvariant();
+            return !n.Contains("beta") && !n.Contains("alpha") && !n.Contains("-rc") && !n.Contains("preview");
+        }
+
         private async Task<List<(string projectId, string name)>> ResolveDependenciesAsync(
             List<string> mainProjectIds, HashSet<string> existingIds)
         {
@@ -288,11 +298,13 @@ namespace CraftGate.ViewModels
                 {
                     // 严格按当前 MC 版本取依赖的基准版本，不回退最新版（否则依赖树也是错的版本）
                     var vers = await ModrinthService.GetVersionsAsync(pid, VersionId, "fabric");
-                    var mainVer = vers.FirstOrDefault(v => v.GameVersions != null && v.GameVersions.Contains(VersionId));
+                    var mainVer = vers.FirstOrDefault(v => v.GameVersions != null && v.GameVersions.Contains(VersionId) && IsStableRelease(v))
+                                  ?? vers.FirstOrDefault(v => v.GameVersions != null && v.GameVersions.Contains(VersionId));
                     if (mainVer == null)
                     {
                         var all = await ModrinthService.GetVersionsAsync(pid, null, null);
-                        mainVer = all.FirstOrDefault(v => v.GameVersions != null && v.GameVersions.Contains(VersionId));
+                        mainVer = all.FirstOrDefault(v => v.GameVersions != null && v.GameVersions.Contains(VersionId) && IsStableRelease(v))
+                                  ?? all.FirstOrDefault(v => v.GameVersions != null && v.GameVersions.Contains(VersionId));
                     }
                     if (mainVer?.Dependencies == null) continue;
 
@@ -515,11 +527,19 @@ namespace CraftGate.ViewModels
                             // 普通 mod：【严格版本匹配】只按当前 MC 版本精确查询，绝不回退拿最新版——
                             // 否则 Sodium 0.9.3+mc26.3 会被装进 20w14infinite 导致游戏启动崩溃。
                             var vers = await ModrinthService.GetVersionsAsync(item.projectId, VersionId, "fabric");
-                            pick = vers.FirstOrDefault(v => v.GameVersions != null && v.GameVersions.Contains(VersionId));
+                            // 【修复】优先release稳定版，排除beta/alpha：
+                            // 否则会装到 Sodium 0.9.4-beta.2 与 Iris 1.12.0 这种不兼容组合。
+                            pick = vers.FirstOrDefault(v => v.GameVersions != null && v.GameVersions.Contains(VersionId)
+                                                            && IsStableRelease(v));
+                            if (pick == null) // 该MC版本没有稳定版才退回任意版本
+                                pick = vers.FirstOrDefault(v => v.GameVersions != null && v.GameVersions.Contains(VersionId));
                             if (pick == null)
                             {
                                 var all = await ModrinthService.GetVersionsAsync(item.projectId, null, null);
-                                pick = all.FirstOrDefault(v => v.GameVersions != null && v.GameVersions.Contains(VersionId));
+                                pick = all.FirstOrDefault(v => v.GameVersions != null && v.GameVersions.Contains(VersionId)
+                                                               && IsStableRelease(v));
+                                if (pick == null)
+                                    pick = all.FirstOrDefault(v => v.GameVersions != null && v.GameVersions.Contains(VersionId));
                             }
                             if (pick == null) skippedIncompatible.Add(item.name);
                         }

@@ -220,7 +220,7 @@ namespace CraftGate.Services
                 }
 
                 // 【并行下载】并发6路，避免请求过猛被限流
-                using (var throttle = new System.Threading.SemaphoreSlim(6))
+                using (var throttle = new System.Threading.SemaphoreSlim(20))
                 {
                     var tasks = ids.Select(async id =>
                     {
@@ -363,6 +363,27 @@ namespace CraftGate.Services
         /// 联网扫描 skinmc 鞘翅（站里鞘翅归在 cape 分类，搜 elytra 关键词）。
         /// 列表 /s?search=elytra&amp;tab=capes → /cape/{id}；原图 /capes/{id}/download（带 Referer 才给64x32原图）。
         /// </summary>
+        /// <summary>加载缓存目录里全部鞘翅（离线可用，不做任何网络请求）。</summary>
+        public static List<ElytraEntry> GetCachedElytras()
+        {
+            var list = new List<ElytraEntry>();
+            string cacheDir = Path.Combine(PathManager.SkinsCacheDir, "library", "elytras");
+            if (!Directory.Exists(cacheDir)) return list;
+            foreach (var f in Directory.GetFiles(cacheDir, "elytra_*.png").OrderBy(x => x))
+            {
+                string raw = Path.GetFileNameWithoutExtension(f);
+                if (raw.StartsWith("elytra_preview_")) continue; // 跳过预览图
+                string id = raw.Substring("elytra_".Length);
+                string previewFile = Path.Combine(cacheDir, $"elytra_preview_{id}.png");
+                list.Add(new ElytraEntry
+                {
+                    Name = $"skinmc elytra #{id}", TexturePath = f, Source = "skinmc",
+                    ElytraImage = LoadCapeImage(File.Exists(previewFile) ? previewFile : f)
+                });
+            }
+            return list;
+        }
+
         public static async Task<List<ElytraEntry>> ScanOnlineElytrasAsync(int page = 1,
             Action<ElytraEntry> onItem = null, int maxCount = 48)
         {
@@ -386,7 +407,7 @@ namespace CraftGate.Services
                 }
 
                 // 并行下载（6路），和皮肤站一样避免串行慢
-                using (var throttle = new System.Threading.SemaphoreSlim(6))
+                using (var throttle = new System.Threading.SemaphoreSlim(20))
                 {
                     var tasks = ids.Select(async id =>
                     {

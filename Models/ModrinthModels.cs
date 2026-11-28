@@ -63,6 +63,8 @@ namespace CraftGate.Models
         [JsonProperty("project_id")] public string ProjectId { get; set; }
         [JsonProperty("name")] public string Name { get; set; }
         [JsonProperty("version_number")] public string VersionNumber { get; set; }
+        // release / beta / alpha —— 自动选版时只用 release，避免装到不兼容的beta版
+        [JsonProperty("version_type")] public string VersionType { get; set; }
         [JsonProperty("game_versions")] public List<string> GameVersions { get; set; }
         [JsonProperty("loaders")] public List<string> Loaders { get; set; }
         [JsonProperty("files")] public List<ModrinthFile> Files { get; set; }

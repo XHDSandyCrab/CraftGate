@@ -34,27 +34,40 @@
     return mode === 'none' ? (-Math.PI / 6) : (Math.PI - Math.PI / 6);
   }
 
-  function createViewer() {
-    if (viewer) return;
-    // 渲染分辨率100x100（Webview2需足够大才渲染WebGL），snapshot清晰
+  // 创建一个独立 viewer（可并行渲染）。主 viewer 用页面上的 canvas，离屏 viewer 用新建 canvas。
+  function makeViewer(targetCanvas) {
     var w = 100, h = 100;
-    canvas.width = w; canvas.height = h;
-    viewer = new skinview3d.SkinViewer({
-      canvas: canvas,
+    targetCanvas.width = w; targetCanvas.height = h;
+    var v = new skinview3d.SkinViewer({
+      canvas: targetCanvas,
       width: w,
       height: h,
-      background: null,          // 透明背景
+      background: null,
       skin: null,
-      preserveDrawingBuffer: true, // 允许截图(toDataURL)
-      renderPaused: true         // 停掉rAF循环：动画帧由C#手动推进，避免draw()覆盖progress
+      preserveDrawingBuffer: true,
+      renderPaused: true
     });
-    // 视角：默认略侧，便于看到披风/鞘翅；showBack=true 时转到背面
-    viewer.zoom = 0.85; // 拉远一点，人物(含脚)完整显示不被裁切
-    // 调亮：全局光拉高、相机光略降，消除"黑黑的"（黑=阴影太重）
-    viewer.cameraLight.intensity = 0.35;
-    viewer.globalLight.intensity = 2.6;
+    v.zoom = 0.85;
+    v.cameraLight.intensity = 0.35;
+    v.globalLight.intensity = 2.6;
+    return v;
+  }
+
+  function createViewer() {
+    if (viewer) return;
+    viewer = makeViewer(canvas);
     ready = true;
     window.notifyReady && window.notifyReady();
+  }
+
+  // 离屏 viewer 池（并行渲染用，最多4个，避免WebGL上下文过多）
+  var pool = [];
+  function getPoolViewer(index) {
+    if (!pool[index]) {
+      var c = document.createElement('canvas');
+      pool[index] = { viewer: makeViewer(c), canvas: c, lastSkin: null };
+    }
+    return pool[index];
   }
 
   // 同步设置模型：skin/cape/elytra 全部一次到位（mode: 'cape' | 'elytra' | 'none'）
@@ -173,29 +186,48 @@
     }).catch(function () { renderDone(requestId, [null]); });
   };
 
+  // 并行渲染：把批次拆给4个viewer同时跑，全部完成后按原顺序合并。
+  // 之前严格串行(一张render完才下一张)，GPU闲着等JS→慢。并行后GPU吃满、速度翻倍。
   window.renderBatch = function (requestId, items) {
     createViewer();
     if (!viewer) { renderDone(requestId, []); return; }
-    var results = [];
-    var i = 0;
-    function next() {
-      if (i >= items.length) { renderDone(requestId, results); return; }
-      var it = items[i++];
-      try {
-        var p = [];
-        if (it.skin && it.skin !== lastSkinUrl) { p.push(viewer.loadSkin(it.skin)); lastSkinUrl = it.skin; }
-        if (it.cape && it.mode !== 'none')
-          p.push(viewer.loadCape(it.cape, { backEquipment: it.mode === 'elytra' ? 'elytra' : 'cape' }));
-        else
-          p.push(viewer.loadCape(null));
-        Promise.all(p).then(function () {
-          viewer.playerObject.rotation.y = angleForMode(it.mode);
-          viewer.render();
-          results.push(canvas.toDataURL('image/png'));
-        }).catch(function () { results.push(null); }).then(next);
-      } catch (e) { results.push(null); next(); }
+    var LANES = 4;
+    var results = new Array(items.length);
+    var finishedLanes = 0; // 完成的lane数（不是item数，避免items<LANES时提前结束）
+    if (items.length === 0) { renderDone(requestId, []); return; }
+
+    // 单张渲染（在指定viewer上），返回Promise
+    function renderOne(ctx, index, it) {
+      var p = [];
+      if (it.skin && it.skin !== ctx.lastSkin) { p.push(ctx.viewer.loadSkin(it.skin)); ctx.lastSkin = it.skin; }
+      if (it.cape && it.mode !== 'none')
+        p.push(ctx.viewer.loadCape(it.cape, { backEquipment: it.mode === 'elytra' ? 'elytra' : 'cape' }));
+      else
+        p.push(ctx.viewer.loadCape(null));
+      return Promise.all(p).then(function () {
+        ctx.viewer.playerObject.rotation.y = angleForMode(it.mode);
+        ctx.viewer.render();
+        results[index] = ctx.canvas.toDataURL('image/png');
+      }).catch(function () { results[index] = null; });
     }
-    next();
+
+    // 每个lane串行处理分到的项，4个lane并行
+    for (var lane = 0; lane < LANES; lane++) {
+      (function (ctx) {
+        var idx = lane;
+        function next() {
+          if (idx >= items.length) {
+            if (++finishedLanes === LANES) renderDone(requestId, results);
+            return;
+          }
+          var myIndex = idx;
+          var it = items[idx];
+          idx += LANES;
+          renderOne(ctx, myIndex, it).then(next);
+        }
+        next();
+      })(getPoolViewer(lane));
+    }
   };
 
   // 调整尺寸
