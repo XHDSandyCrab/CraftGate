@@ -287,10 +287,10 @@ namespace CraftGate.ViewModels
             return !n.Contains("beta") && !n.Contains("alpha") && !n.Contains("-rc") && !n.Contains("preview");
         }
 
-        private async Task<List<(string projectId, string name)>> ResolveDependenciesAsync(
+        private async Task<List<(string projectId, string name, string versionId)>> ResolveDependenciesAsync(
             List<string> mainProjectIds, HashSet<string> existingIds)
         {
-            var result = new List<(string projectId, string name)>();
+            var result = new List<(string projectId, string name, string versionId)>();
             var added = new HashSet<string>(existingIds, StringComparer.OrdinalIgnoreCase);
             try
             {
@@ -323,7 +323,8 @@ namespace CraftGate.ViewModels
                         string name = depPid;
                         var info = await ModrinthService.GetProjectInfoAsync(depPid);
                         if (info != null) name = info.DisplayName ?? info.Title ?? depPid;
-                        result.Add((depPid, name));
+                        // 【关键】带上 Iris 声明的精确 Sodium 版本ID，否则会装成不兼容的最新版
+                        result.Add((depPid, name, string.IsNullOrEmpty(dep.VersionId) ? null : dep.VersionId));
                     }
                 }
             }
@@ -492,19 +493,19 @@ namespace CraftGate.ViewModels
                     CraftGate.Services.AccountService.CurrentAccount?.Id ?? "default", "shaderpacks");
                 Directory.CreateDirectory(shaderDir);
 
-                // 构建下载清单：主 mod + required 依赖，按 projectId 去重。项 = (id, name, 是否光影包, 目标目录)
-                var manifest = new List<(string projectId, string name, bool shader, string dir)>();
+                // 构建下载清单：主 mod + required 依赖，按 projectId 去重。项 = (id, name, 是否光影包, 目标目录, 精确版本ID)
+                var manifest = new List<(string projectId, string name, bool shader, string dir, string versionId)>();
                 var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var mod in checkedMods.Where(m => !m.IsShaderPack))
-                    if (seen.Add(mod.ProjectId)) manifest.Add((mod.ProjectId, mod.Name, false, modsDir));
+                    if (seen.Add(mod.ProjectId)) manifest.Add((mod.ProjectId, mod.Name, false, modsDir, null));
                 // 光影包单独加入，装到 shaderpacks（不参与 mod 依赖解析）
                 foreach (var mod in checkedMods.Where(m => m.IsShaderPack))
-                    if (seen.Add(mod.ProjectId)) manifest.Add((mod.ProjectId, mod.Name, true, shaderDir));
+                    if (seen.Add(mod.ProjectId)) manifest.Add((mod.ProjectId, mod.Name, true, shaderDir, null));
 
-                // 解析每个 mod 当前版本的 required 依赖，取兼容 MC 版本的最新版
+                // 解析每个 mod 当前版本的 required 依赖（带精确versionId，如 Iris→指定版 Sodium）
                 var deps = await ResolveDependenciesAsync(checkedMods.Where(m => !m.IsShaderPack).Select(m => m.ProjectId).ToList(), seen);
                 foreach (var d in deps)
-                    if (seen.Add(d.projectId)) manifest.Add((d.projectId, d.name, false, modsDir));
+                    if (seen.Add(d.projectId)) manifest.Add((d.projectId, d.name, false, modsDir, d.versionId));
 
                 int done = 0;
                 var skippedIncompatible = new List<string>();
@@ -514,7 +515,11 @@ namespace CraftGate.ViewModels
                     try
                     {
                         ModrinthVersion pick = null;
-                        if (item.shader)
+                        // 【精确配对】依赖带versionId时(如 Iris 指定的 Sodium 版本)，直接用它，
+                        // 不再按"最新稳定版"选——否则 Iris 1.11.7 会配到不兼容的 Sodium 0.9.3。
+                        if (!string.IsNullOrEmpty(item.versionId))
+                            pick = await ModrinthService.GetVersionByIdAsync(item.versionId);
+                        if (pick == null && item.shader)
                         {
                             // 【光影包】shaderpack 基本跨版本通用，且 Modrinth 上常不标注精确 MC 版本。
                             // 不能像 mod 那样按 VersionId 精确匹配，否则 Complementary 一律被跳过 → shaderpacks 空。
@@ -522,7 +527,7 @@ namespace CraftGate.ViewModels
                             var shaderVers = await ModrinthService.GetVersionsAsync(item.projectId, null, null);
                             pick = shaderVers.FirstOrDefault();
                         }
-                        else
+                        else if (pick == null) // 精确versionId没拿到时才回退按MC版本选
                         {
                             // 普通 mod：【严格版本匹配】只按当前 MC 版本精确查询，绝不回退拿最新版——
                             // 否则 Sodium 0.9.3+mc26.3 会被装进 20w14infinite 导致游戏启动崩溃。

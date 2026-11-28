@@ -215,6 +215,17 @@ namespace CraftGate.Services
             catch { return null; }
         }
 
+        /// <summary>按 version_id 精确取某个版本（Iris 依赖里指定的 Sodium 版本要用它精确配对）。</summary>
+        public static async Task<ModrinthVersion> GetVersionByIdAsync(string versionId)
+        {
+            try
+            {
+                string json = await GetCachedJsonAsync($"ver_{versionId}", $"{BaseUrl}/version/{versionId}", 30);
+                return JsonConvert.DeserializeObject<ModrinthVersion>(json);
+            }
+            catch { return null; }
+        }
+
         public static async Task<ModrinthProject> GetProjectInfoAsync(string projectId)
         {
             try
