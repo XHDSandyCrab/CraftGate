@@ -1044,7 +1044,8 @@ namespace CraftGate.ViewModels
             {
                 int page = _skinLoadedPages + 1;
                 int before = SkinLibrary.Count(s => s.Source == "云端");
-                await SkinLibraryService.ScanOnlineSkinsAsync("", (page - 1) * 18, s =>
+                // offset 与下载函数 startPage=offset/48+1 对齐
+                await SkinLibraryService.ScanOnlineSkinsAsync("", (page - 1) * 48, s =>
                 {
                     Application.Current.Dispatcher.Invoke(() =>
                     {
@@ -1212,14 +1213,15 @@ namespace CraftGate.ViewModels
                     }
                     UpdateElytraPage();
                 }));
-                // 缓存已够4页就不再联网（慢慢翻页时再补）
+                // 缓存已够4页：标记批次=1（翻页时能正确加载第2批），不重复联网首屏
                 if (ElytraLibrary.Count >= DownloadBatchSize)
                 {
                     _onlineElytrasLoaded = true;
+                    _loadedElytraBatches = 1; // 【关键】否则翻页加载更多会重复抓第1页→鞘翅不下新
                     _ = RenderElytraSnapshotsAsync();
                     return;
                 }
-                // 缓存不足才联网补充
+                // 缓存不足才联网补充首屏
                 await SkinLibraryService.ScanOnlineElytrasAsync(1, e =>
                 {
                     Application.Current.Dispatcher.Invoke(() =>
@@ -1233,6 +1235,7 @@ namespace CraftGate.ViewModels
                 if (ElytraLibrary.Count > 0) _onlineElytrasLoaded = true;
                 await Application.Current.Dispatcher.InvokeAsync(new System.Action(async () =>
                 {
+                    _loadedElytraBatches = 1; // 与披风 _loadedCapeBatches 一致
                     UpdateElytraPage();
                     await RenderElytraSnapshotsAsync();
                 }));
@@ -1240,18 +1243,19 @@ namespace CraftGate.ViewModels
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine("加载在线鞘翅失败: " + ex.Message); }
         }
 
-        // 翻到鞘翅末页时补充下载下一批
+        // 翻到鞘翅末页时补充下载下一批（与披风 _loadedCapeBatches 同一套）
         private bool _isLoadingMoreElytras;
+        private int _loadedElytraBatches = 0;
         private async Task LoadMoreElytrasAsync()
         {
             if (_isLoadingMoreElytras) return;
             _isLoadingMoreElytras = true;
             try
             {
-                int page = (_elytraPageIndex / 4) + 2; // 每4页一批，从第2页开始（第1批已加载）
+                int nextBatch = _loadedElytraBatches + 1;
                 var modelSkinRef = SelectedSkin?.SkinImage ?? SkinImage;
                 int before = ElytraLibrary.Count;
-                await SkinLibraryService.ScanOnlineElytrasAsync(page, e =>
+                await SkinLibraryService.ScanOnlineElytrasAsync(nextBatch, e =>
                 {
                     Application.Current.Dispatcher.Invoke(() =>
                     {
@@ -1262,7 +1266,8 @@ namespace CraftGate.ViewModels
                 }, maxCount: DownloadBatchSize).ConfigureAwait(false);
                 await Application.Current.Dispatcher.InvokeAsync(new System.Action(async () =>
                 {
-                    if (ElytraLibrary.Count > before) UpdateElytraPage();
+                    if (ElytraLibrary.Count > before) _loadedElytraBatches = nextBatch;
+                    UpdateElytraPage();
                     await RenderElytraSnapshotsAsync();
                 }));
             }

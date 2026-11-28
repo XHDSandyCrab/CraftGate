@@ -192,64 +192,65 @@ namespace CraftGate.Services
         /// 搜索页 /s?search=关键词&amp;tab=skins 里是 /skins/{uuid} 链接；
         /// 原图 = /api/v1/renders/skins/{uuid}/skin 【必须带 Referer 详情页头，否则返回64x32预览图而非64x64原图】。
         /// </summary>
+        /// <summary>
+        /// 联网扫描 skinmc.net 皮肤库（与披风完全同一套逻辑，只有列表页URL/正则/原图URL/entry构造不同）。
+        /// 列表页 skins?page=N（一页约89个，比 search=skin 的18个多得多）→ /skins/{uuid} 链接；
+        /// 原图 = /api/v1/renders/skins/{uuid}/skin（带 Referer 详情页头才返回64x64原图）。
+        /// </summary>
         public static async Task<List<SkinEntry>> ScanOnlineSkinsAsync(string query = "", int offset = 0,
-            Action<SkinEntry> onItem = null, int maxCount = 0)
+            Action<SkinEntry> onItem = null, int maxCount = 48)
         {
             var result = new List<SkinEntry>();
             string cacheDir = Path.Combine(PathManager.SkinsCacheDir, "library", "skins");
             Directory.CreateDirectory(cacheDir);
             try
             {
-                string kw = string.IsNullOrWhiteSpace(query) ? "skin" : Uri.EscapeDataString(query);
-                int target = maxCount > 0 ? maxCount : 48; // 默认一次4页
-                var ids = new System.Collections.Generic.List<string>();
-                int startPage = offset / 18 + 1;
-
-                // 【多页抓取】一页约18个，凑够target(4页=48)才停；最多翻8页防止死循环
-                for (int page = startPage; page < startPage + 8 && ids.Count < target; page++)
+                int startPage = Math.Max(1, offset / 48 + 1); // 与披风一致：每批48=一页
+                // 【多页抓取】凑够maxCount(4页=48)才停，最多8页（与披风ScanOnlineCapesPageAsync一致）
+                var ids = new List<string>();
+                for (int p = startPage; p < startPage + 8 && ids.Count < maxCount; p++)
                 {
-                    string searchUrl = $"https://skinmc.net/s?search={kw}&tab=skins&page={page}";
-                    string html = await _http.GetStringAsync(searchUrl).ConfigureAwait(false);
+                    // 有搜索词走搜索页；默认走干净的皮肤列表页（一页89个，稳定）
+                    string listUrl = string.IsNullOrWhiteSpace(query)
+                        ? $"https://skinmc.net/skins?page={p}"
+                        : $"https://skinmc.net/s?search={Uri.EscapeDataString(query)}&tab=skins&page={p}";
+                    string html = await _http.GetStringAsync(listUrl).ConfigureAwait(false);
                     foreach (System.Text.RegularExpressions.Match m in
                         System.Text.RegularExpressions.Regex.Matches(html, @"/skins/([0-9a-fA-F-]{36})"))
                     {
                         string id = m.Groups[1].Value.ToLowerInvariant();
                         if (!ids.Contains(id)) ids.Add(id);
-                        if (ids.Count >= target) break;
+                        if (ids.Count >= maxCount) break;
                     }
                 }
 
-                // 【并行下载】并发6路，避免请求过猛被限流
-                using (var throttle = new System.Threading.SemaphoreSlim(20))
+                // 【串行下载】与披风一致：下载一张回调一张，命中缓存直接回调
+                int added = 0;
+                foreach (string id in ids)
                 {
-                    var tasks = ids.Select(async id =>
+                    if (added >= maxCount) break;
+                    string file = Path.Combine(cacheDir, $"skinmc_{id}.png");
+                    try
                     {
-                        await throttle.WaitAsync().ConfigureAwait(false);
-                        try
+                        if (!File.Exists(file) || !IsValidSkinPng(file))
                         {
-                            string file = Path.Combine(cacheDir, $"skinmc_{id}.png");
-                            // 【修复】缓存文件必须是有效64x64原图，否则重新下载（旧64x32预览图会一直被复用）
-                            if (!File.Exists(file) || !IsValidSkinPng(file))
+                            string dlUrl = $"https://skinmc.net/api/v1/renders/skins/{id}/skin";
+                            byte[] data;
+                            using (var req = new HttpRequestMessage(HttpMethod.Get, dlUrl))
                             {
-                                // 【关键】必须带 Referer 详情页头，服务器才返回 64x64 原图（否则是64x32预览）
-                                string dlUrl = $"https://skinmc.net/api/v1/renders/skins/{id}/skin";
-                                using (var req = new HttpRequestMessage(HttpMethod.Get, dlUrl))
-                                {
-                                    req.Headers.Referrer = new Uri($"https://skinmc.net/skins/{id}");
-                                    var resp = await _http.SendAsync(req).ConfigureAwait(false);
-                                    byte[] data = await resp.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
-                                    if (!IsSkinPngBytes(data)) return; // 校验PNG magic + 64x64尺寸
-                                    File.WriteAllBytes(file, data);
-                                }
+                                req.Headers.Referrer = new Uri($"https://skinmc.net/skins/{id}");
+                                var resp = await _http.SendAsync(req).ConfigureAwait(false);
+                                data = await resp.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
                             }
-                            var entry = MakeEntry($"skinmc {id.Substring(0, 8)}", file, "云端");
-                            lock (result) result.Add(entry);
-                            onItem?.Invoke(entry); // 下载完一张显示一张
+                            if (!IsSkinPngBytes(data)) continue;
+                            File.WriteAllBytes(file, data);
                         }
-                        catch { }
-                        finally { throttle.Release(); }
-                    }).ToArray();
-                    await Task.WhenAll(tasks).ConfigureAwait(false);
+                        var entry = MakeEntry($"skinmc {id.Substring(0, 8)}", file, "云端");
+                        result.Add(entry);
+                        onItem?.Invoke(entry); // 渐进显示
+                        added++;
+                    }
+                    catch { /* 单张失败跳过，与披风一致 */ }
                 }
                 if (result.Count > 0) return result;
             }
