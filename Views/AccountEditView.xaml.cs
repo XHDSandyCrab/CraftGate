@@ -70,9 +70,10 @@ namespace CraftGate.Views
         {
             var vm = DataContext as AccountViewModel;
             if (PageScroll == null || vm == null || !IsLoaded) return;
-            // 用 ActualWidth 而非 ViewportWidth：后者在SizeChanged时可能滞后，ActualWidth是控件最终宽度
-            double width = PageScroll.ActualWidth;
-            if (width <= 0) width = PageScroll.ViewportWidth;
+            // 【关键】必须用 ViewportWidth（扣除垂直滚动条的可用内容宽度），不能用 ActualWidth！
+            // ActualWidth 含滚动条(~17px)，会多算1列→WrapPanel每排放不下→每页最后多出2个掉到第三排。
+            // 滞后问题已由 QueueUpdateColumns 的 ApplicationIdle 延迟解决。
+            double width = PageScroll.ViewportWidth;
             if (width <= 0) return;
             // 尽量铺满：可用宽度直接除以格子宽，不留多余边距
             int cols = Math.Max(2, Math.Min(12, (int)Math.Floor(width / CardSlotWidth)));

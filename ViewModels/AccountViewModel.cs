@@ -824,6 +824,8 @@ namespace CraftGate.ViewModels
                 int nextBatch = _loadedCapeBatches + 1;
                 var modelSkinRef = SelectedSkin?.SkinImage ?? SkinImage;
                 int before = OnlineCapes.Count;
+                try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_loadmore.log"),
+                    $"{DateTime.Now:HH:mm:ss} 加载更多披风 批次={nextBatch} 当前在线={before}\n"); } catch { }
                 await SkinLibraryService.ScanOnlineCapesPageAsync(nextBatch, c =>
                 {
                     Application.Current.Dispatcher.Invoke(() =>
@@ -1255,6 +1257,8 @@ namespace CraftGate.ViewModels
                 int nextBatch = _loadedElytraBatches + 1;
                 var modelSkinRef = SelectedSkin?.SkinImage ?? SkinImage;
                 int before = ElytraLibrary.Count;
+                try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_loadmore.log"),
+                    $"{DateTime.Now:HH:mm:ss} 加载更多鞘翅 批次={nextBatch} 当前={before}\n"); } catch { }
                 await SkinLibraryService.ScanOnlineElytrasAsync(nextBatch, e =>
                 {
                     Application.Current.Dispatcher.Invoke(() =>
