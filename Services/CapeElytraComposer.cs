@@ -19,6 +19,36 @@ namespace CraftGate.Services
         private static readonly Rectangle ElytraArea = new Rectangle(22, 0, 24, 22); // 鞘翅 x22-45 y0-21
 
         /// <summary>
+        /// 检测图里鞘翅UV区(x22-45,y0-21)有没有非透明像素。
+        /// skinmc 有些"鞘翅"其实是披风图，UV区空白→渲染时只有人物没翅膀，需过滤掉。
+        /// </summary>
+        public static bool HasElytraPixels(string imagePath)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(imagePath) || !File.Exists(imagePath)) return false;
+                using (var img = Image.Load<Rgba32>(imagePath))
+                {
+                    int w = img.Width, h = img.Height;
+                    double sx = w / 64.0, sy = h / 32.0;
+                    for (int y = 0; y < 22; y++)
+                    {
+                        int py = Math.Min((int)(y * sy), h - 1);
+                        for (int x = 22; x < 46; x++)
+                        {
+                            int px = Math.Min((int)(x * sx), w - 1);
+                            var c = img[px, py];
+                            // 非透明且不是纯黑（纯黑多半是透明区残留）
+                            if (c.A > 20 && (c.R + c.G + c.B) > 30) return true;
+                        }
+                    }
+                    return false;
+                }
+            }
+            catch { return false; }
+        }
+
+        /// <summary>
         /// 合成披风+鞘翅到一张 64x32 PNG。
         /// </summary>
         /// <param name="capePath">披风原图路径(64x32)，可为 null/空表示只用鞘翅</param>

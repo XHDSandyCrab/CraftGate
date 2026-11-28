@@ -373,6 +373,8 @@ namespace CraftGate.Services
             {
                 string raw = Path.GetFileNameWithoutExtension(f);
                 if (raw.StartsWith("elytra_preview_")) continue; // 跳过预览图
+                // 【过滤】鞘翅UV区(x22-45)空白的图→渲染出来只有人物没翅膀，不显示
+                if (!CapeElytraComposer.HasElytraPixels(f)) continue;
                 string id = raw.Substring("elytra_".Length);
                 string previewFile = Path.Combine(cacheDir, $"elytra_preview_{id}.png");
                 list.Add(new ElytraEntry
@@ -427,6 +429,8 @@ namespace CraftGate.Services
                                     File.WriteAllBytes(file, data);
                                 }
                             }
+                            // 【过滤】鞘翅UV区空白→只有人物没翅膀，不加入列表
+                            if (!CapeElytraComposer.HasElytraPixels(file)) return;
                             // 用 ImageSharp 生成高清预览图（3D端采样更稳定清晰）
                             string previewFile = Path.Combine(cacheDir, $"elytra_preview_{id}.png");
                             if (!File.Exists(previewFile))
