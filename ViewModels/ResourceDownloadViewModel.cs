@@ -736,6 +736,9 @@ namespace CraftGate.ViewModels
                         mw0.UpdateToast((int)overallP, $"解析完成，准备下载 {project.Title}...");
                 });
 
+                // 详情弹窗分类：shader→光影类，mod→模组类，其他→其他配件
+                string dlCategory = project.ProjectType == "shader" ? "光影类"
+                                    : project.ProjectType == "mod" ? "模组类" : "其他配件";
                 bool success = await ModrinthService.DownloadFileAsync(mainFile.Url, targetDir, mainFile.Filename, p =>
                 {
                     Application.Current.Dispatcher.Invoke(() =>
@@ -747,7 +750,7 @@ namespace CraftGate.ViewModels
                         if (Application.Current.MainWindow is MainWindow mw)
                             mw.UpdateToast((int)pct, $"下载 {project.Title}... 总进度 {pct:F0}%");
                     });
-                });
+                }, dlCategory);
                 fileIndex++;
                 overallP = prepareShare + fileIndex * downloadShare / Math.Max(1, totalCount);
 

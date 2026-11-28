@@ -84,7 +84,7 @@ namespace CraftGate.Core.Game
                         {
                             double totalPercent = 40 + ((completed * 100.0 / totalFiles) * 0.5);
                             progressCallback?.Invoke($"[下载] {Path.GetFileName(relativePath)} ({completed + 1}/{totalFiles})", totalPercent);
-                        });
+                        }, "模组类");
                         completed++;
                     }
                 }
@@ -163,7 +163,7 @@ namespace CraftGate.Core.Game
                             string savePath = Path.Combine(PathManager.LibrariesDir, path.Replace('/', '\\'));
                             string downloadUrl = $"https://maven.fabricmc.net/{path}";
 
-                            await ModrinthService.DownloadFileAsync(downloadUrl, Path.GetDirectoryName(savePath), Path.GetFileName(savePath));
+                            await ModrinthService.DownloadFileAsync(downloadUrl, Path.GetDirectoryName(savePath), Path.GetFileName(savePath), null, "模组加载器");
                             completed++;
                             double progress = 32 + (completed * 8.0 / totalLibs);
                             progressCallback?.Invoke($"[Fabric] 依赖库 {completed}/{totalLibs}", progress);

@@ -135,10 +135,10 @@ namespace CraftGate.Services
         // ===== 详情弹窗用的扁平列表：分组标题行 + 任务行，供虚拟化 ListBox 只渲染可见项 =====
         public ObservableCollection<DownloadRow> FlatRows { get; } = new ObservableCollection<DownloadRow>();
 
-        // 用户约定的分组展示顺序
+        // 用户约定的分组展示顺序（详情弹窗里按这个顺序显示）
         private static readonly string[] PreferredCategories =
         {
-            "游戏本体", "Java", "模组加载器", "其他配件"
+            "游戏本体", "Java", "模组加载器", "模组类", "光影类", "其他配件"
         };
 
         /// <summary>把内部 Category 映射成用户看到的用途分类。</summary>
@@ -155,9 +155,25 @@ namespace CraftGate.Services
                     return "Java";
                 case "模组加载器":
                 case "加载器":
+                case "fabric":
+                case "forge":
+                case "neoforge":
                     return "模组加载器";
+                // 光影包/着色器 → 光影类
+                case "光影类":
+                case "光影":
+                case "shaderpack":
+                case "shader":
+                case "ComplementaryUnbound":
+                    return "光影类";
+                // 普通模组(含前置库、小地图、模组菜单) → 模组类
+                case "模组类":
+                case "模组":
+                case "mod":
+                case "依赖库":
+                    return "模组类";
                 default:
-                    // 依赖库、游戏资源、光影、小地图、模组列表、mod 等 → 其他配件
+                    // 游戏资源等未归类项 → 其他配件
                     return "其他配件";
             }
         }

@@ -60,7 +60,7 @@ namespace CraftGate.Core.Game
                             string downloadUrl = $"https://maven.fabricmc.net/{path}";
 
                             // 复用之前写好的单文件下载器
-                            await ModrinthService.DownloadFileAsync(downloadUrl, Path.GetDirectoryName(savePath), Path.GetFileName(savePath));
+                            await ModrinthService.DownloadFileAsync(downloadUrl, Path.GetDirectoryName(savePath), Path.GetFileName(savePath), null, "模组加载器");
 
                             completed++;
                             double percent = (completed * 100.0 / totalLibs);

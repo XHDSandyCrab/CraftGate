@@ -267,10 +267,22 @@ namespace CraftGate.Services
             return text;
         }
 
-        public static async Task<bool> DownloadFileAsync(string url, string saveDir, string filename, Action<double> progressCallback = null)
+        public static async Task<bool> DownloadFileAsync(string url, string saveDir, string filename,
+            Action<double> progressCallback = null, string category = null)
         {
             Directory.CreateDirectory(saveDir);
             string savePath = Path.Combine(saveDir, filename);
+
+            // 传入 category 时注册到 DownloadManager，让通知点开的"下载详情"能看到(模组加载器/模组类/光影类)
+            FileDownloadTask dlTask = null;
+            if (!string.IsNullOrEmpty(category))
+            {
+                dlTask = new FileDownloadTask
+                {
+                    Url = url, SavePath = savePath, FileName = filename, Category = category, FileSize = -1
+                };
+                DownloadManager.Instance.AddTask(dlTask);
+            }
 
             var urlsToTry = new List<string> { url };
             if (url.Contains("cdn.modrinth.com") || url.Contains("github.com"))
@@ -298,11 +310,13 @@ namespace CraftGate.Services
                             {
                                 await fileStream.WriteAsync(buffer, 0, read);
                                 received += read;
-                                if (total > 0 && progressCallback != null)
-                                    progressCallback((double)received / total * 100);
+                                double pct = total > 0 ? (double)received / total * 100 : 0;
+                                if (dlTask != null) dlTask.Progress = pct;
+                                if (progressCallback != null) progressCallback(pct);
                             }
                         }
                     }
+                    if (dlTask != null) dlTask.Progress = 100;
                     return true;
                 }
                 catch
@@ -310,6 +324,7 @@ namespace CraftGate.Services
                     if (File.Exists(savePath)) try { File.Delete(savePath); } catch { }
                 }
             }
+            if (dlTask != null) dlTask.Status = "失败";
             return false;
         }
     }

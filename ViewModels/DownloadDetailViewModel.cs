@@ -548,7 +548,8 @@ namespace CraftGate.ViewModels
                             var file = pick.Files.FirstOrDefault(f => f.Primary) ?? pick.Files.FirstOrDefault();
                             if (file != null)
                             {
-                                await ModrinthService.DownloadFileAsync(file.Url, item.dir, file.Filename);
+                                string dlCategory = item.shader ? "光影类" : "模组类";
+                                await ModrinthService.DownloadFileAsync(file.Url, item.dir, file.Filename, null, dlCategory);
                                 if (item.shader)
                                     Application.Current.Dispatcher.Invoke(() =>
                                         DownloadStatus = $"光影包已安装：{file.Filename}");
