@@ -26,8 +26,8 @@ namespace CraftGate.Views
                 NameBox.SelectAll();
                 QueueRefreshVisible();
             }));
-            // 布局/tab/分页变化后重新计算可见项
-            LayoutUpdated += (_, __) => QueueRefreshVisible();
+            // 布局/tab/分页变化后重新计算可见项 + 双保险检测列数
+            LayoutUpdated += (_, __) => { QueueRefreshVisible(); QueueUpdateColumns(); };
             // 窗口大小变化：按可用宽度重算每行卡片数（两排铺满）
             Loaded += (_, __) =>
             {
@@ -43,19 +43,35 @@ namespace CraftGate.Views
         private const double CardSlotWidth = 118; // 卡片110 + 右margin8
         private int _lastColumns = -1;
 
+        private bool _colUpdateQueued;
+        // 节流：LayoutUpdated 触发极频繁，一帧内只检测一次
+        private void QueueUpdateColumns()
+        {
+            if (_colUpdateQueued) return;
+            _colUpdateQueued = true;
+            Dispatcher.BeginInvoke(new System.Action(() =>
+            {
+                _colUpdateQueued = false;
+                UpdateColumns();
+            }), DispatcherPriority.Background);
+        }
+
         private void PageScroll_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (e.WidthChanged) UpdateColumns();
+            if (!e.WidthChanged) return;
+            // 【关键】SizeChanged 触发时 ViewportWidth 还是“旧值”（滞后一拍）：
+            // 最大化时读到旧的小宽度→列数偏少没铺满；还原时读到旧的大宽度→列数偏多。
+            // 延迟到布局稳定后（Dispatcher 队列清空）再读真实宽度。
+            QueueUpdateColumns();
         }
 
         // 按 ScrollViewer 可用宽度算每行能放几个卡片，设到 VM 触发重新分页
         private void UpdateColumns()
         {
             var vm = DataContext as AccountViewModel;
-            if (PageScroll == null || vm == null) return;
+            if (PageScroll == null || vm == null || !IsLoaded) return;
             double width = PageScroll.ViewportWidth;
             if (width <= 0) return;
-            // 预留一点边距，算每行卡片数（至少2，最多10）
             // 尽量铺满：可用宽度直接除以格子宽，不留多余边距
             int cols = Math.Max(2, Math.Min(12, (int)Math.Floor(width / CardSlotWidth)));
             if (cols == _lastColumns) return;

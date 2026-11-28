@@ -1162,7 +1162,7 @@ namespace CraftGate.ViewModels
                     Application.Current.Dispatcher.Invoke(() =>
                     {
                         c.ModelSkin = modelSkinRef;
-                        if (CapeLibrary.Any(x => x.Name == c.Name)) return;
+                        if (CapeLibrary.Any(x => x.TexturePath == c.TexturePath)) return;
                         CapeLibrary.Add(c);
                         OnlineCapes.Add(c);
                         UpdateCapePages();

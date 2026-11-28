@@ -299,17 +299,20 @@ namespace CraftGate.Services
             Directory.CreateDirectory(cacheDir);
             try
             {
-                string listUrl = $"https://skinmc.net/capes/custom?page={page}";
-                string html = await _http.GetStringAsync(listUrl).ConfigureAwait(false);
-
-                // 抓 /cape/{id} 形式的披风详情链接，去重保序
+                // 【多页抓取】像皮肤一样凑够 maxCount(4页=48)才停，最多翻8页。
+                // 之前只抓单页，skinmc 一页常因限流只给32个有效链接→只显示32款。
                 var ids = new List<string>();
-                foreach (System.Text.RegularExpressions.Match m in
-                    System.Text.RegularExpressions.Regex.Matches(html, @"/cape/(\d+)"))
+                for (int p = page; p < page + 8 && ids.Count < maxCount; p++)
                 {
-                    string id = m.Groups[1].Value;
-                    if (!ids.Contains(id)) ids.Add(id);
-                    if (ids.Count >= 48) break;
+                    string listUrl = $"https://skinmc.net/capes/custom?page={p}";
+                    string html = await _http.GetStringAsync(listUrl).ConfigureAwait(false);
+                    foreach (System.Text.RegularExpressions.Match m in
+                        System.Text.RegularExpressions.Regex.Matches(html, @"/cape/(\d+)"))
+                    {
+                        string id = m.Groups[1].Value;
+                        if (!ids.Contains(id)) ids.Add(id);
+                        if (ids.Count >= maxCount) break;
+                    }
                 }
 
                 int added = 0;
