@@ -21,6 +21,36 @@ namespace CraftGate.Services
     public static class InstalledModService
     {
         /// <summary>
+        /// 解析 pack.mcmeta 的 description：新版MC用JSON组件(字符串/数组/对象{text,color})，
+        /// 直接ToString()会把原始JSON打出来。这里递归提取所有text拼成纯文本。
+        /// </summary>
+        private static string ParsePackDescription(JToken token)
+        {
+            if (token == null) return null;
+            if (token.Type == JTokenType.String) return token.Value<string>();
+            if (token is JArray arr)
+            {
+                var parts = arr.Select(ParsePackDescription).Where(s => !string.IsNullOrEmpty(s));
+                return string.Concat(parts);
+            }
+            if (token is JObject obj)
+            {
+                // 组件对象：优先text字段，其次translate
+                var text = obj["text"] ?? obj["translate"];
+                string s = ParsePackDescription(text);
+                // 追加extra里的文字
+                var extra = obj["extra"];
+                if (extra != null)
+                {
+                    string e = ParsePackDescription(extra);
+                    if (!string.IsNullOrEmpty(e)) s += e;
+                }
+                return s;
+            }
+            return token.ToString();
+        }
+
+        /// <summary>
         /// 扫描资源类型：mods(模组) / shaders(光影) / resourcepacks(资源包) / datapacks(数据包)。
         /// 光影/资源包/数据包是zip+mcmeta格式，模组是jar+fabric.mod.json。
         /// </summary>
@@ -81,9 +111,9 @@ namespace CraftGate.Services
                                 using (var reader = new StreamReader(mcmeta.Open()))
                                 {
                                     var json = JObject.Parse(reader.ReadToEnd());
-                                    var desc = json["pack"]?["description"]?.ToString();
-                                    if (!string.IsNullOrEmpty(desc)) display = desc;
-                                    var fmt = json["pack"]?["pack_format"]?.ToString();
+                                    var desc = ParsePackDescription(json["pack"]?["description"]);
+                if (!string.IsNullOrEmpty(desc)) display = desc.Replace("\r", " ").Replace("\n", " ").Trim();
+                var fmt = json["pack"]?["pack_format"]?.ToString();
                                     if (!string.IsNullOrEmpty(fmt)) ver = "格式 " + fmt;
                                 }
                             }
@@ -109,8 +139,8 @@ namespace CraftGate.Services
                     try
                     {
                         var json = JObject.Parse(File.ReadAllText(mcmeta));
-                        var desc = json["pack"]?["description"]?.ToString();
-                        if (!string.IsNullOrEmpty(desc)) display = desc;
+                        var desc = ParsePackDescription(json["pack"]?["description"]);
+                        if (!string.IsNullOrEmpty(desc)) display = desc.Replace("\r", " ").Replace("\n", " ").Trim();
                         var fmt = json["pack"]?["pack_format"]?.ToString();
                         if (!string.IsNullOrEmpty(fmt)) ver = "格式 " + fmt;
                     }
