@@ -60,7 +60,24 @@ namespace CraftGate.Services
                 {
                     var rule = hit.Rule;
                     CslDiagFix($"知识库命中: {rule.Name} → {rule.FixKind} {hit.Target}");
-                    if (rule.FixKind == "remove" && !string.IsNullOrEmpty(hit.Target))
+                    if (rule.FixKind == "replace" && !string.IsNullOrEmpty(hit.Target))
+                    {
+                        var jar = FindJarById(jars, hit.Target);
+                        if (jar != null && !result.Actions.Any(a => a.ModId == hit.Target))
+                        {
+                            var fix = new FixAction
+                            {
+                                Kind = "replace", ModId = hit.Target, ModName = hit.Target,
+                                Reason = rule.Advice, FilePath = jar
+                            };
+                            // 【替换优先】从Modrinth找匹配MC版本+loader的新版；找不到才降级为remove
+                            await FillDownloadByModIdAsync(fix, hit.Target, mcVersion, loader);
+                            if (string.IsNullOrEmpty(fix.DownloadUrl)) fix.Kind = "remove";
+                            result.Actions.Add(fix);
+                            CslDiagFix($"知识库replace: {hit.Target} → {fix.Kind} {fix.TargetVersion} {(string.IsNullOrEmpty(fix.DownloadUrl) ? "(降级移除)" : fix.DownloadFileName)}");
+                        }
+                    }
+                    else if (rule.FixKind == "remove" && !string.IsNullOrEmpty(hit.Target))
                     {
                         var jar = FindJarById(jars, hit.Target);
                         if (jar != null && !result.Actions.Any(a => a.ModId == hit.Target && a.Kind == "remove"))
@@ -217,6 +234,33 @@ namespace CraftGate.Services
                 fix.TargetVersion = best["version_number"]?.ToString() ?? fix.TargetVersion;
             }
             catch (Exception ex) { CslDiagFix($"下载信息获取失败 {projectId}: {ex.Message}"); }
+        }
+
+        /// <summary>
+        /// 按 mod id 从 Modrinth 找匹配版本下载（替换用）。
+        /// mod id 和 Modrinth project id 常不一致(mr_epicterrain → epicterrain)，尝试多个候选。
+        /// </summary>
+        private static async Task FillDownloadByModIdAsync(FixAction fix, string modId, string mcVersion, string loader)
+        {
+            var candidates = new List<string> { modId };
+            // mr_xxx / mod_xxx 前缀去掉
+            foreach (var p in new[] { "mr_", "mod_" })
+                if (modId.StartsWith(p) && modId.Length > p.Length) candidates.Add(modId.Substring(p.Length));
+            // jar 文件名去掉版本
+            if (!string.IsNullOrEmpty(fix.FilePath))
+            {
+                string fn = Path.GetFileNameWithoutExtension(fix.FilePath);
+                candidates.Add(Regex.Replace(fn, @"[-_][\d\.]+.*$", ""));
+            }
+            foreach (string pid in candidates.Distinct())
+            {
+                await FillDownloadAsync(fix, pid, mcVersion, loader, null).ConfigureAwait(false);
+                if (!string.IsNullOrEmpty(fix.DownloadUrl))
+                {
+                    CslDiagFix($"替换下载命中 project={pid}: {fix.DownloadFileName} {fix.TargetVersion}");
+                    return;
+                }
+            }
         }
 
         /// <summary>点分版本号转可比较的long（每段补位到1000）</summary>

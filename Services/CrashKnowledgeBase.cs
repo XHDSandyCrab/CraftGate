@@ -65,8 +65,8 @@ namespace CraftGate.Services
             new Rule {
                 Key="bad_pack_data", Name="模组数据包格式错误",
                 Pattern=@"Failed to parse [^\n]*? from pack ([a-z0-9_\-]+)",
-                FixKind="remove", FixTarget="$1",
-                Advice="该模组自带的数据包JSON与当前游戏版本不兼容，导致注册表加载失败；移除该模组"
+                FixKind="replace", FixTarget="$1",
+                Advice="该模组自带的数据包JSON与当前游戏版本不兼容；自动从Modrinth下载匹配当前版本的新版替换（找不到才移除）"
             },
             new Rule {
                 Key="registry_unbound", Name="注册表加载失败",
