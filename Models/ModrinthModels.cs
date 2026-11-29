@@ -90,6 +90,7 @@ namespace CraftGate.Models
         public ModrinthProject ProjectInfo { get; set; }
         public ModrinthVersion VersionInfo { get; set; }
         public bool IsMainMod { get; set; } = false;
+        public string TargetPath { get; set; } // 下载将保存到的完整目录（确认弹窗显示，方便验收）
 
         private bool _isSelected = true;
         public bool IsSelected

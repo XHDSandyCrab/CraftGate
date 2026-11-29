@@ -13,10 +13,9 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBox">
-                        <Border x:Name="B" Background="#141820" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1.5" CornerRadius="10"
-                                helpers:BorderTraceBehavior.Enabled="True">
+                        <Border x:Name="B" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" CornerRadius="10">
                             <Grid>
-                                <ContentPresenter x:Name="ContentSite" Margin="12,0,28,0" VerticalAlignment="Center"
+                                <ContentPresenter x:Name="ContentSite" Margin="4,0,28,0" VerticalAlignment="Center"
                                                   Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
                                 <ToggleButton x:Name="DropDownToggle" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
                                               Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" Width="30" Cursor="Hand">
@@ -64,6 +63,25 @@
             </Setter>
         </Style>
 
+        <!-- 卡片内的无边框输入框（外层卡片负责绿边，内层不能再有边框否则双层） -->
+        <Style x:Key="PlainTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="Transparent" BorderThickness="0" Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- 类型勾选卡：效果2（只有绿描边发射）+ 左图标 + 中间文字 + 右勾选框 -->
         <Style x:Key="TypeCardStyle" TargetType="Border">
             <Setter Property="Height" Value="60"/>
@@ -80,10 +98,11 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="10" BorderThickness="2"
                                 ClipToBounds="True" helpers:BorderTraceBehavior.Enabled="False">
                             <Border.Style>
                                 <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="Transparent"/>
                                     <Style.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
                                     </Style.Triggers>
@@ -94,7 +113,7 @@
                                     <Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
                                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Grid>
-                                <TextBlock x:Name="HoverIcon" Text="&#xE895;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                <TextBlock x:Name="HoverIcon" Text="{TemplateBinding Tag}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                            FontSize="24" Foreground="{TemplateBinding Foreground}" Opacity="0"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
                             </Grid>
@@ -150,59 +169,6 @@
 
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel>
-                        <!-- 类型选择：两张勾选卡（效果2）+ 说明 -->
-                        <TextBlock Text="启动项类型" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                        <Border Margin="0,0,0,10" MouseLeftButtonUp="TypeCommand_MouseLeftButtonUp"
-                                helpers:BorderTraceBehavior.Enabled="True">
-                            <Border.Style>
-                                <Style TargetType="Border" BasedOn="{StaticResource TypeCardStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding NewLaunchMode}" Value="command">
-                                            <Setter Property="Opacity" Value="1"/>
-                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                            <Setter Property="Background" Value="#203DDC84"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                            <Grid Margin="16,0">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="&#xE756;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20"
-                                           Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="启动命令" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="自定义JVM参数/完整启动命令" FontSize="10" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
-                                </StackPanel>
-                                <CheckBox Grid.Column="2" IsChecked="{Binding NewLaunchMode, Converter={StaticResource StrEq}, ConverterParameter=command}"
-                                          Style="{StaticResource AppCheckBoxStyle}" HorizontalAlignment="Right" IsHitTestVisible="False"/>
-                            </Grid>
-                        </Border>
-                        <Border Margin="0,0,0,20" MouseLeftButtonUp="TypeWorld_MouseLeftButtonUp"
-                                helpers:BorderTraceBehavior.Enabled="True">
-                            <Border.Style>
-                                <Style TargetType="Border" BasedOn="{StaticResource TypeCardStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding NewLaunchMode}" Value="world">
-                                            <Setter Property="Opacity" Value="1"/>
-                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                            <Setter Property="Background" Value="#203DDC84"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                            <Grid Margin="16,0">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="&#xE809;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20"
-                                           Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="世界模板" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="一键创建新世界并自动进入" FontSize="10" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
-                                </StackPanel>
-                                <CheckBox Grid.Column="2" IsChecked="{Binding NewLaunchMode, Converter={StaticResource StrEq}, ConverterParameter=world}"
-                                          Style="{StaticResource AppCheckBoxStyle}" HorizontalAlignment="Right" IsHitTestVisible="False"/>
-                            </Grid>
-                        </Border>
-
                         <!-- 命令配置（仅command显示） -->
                         <StackPanel Visibility="{Binding NewLaunchMode, Converter={StaticResource StrEq}, ConverterParameter=command}">
                             <!-- 使用基础模板勾选卡（效果2 + 说明） -->
@@ -283,11 +249,11 @@
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <StackPanel Margin="0,0,10,0">
                                         <TextBlock Text="群系（留空默认）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                                        <TextBox Text="{Binding NewWorldBiome, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource AccentTextBoxStyle}" Height="38" Padding="10,2"/>
+                                        <TextBox Text="{Binding NewWorldBiome, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource PlainTextBoxStyle}" Height="38" Padding="10,2"/>
                                     </StackPanel>
                                     <StackPanel Margin="10,0,0,0">
                                         <TextBlock Text="种子（留空随机）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                                        <TextBox Text="{Binding NewWorldSeed, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource AccentTextBoxStyle}" Height="38" Padding="10,2"/>
+                                        <TextBox Text="{Binding NewWorldSeed, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource PlainTextBoxStyle}" Height="38" Padding="10,2"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -344,10 +310,10 @@
 
                 <!-- 底部：保存（效果1）+ 取消（效果1） -->
                 <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
-                    <Button Content="取消" Command="{Binding CloseLaunchConfigPageCommand}" Width="120" Height="44" Margin="0,0,12,0"
+                    <Button Content="取消" Tag="&#xE711;" Command="{Binding CloseLaunchConfigPageCommand}" Width="120" Height="44" Margin="0,0,12,0"
                             Background="#2D3036" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" FontSize="14"
                             Style="{StaticResource Fx1ButtonStyle}"/>
-                    <Button Content="保存" Command="{Binding SaveNewLaunchOptionCommand}" Width="140" Height="44"
+                    <Button Content="保存" Tag="&#xE73E;" Command="{Binding SaveNewLaunchOptionCommand}" Width="140" Height="44"
                             Background="{StaticResource AccentBrush}" Foreground="#15161A" FontWeight="Bold" FontSize="14"
                             Style="{StaticResource Fx1ButtonStyle}"/>
                 </StackPanel>

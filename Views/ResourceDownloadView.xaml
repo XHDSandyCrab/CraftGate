@@ -667,6 +667,8 @@
                                                                 </Border>
                                                             </StackPanel>
                                                             <TextBlock Text="{Binding VersionInfo.VersionNumber, StringFormat='版本: {0}'}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                                                            <TextBlock Text="{Binding TargetPath, StringFormat='保存到: {0}'}" FontSize="10" Foreground="{StaticResource AccentBrush}"
+                                                                       Margin="0,3,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding TargetPath}"/>
                                                         </StackPanel>
                                                     </Grid>
                                                 </Grid>

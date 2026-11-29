@@ -38,6 +38,7 @@ namespace CraftGate.ViewModels
 
         private string _searchText = "";
         private string _selectedType = "mod";
+        private string _currentInstanceVersion = ""; // 当前启动实例完整版本(如26.3-fabric-0.20.1)，无loader资源装这里
         private string _versionPageFilter = ""; // 版本选择弹窗内的MC版本筛选
         private List<ModrinthVersion> _versionPageAllVersions = new List<ModrinthVersion>(); // 当前资源全部版本(用于筛选重建)
         private bool _isLoading;
@@ -220,6 +221,9 @@ namespace CraftGate.ViewModels
         public void SetMcVersion(string rawVersion)
         {
             if (string.IsNullOrEmpty(rawVersion) || rawVersion == "无可用版本") return;
+
+            // 保存完整实例版本（如 26.3-fabric-0.20.1）：无loader资源(光影/数据包/资源包)要装到当前实例目录
+            _currentInstanceVersion = rawVersion;
 
             // 用兼容服务统一解析版本号和加载器（含 NeoForge 识别）
             ModCompatibilityService.ParseVersionId(rawVersion, out string mcVer, out string loader);
@@ -457,7 +461,24 @@ namespace CraftGate.ViewModels
         /// 每个版本各自判定——主 mod 与依赖可能是不同加载器/版本，装到不同目录。
         /// 优先级：MC版本+加载器都兼容 > MC版本相同 > 当前筛选环境兜底。
         /// </summary>
-        private static string FindDirForVersion(ModrinthVersion version)
+        /// <summary>统一计算某资源的下载落点（游戏目录内按类型分子目录），确认弹窗和真正下载都调它</summary>
+        private string GetTargetDir(ModrinthProject project, ModrinthVersion version)
+        {
+            string versionForDir = project.ProjectType != "modpack" && ConfigManager.Settings.EnableVersionIsolation
+                ? (FindDirForVersion(version) ?? version?.VersionNumber)
+                : version?.VersionNumber;
+            string gameDir = PathManager.GetCurrentAccountGameDir(versionForDir);
+
+            string sub = "mods";
+            if (project.ProjectType == "shader") sub = "shaderpacks";
+            else if (project.ProjectType == "datapack") sub = "datapacks";
+            else if (project.ProjectType == "resourcepack") sub = "resourcepacks";
+            else if (project.ProjectType == "modpack") return Path.Combine(PathManager.LauncherDir, "Downloads", "Modpacks");
+
+            return Path.Combine(gameDir, sub);
+        }
+
+        private string FindDirForVersion(ModrinthVersion version)
         {
             if (version == null) return null;
             // 用全部已装目录（含无 loader 后缀），因为游戏就从这些目录启动
@@ -482,9 +503,12 @@ namespace CraftGate.ViewModels
                 return exact.OrderByDescending(i => i.McVersion,
                     Comparer<string>.Create(ModCompatibilityService.CompareVersion)).First().DirName;
 
-            // 2) 无 loader 信息的资源（如资源包/数据包）：匹配同 MC 版本目录，原版目录也算
+            // 2) 无 loader 信息的资源（光影/资源包/数据包）：优先装到当前正在用的实例目录，
+            //    不能按版本猜到原版目录——否则游戏从fabric实例启动读不到这些资源。
             if (!hasLoader)
             {
+                if (!string.IsNullOrEmpty(_currentInstanceVersion))
+                    return _currentInstanceVersion;
                 var loose = installed.Where(i => gvs.Any(g => string.Equals(g, i.McVersion, StringComparison.OrdinalIgnoreCase)))
                     .OrderByDescending(i => i.McVersion, Comparer<string>.Create(ModCompatibilityService.CompareVersion)).FirstOrDefault();
                 return loose?.DirName;
@@ -635,7 +659,8 @@ namespace CraftGate.ViewModels
                     ProjectInfo = projInfo,
                     VersionInfo = bestVersion,
                     IsSelected = true,
-                    IsMainMod = false
+                    IsMainMod = false,
+                    TargetPath = GetTargetDir(projInfo, bestVersion)
                 };
             }
             catch { return null; }
@@ -656,7 +681,8 @@ namespace CraftGate.ViewModels
                 VersionInfo = version,
                 IsSelected = !mainInstalled,
                 IsInstalled = mainInstalled,
-                IsMainMod = true
+                IsMainMod = true,
+                TargetPath = GetTargetDir(_selectedProjectForDownload, version)
             });
 
             if (_selectedProjectForDownload.ProjectType != "modpack")
@@ -736,23 +762,8 @@ namespace CraftGate.ViewModels
                 var mainVersion = item.VersionInfo;
                 DbgLog($"处理项: {project?.Title} type={project?.ProjectType} ver={mainVersion?.VersionNumber}");
 
-                // 每个下载项按自己的版本(loader+MC版本)决定装到哪个游戏目录——
-                // 主 mod 与依赖可能是不同加载器/版本，各自归位（PCL 风格）。
-                // 资源装到当前账户的隔离目录（每个账户独立的 mods/config/资源包）
-                string versionForDir = project.ProjectType != "modpack" && ConfigManager.Settings.EnableVersionIsolation
-                    ? (FindDirForVersion(mainVersion) ?? mainVersion?.VersionNumber)
-                    : mainVersion?.VersionNumber;
-                string gameDir = PathManager.GetCurrentAccountGameDir(versionForDir);
-
-                // 自动识别版本：versionForDir已按该项的MC版本算出，落到对应游戏目录
-                string targetDir = Path.Combine(gameDir, "mods");
-                if (project.ProjectType == "shader") targetDir = Path.Combine(gameDir, "shaderpacks");
-                else if (project.ProjectType == "datapack") targetDir = Path.Combine(gameDir, "datapacks");
-                else if (project.ProjectType == "resourcepack") targetDir = Path.Combine(gameDir, "resourcepacks");
-                else if (project.ProjectType == "modpack")
-                {
-                    targetDir = Path.Combine(PathManager.LauncherDir, "Downloads", "Modpacks");
-                }
+                // 统一落点计算（和确认弹窗显示的路径完全一致）
+                string targetDir = GetTargetDir(project, mainVersion);
                 Directory.CreateDirectory(targetDir);
 
                 var mainFile = mainVersion.Files.FirstOrDefault(f => f.Primary) ?? mainVersion.Files.FirstOrDefault();
