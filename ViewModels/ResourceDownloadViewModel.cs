@@ -38,6 +38,8 @@ namespace CraftGate.ViewModels
 
         private string _searchText = "";
         private string _selectedType = "mod";
+        private string _versionPageFilter = ""; // 版本选择弹窗内的MC版本筛选
+        private List<ModrinthVersion> _versionPageAllVersions = new List<ModrinthVersion>(); // 当前资源全部版本(用于筛选重建)
         private bool _isLoading;
         private bool _isLoadingMore;
         private string _statusText = "正在加载热门资源...";
@@ -153,21 +155,13 @@ namespace CraftGate.ViewModels
             {
                 if (type != null) { _selectedType = type.ToString(); _ = SearchAsync(); }
             });
-            // MC版本筛选：保留当前loader，只切换MC版本；"全部"用通配(搜索所有版本)
+            // MC版本筛选：在版本选择弹窗内过滤版本组，不重新搜索
             VersionFilterCommand = new RelayCommand(mcVer =>
             {
                 string v = mcVer?.ToString() ?? "";
-                if (string.IsNullOrEmpty(v))
-                {
-                    _currentMcVersion = ""; // 全部：不过滤MC版本
-                    StatusText = "已切换筛选: 全部版本";
-                }
-                else
-                {
-                    _currentMcVersion = v; // 保留当前 _currentLoader
-                    StatusText = $"已切换筛选: MC {v}";
-                }
-                VisibilityService.RunWhenVisible(() => _ = SearchAsync());
+                _versionPageFilter = v;
+                StatusText = string.IsNullOrEmpty(v) ? "显示全部MC版本" : $"仅显示 MC {v} 的版本";
+                RebuildVersionGroups();
             });
 
             ShowVersionPageCommand = new RelayCommand(param => _ = ShowVersionPageAsyncSafely(param as ModrinthProject));
@@ -520,48 +514,15 @@ namespace CraftGate.ViewModels
             {
                 var allVersions = await ModrinthService.GetVersionsAsync(project.ProjectId, null, null);
 
+                _versionPageAllVersions = allVersions;
+                _versionPageFilter = ""; // 每次进版本页重置筛选
                 if (allVersions.Count == 0)
                 {
                     StatusText = "该资源没有可用的下载版本。";
                 }
                 else
                 {
-                    // 【多版本展开】一个模组版本支持多个 MC 版本时，展开进每一个版本组。
-                    // 例：Iris 1.9.6-neoforge 的 game_versions=[1.21.6,1.21.7,1.21.8]，
-                    // 应同时出现在 1.21.6/1.21.7/1.21.8 组——这正是 PCL 能显示"兼容 1.21.8"的原因。
-                    var versionByGame = new Dictionary<string, List<ModrinthVersion>>(StringComparer.OrdinalIgnoreCase);
-                    foreach (var v in allVersions.Where(v => v.GameVersions != null && v.GameVersions.Count > 0))
-                    {
-                        foreach (string gv in v.GameVersions.Distinct())
-                        {
-                            if (!versionByGame.TryGetValue(gv, out var bucket))
-                                versionByGame[gv] = bucket = new List<ModrinthVersion>();
-                            bucket.Add(v);
-                        }
-                    }
-
-                    var sortedKeys = versionByGame.Keys.OrderByDescending(k => ParseVersion(k)).ToList();
-                    foreach (string gv in sortedKeys)
-                    {
-                        var bucket = versionByGame[gv];
-                        var versionGroup = new VersionGroup
-                        {
-                            GameVersion = gv,
-                            IsExpanded = (gv == _currentMcVersion)
-                        };
-                        foreach (var v in bucket.OrderByDescending(v => v.VersionNumber))
-                            versionGroup.Versions.Add(v);
-                        // 注意：XAML 已改为两个独立区块（兼容/其他），不再绑定 GroupedVersions。
-                        // 同一个 VersionGroup 对象只加入一个集合，避免跨集合渲染导致视觉错乱。
-
-                        // 兼容判定：这个 MC 版本组里，有任意版本被已装环境（版本+加载器）兼容
-                        bool compatible = bucket.Any(v =>
-                            installedVersions.Any(inst =>
-                                ModCompatibilityService.IsVersionCompatible(
-                                    v.GameVersions, v.Loaders, inst.McVersion, inst.Loader)));
-                        (compatible ? CompatibleGroups : OtherGroups).Add(versionGroup);
-                    }
-                    StatusText = $"共 {allVersions.Count} 个版本：兼容 {CompatibleGroups.Count} 组 / 其他 {OtherGroups.Count} 组。";
+                    RebuildVersionGroups();
                 }
             }
             catch (Exception)
@@ -570,6 +531,58 @@ namespace CraftGate.ViewModels
             }
 
             IsLoadingVersions = false;
+        }
+
+        /// <summary>按 _versionPageFilter 重建版本选择弹窗的兼容/其他版本组</summary>
+        private void RebuildVersionGroups()
+        {
+            CompatibleGroups.Clear();
+            OtherGroups.Clear();
+            var allVersions = _versionPageAllVersions;
+            var installedVersions = GetInstalledMcVersions();
+            if (allVersions == null || allVersions.Count == 0) return;
+
+            // 【多版本展开】一个模组版本支持多个MC版本时，展开进每一个版本组
+            var versionByGame = new Dictionary<string, List<ModrinthVersion>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var v in allVersions.Where(v => v.GameVersions != null && v.GameVersions.Count > 0))
+            {
+                foreach (string gv in v.GameVersions.Distinct())
+                {
+                    // 版本筛选：按主版本匹配(26.3 匹配 26.3.x；1.21 匹配 1.21.x)
+                    if (!string.IsNullOrEmpty(_versionPageFilter) && !VersionMatches(gv, _versionPageFilter)) continue;
+                    if (!versionByGame.TryGetValue(gv, out var bucket))
+                        versionByGame[gv] = bucket = new List<ModrinthVersion>();
+                    bucket.Add(v);
+                }
+            }
+
+            var sortedKeys = versionByGame.Keys.OrderByDescending(k => ParseVersion(k)).ToList();
+            foreach (string gv in sortedKeys)
+            {
+                var bucket = versionByGame[gv];
+                var versionGroup = new VersionGroup
+                {
+                    GameVersion = gv,
+                    IsExpanded = (gv == _currentMcVersion) || (!string.IsNullOrEmpty(_versionPageFilter))
+                };
+                foreach (var v in bucket.OrderByDescending(v => v.VersionNumber))
+                    versionGroup.Versions.Add(v);
+
+                bool compatible = bucket.Any(v =>
+                    installedVersions.Any(inst =>
+                        ModCompatibilityService.IsVersionCompatible(
+                            v.GameVersions, v.Loaders, inst.McVersion, inst.Loader)));
+                (compatible ? CompatibleGroups : OtherGroups).Add(versionGroup);
+            }
+            StatusText = $"显示 {sortedKeys.Count} 个MC版本组：兼容 {CompatibleGroups.Count} / 其他 {OtherGroups.Count}。";
+        }
+
+        /// <summary>版本匹配：精确或主版本前缀(1.21 匹配 1.21.4)</summary>
+        private static bool VersionMatches(string gameVersion, string filter)
+        {
+            if (string.IsNullOrEmpty(filter)) return true;
+            if (string.Equals(gameVersion, filter, StringComparison.OrdinalIgnoreCase)) return true;
+            return gameVersion.StartsWith(filter + ".", StringComparison.OrdinalIgnoreCase);
         }
 
         private Version ParseVersion(string version)
