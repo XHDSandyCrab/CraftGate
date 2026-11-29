@@ -312,10 +312,34 @@ namespace CraftGate.Services
 
         private static string FindJarById(string[] jars, string id)
         {
+            string target = (id ?? "").ToLowerInvariant().Replace("_", "").Replace("-", "");
+            // 第一轮：读 jar 里的 fabric.mod.json / mods.toml 拿真实 mod id（最可靠，
+            // 因为 mod id 和 jar 文件名常不一致，如 mr_epicterrain → epicterrain-0.1.4.jar）
             foreach (var j in jars)
             {
-                string name = Path.GetFileName(j).ToLowerInvariant();
-                if (name.Contains(id.Replace("-", "")) || name.Contains(id.Replace("_", "-")) || name.Contains(id))
+                try
+                {
+                    using (var zip = System.IO.Compression.ZipFile.OpenRead(j))
+                    {
+                        var entry = zip.GetEntry("fabric.mod.json")
+                                 ?? zip.Entries.FirstOrDefault(e => e.FullName.EndsWith("mods.toml"));
+                        if (entry == null) continue;
+                        using (var reader = new StreamReader(entry.Open()))
+                        {
+                            string meta = reader.ReadToEnd();
+                            var m = Regex.Match(meta, @"""id""\s*:\s*""([^""]+)""");
+                            if (m.Success && m.Groups[1].Value.Replace("_", "").Replace("-", "").Equals(target, StringComparison.OrdinalIgnoreCase))
+                                return j;
+                        }
+                    }
+                }
+                catch { }
+            }
+            // 第二轮：文件名模糊匹配（去掉前缀/版本号）
+            foreach (var j in jars)
+            {
+                string name = Path.GetFileNameWithoutExtension(j).ToLowerInvariant().Replace("_", "").Replace("-", "");
+                if (name.Contains(target) || target.Contains(name.Split('-')[0]))
                     return j;
             }
             return null;

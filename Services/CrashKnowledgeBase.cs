@@ -60,6 +60,21 @@ namespace CraftGate.Services
                 Advice="模组在启动阶段崩溃，移除该模组"
             },
 
+            // ===== 模组自带数据包格式错误（注册表加载失败）=====
+            // "Failed to parse minecraft:worldgen/biome/swamp.json from pack mr_epicterrain"
+            new Rule {
+                Key="bad_pack_data", Name="模组数据包格式错误",
+                Pattern=@"Failed to parse [^\n]*? from pack ([a-z0-9_\-]+)",
+                FixKind="remove", FixTarget="$1",
+                Advice="该模组自带的数据包JSON与当前游戏版本不兼容，导致注册表加载失败；移除该模组"
+            },
+            new Rule {
+                Key="registry_unbound", Name="注册表加载失败",
+                Pattern=@"Unbound values in registry ResourceKey\[[^\]]*?/([a-z0-9_\-]+)\]",
+                FixKind="ignore", FixTarget="",
+                Advice="注册表有未绑定值，通常由某个模组的数据包格式错误引起"
+            },
+
             // ===== 不兼容模组版本 =====
             new Rule {
                 Key="incompatible_mod", Name="不兼容模组版本",
