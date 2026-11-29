@@ -60,6 +60,15 @@ namespace CraftGate.Services
                 Advice="模组在启动阶段崩溃，移除该模组"
             },
 
+            // ===== jar文件损坏（下载不完整）=====
+            // "Error analyzing [...mods\Axiom-6.1.5-for-MC1.21.4.jar]: zip END header not found"
+            new Rule {
+                Key="corrupt_jar", Name="模组文件损坏",
+                Pattern=@"Error analyzing \[([^\]]+\.jar)\][^\n]*?zip END header not found|([A-Za-z0-9_\-\.]+\.jar)[^\n]*?zip END header not found",
+                FixKind="redownload", FixTarget="$1$2",
+                Advice="jar文件下载不完整(zip损坏)，自动从Modrinth重新下载覆盖"
+            },
+
             // ===== 模组自带数据包格式错误（注册表加载失败）=====
             // "Failed to parse minecraft:worldgen/biome/swamp.json from pack mr_epicterrain"
             new Rule {

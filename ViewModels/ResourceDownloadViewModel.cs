@@ -679,8 +679,33 @@ namespace CraftGate.ViewModels
             IsDependencyPopupVisible = false;
             IsVersionSelectVisible = false;
 
-
             var itemsToDownload = DownloadConfirmationList.Where(d => d.IsSelected).ToList();
+            if (itemsToDownload.Count == 0) return;
+
+            // 【让用户选择保存文件夹】不再直接下载到自动算出的游戏目录。
+            // 弹文件夹选择框，用户选中的目录作为本次下载的根目录；各类型在其中建子文件夹。
+            string chosenBaseDir = null;
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                try
+                {
+                    var dlg = new System.Windows.Forms.FolderBrowserDialog
+                    {
+                        Description = "请选择模组/资源的保存文件夹（会在其中按类型建 mods、shaderpacks 等子文件夹）",
+                        ShowNewFolderButton = true
+                    };
+                    if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+                        chosenBaseDir = dlg.SelectedPath;
+                }
+                catch (Exception ex) { DbgLog("文件夹选择失败: " + ex.Message); }
+            });
+            if (string.IsNullOrEmpty(chosenBaseDir))
+            {
+                DbgLog("用户取消文件夹选择，取消下载");
+                StatusText = "已取消下载";
+                return;
+            }
+            DbgLog("用户选择保存根目录: " + chosenBaseDir);
             int totalCount = itemsToDownload.Count;
             int successCount = 0;
 
@@ -712,14 +737,16 @@ namespace CraftGate.ViewModels
                     : mainVersion?.VersionNumber;
                 string gameDir = PathManager.GetCurrentAccountGameDir(versionForDir);
 
-                string targetDir = Path.Combine(gameDir, "mods");
-                if (project.ProjectType == "shader") targetDir = Path.Combine(gameDir, "shaderpacks");
-                else if (project.ProjectType == "datapack") targetDir = Path.Combine(gameDir, "datapacks");
-                else if (project.ProjectType == "resourcepack") targetDir = Path.Combine(gameDir, "resourcepacks");
+                // 【用户选择的目录作为根】按类型建子文件夹
+                string targetDir = Path.Combine(chosenBaseDir, "mods");
+                if (project.ProjectType == "shader") targetDir = Path.Combine(chosenBaseDir, "shaderpacks");
+                else if (project.ProjectType == "datapack") targetDir = Path.Combine(chosenBaseDir, "datapacks");
+                else if (project.ProjectType == "resourcepack") targetDir = Path.Combine(chosenBaseDir, "resourcepacks");
                 else if (project.ProjectType == "modpack")
                 {
-                    targetDir = Path.Combine(PathManager.LauncherDir, "Downloads", "Modpacks");
+                    targetDir = Path.Combine(chosenBaseDir, "Modpacks");
                 }
+                Directory.CreateDirectory(targetDir);
 
                 var mainFile = mainVersion.Files.FirstOrDefault(f => f.Primary) ?? mainVersion.Files.FirstOrDefault();
                 if (mainFile == null) { DbgLog("  无文件,跳过"); continue; }

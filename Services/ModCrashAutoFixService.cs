@@ -60,7 +60,27 @@ namespace CraftGate.Services
                 {
                     var rule = hit.Rule;
                     CslDiagFix($"知识库命中: {rule.Name} → {rule.FixKind} {hit.Target}");
-                    if (rule.FixKind == "replace" && !string.IsNullOrEmpty(hit.Target))
+                    if (rule.FixKind == "redownload" && !string.IsNullOrEmpty(hit.Target))
+                    {
+                        string corruptPath = hit.Target.Trim();
+                        if (!File.Exists(corruptPath)) corruptPath = FindJarByFileName(jars, Path.GetFileName(corruptPath));
+                        if (!string.IsNullOrEmpty(corruptPath) && File.Exists(corruptPath))
+                        {
+                            var fix = new FixAction
+                            {
+                                Kind = "redownload", ModId = Path.GetFileNameWithoutExtension(corruptPath),
+                                ModName = Path.GetFileName(corruptPath), Reason = rule.Advice,
+                                FilePath = corruptPath
+                            };
+                            await FillRedownloadAsync(fix, Path.GetFileName(corruptPath), mcVersion, loader);
+                            if (!string.IsNullOrEmpty(fix.DownloadUrl))
+                            {
+                                result.Actions.Add(fix);
+                                CslDiagFix($"损坏jar重下: {Path.GetFileName(corruptPath)} → {fix.DownloadFileName} {fix.TargetVersion}");
+                            }
+                        }
+                    }
+                    else if (rule.FixKind == "replace" && !string.IsNullOrEmpty(hit.Target))
                     {
                         var jar = FindJarById(jars, hit.Target);
                         if (jar != null && !result.Actions.Any(a => a.ModId == hit.Target))
@@ -236,6 +256,51 @@ namespace CraftGate.Services
             catch (Exception ex) { CslDiagFix($"下载信息获取失败 {projectId}: {ex.Message}"); }
         }
 
+        /// <summary>损坏jar重新下载：从文件名推断modrinth项目id(如Axiom-6.1.5-for-MC1.21.4.jar→axiom)，下载匹配版本</summary>
+        private static async Task FillRedownloadAsync(FixAction fix, string fileName, string mcVersion, string loader)
+        {
+            // 文件名去版本去MC后缀，取项目名：Axiom-6.1.5-for-MC1.21.4.jar → axiom
+            string baseName = Regex.Replace(fileName, @"[\-_]?\d[\d\.]*.*$", "").Replace("+", "").Trim('-', '_');
+            var ids = new List<string> { baseName.ToLowerInvariant(), baseName.Replace("fabric", "").ToLowerInvariant() };
+            foreach (string pid in ids.Where(x => !string.IsNullOrEmpty(x)).Distinct())
+            {
+                try
+                {
+                    var req = new HttpRequestMessage(HttpMethod.Get, $"https://api.modrinth.com/v2/project/{Uri.EscapeDataString(pid)}/version");
+                    req.Headers.Add("User-Agent", UserAgent);
+                    var resp = await _http.SendAsync(req).ConfigureAwait(false);
+                    if (!resp.IsSuccessStatusCode) continue;
+                    var arr = JArray.Parse(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
+                    // 优先选文件名和损坏文件同名的版本（精确版本），否则选匹配MC+loader的最新版
+                    JObject best = null;
+                    foreach (var v in arr.OfType<JObject>())
+                    {
+                        var gv = v["game_versions"]?.ToObject<List<string>>();
+                        var ld = v["loaders"]?.ToObject<List<string>>();
+                        if (gv == null || !gv.Contains(mcVersion)) continue;
+                        if (ld == null || !ld.Any(x => x.Equals((loader ?? "fabric"), StringComparison.OrdinalIgnoreCase))) continue;
+                        var f = (v["files"] as JArray)?.FirstOrDefault();
+                        if (f?["filename"]?.ToString() == fileName) { best = v; break; } // 精确同名
+                        if (best == null) best = v;
+                    }
+                    if (best == null) continue;
+                    var file = (best["files"] as JArray)?.FirstOrDefault(f => f["filename"]?.ToString() == fileName)
+                               ?? (best["files"] as JArray)?.FirstOrDefault();
+                    if (file == null) continue;
+                    fix.DownloadUrl = file["url"]?.ToString();
+                    fix.DownloadFileName = file["filename"]?.ToString();
+                    fix.TargetVersion = best["version_number"]?.ToString();
+                    return;
+                }
+                catch { }
+            }
+        }
+
+        private static string FindJarByFileName(string[] jars, string fileName)
+        {
+            return jars.FirstOrDefault(j => string.Equals(Path.GetFileName(j), fileName, StringComparison.OrdinalIgnoreCase));
+        }
+
         /// <summary>
         /// 按 mod id 从 Modrinth 找匹配版本下载（替换用）。
         /// mod id 和 Modrinth project id 常不一致(mr_epicterrain → epicterrain)，尝试多个候选。
@@ -301,10 +366,10 @@ namespace CraftGate.Services
                             log?.Invoke($"[自动修复] 已移除不兼容模组: {a.ModName}");
                         }
                     }
-                    else if ((a.Kind == "install" || a.Kind == "replace") && !string.IsNullOrEmpty(a.DownloadUrl))
+                    else if ((a.Kind == "install" || a.Kind == "replace" || a.Kind == "redownload") && !string.IsNullOrEmpty(a.DownloadUrl))
                     {
-                        // replace：先删旧jar
-                        if (a.Kind == "replace" && !string.IsNullOrEmpty(a.FilePath) && File.Exists(a.FilePath))
+                        // replace/redownload：先删旧jar
+                        if ((a.Kind == "replace" || a.Kind == "redownload") && !string.IsNullOrEmpty(a.FilePath) && File.Exists(a.FilePath))
                             File.Delete(a.FilePath);
                         var bytes = await _http.GetByteArrayAsync(a.DownloadUrl).ConfigureAwait(false);
                         string savePath = Path.Combine(modsDir, a.DownloadFileName ?? (a.ModId + ".jar"));
