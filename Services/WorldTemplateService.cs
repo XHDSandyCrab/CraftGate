@@ -52,19 +52,60 @@ namespace CraftGate.Services
         }
 
         /// <summary>
-        /// 确保模板存在：没有用户自建模板时，用 fNbt 代码生成一个最小合法的世界 level.dat。
-        /// 通用模板不含玩家数据，任何 MC 版本都能加载（MC 会自动补全缺失字段）。
+        /// MC 版本 → DataVersion 数值（写进 level.dat，MC 靠它识别世界格式；缺失会报 Unknown data version: 0）。
+        /// 数值查自 Minecraft Wiki / mctoolbox。新增版本时在这里补一行即可。
         /// </summary>
-        public static void EnsureTemplate(string version)
+        private static int GetDataVersion(string version)
+        {
+            string v = version == null ? "" : version.Split('-')[0].Trim();
+            var map = new System.Collections.Generic.Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "26.3", 5023 }, { "26.2", 4903 }, { "26.1.2", 4790 }, { "26.1.1", 4788 }, { "26.1", 4786 },
+                { "1.21.11", 4671 }, { "1.21.10", 4556 }, { "1.21.9", 4554 }, { "1.21.8", 4440 },
+                { "1.21.7", 4438 }, { "1.21.6", 4435 }, { "1.21.5", 4325 }, { "1.21.4", 4189 },
+                { "1.21.3", 4082 }, { "1.21.2", 4080 }, { "1.21.1", 3955 }, { "1.21", 3953 },
+                { "1.20.6", 3839 }, { "1.20.5", 3837 }, { "1.20.4", 3700 }, { "1.20.3", 3698 },
+                { "1.20.2", 3578 }, { "1.20.1", 3465 }, { "1.20", 3463 },
+                { "1.19.4", 3337 }, { "1.19.3", 3218 }, { "1.19.2", 3120 }, { "1.19.1", 3117 }, { "1.19", 3105 },
+                { "1.18.2", 2975 }, { "1.18.1", 2865 }, { "1.18", 2860 },
+                { "1.17.1", 2730 }, { "1.17", 2724 }, { "1.16.5", 2586 }, { "1.16.4", 2584 },
+                { "1.16.3", 2580 }, { "1.16.2", 2578 }, { "1.16.1", 2567 }, { "1.16", 2566 },
+                { "1.15.2", 2230 }, { "1.15.1", 2227 }, { "1.15", 2225 }, { "1.14.4", 1976 },
+                { "1.14.3", 1968 }, { "1.14.2", 1963 }, { "1.14.1", 1957 }, { "1.14", 1952 },
+                { "1.13.2", 1631 }, { "1.13.1", 1628 }, { "1.13", 1519 }, { "1.12.2", 1343 }
+            };
+            if (map.TryGetValue(v, out int dv)) return dv;
+            // 未知版本：给一个较新的值，MC 会尽量按新格式读取（总比 0 好）
+            return 5023;
+        }
+
+        /// <summary>
+        /// 确保模板存在：没有模板时，用 fNbt 代码生成一个最小合法的世界 level.dat。
+        /// 写入正确的 DataVersion（MC 靠它识别世界格式，缺失会报 Unknown data version: 0）。
+        /// </summary>
+        public static void EnsureTemplate(string version, bool forceRegenerate = false)
         {
             string templateDir = GetTemplateDir(version);
             string templateLevelDat = Path.Combine(templateDir, "level.dat");
-            if (File.Exists(templateLevelDat)) return; // 有用户模板就不覆盖
+            // 旧模板(没有DataVersion)需要重建：检查文件里是否含 DataVersion 标签
+            bool needRegen = forceRegenerate || !File.Exists(templateLevelDat);
+            if (!forceRegenerate && File.Exists(templateLevelDat))
+            {
+                try
+                {
+                    var check = new NbtFile(templateLevelDat);
+                    needRegen = check.RootTag["Data"]?["DataVersion"] == null;
+                }
+                catch { needRegen = true; }
+            }
+            if (!needRegen) return; // 有合法用户模板就不覆盖
 
             try
             {
                 // 最小 Data 复合标签——MC 会用默认值补全其余字段
                 var data = new NbtCompound("Data");
+                // 【关键】DataVersion：MC 靠它识别世界格式，缺失报 "Unknown data version: 0"
+                data.Add(new NbtInt("DataVersion", GetDataVersion(version)));
                 data.Add(new NbtString("LevelName", "New World"));
                 data.Add(new NbtLong("RandomSeed", DateTime.UtcNow.Ticks));
                 data.Add(new NbtInt("GameType", 0));
