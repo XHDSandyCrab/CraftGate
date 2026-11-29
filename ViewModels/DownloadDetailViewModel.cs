@@ -503,9 +503,28 @@ namespace CraftGate.ViewModels
                     if (seen.Add(mod.ProjectId)) manifest.Add((mod.ProjectId, mod.Name, true, shaderDir, null));
 
                 // 解析每个 mod 当前版本的 required 依赖（带精确versionId，如 Iris→指定版 Sodium）
-                var deps = await ResolveDependenciesAsync(checkedMods.Where(m => !m.IsShaderPack).Select(m => m.ProjectId).ToList(), seen);
+                // 【注意】这里传空 HashSet：不能把主mod的seen传进去，否则 Sodium 作为主mod已在seen里
+                // → 依赖解析直接跳过它→拿不到Iris指定的versionId→仍装最新0.9.3冲突。
+                // 依赖间去重由方法内部 added 负责，主mod覆盖由下面manifest逻辑处理。
+                var deps = await ResolveDependenciesAsync(checkedMods.Where(m => !m.IsShaderPack).Select(m => m.ProjectId).ToList(),
+                    new HashSet<string>(StringComparer.OrdinalIgnoreCase));
                 foreach (var d in deps)
+                {
+                    // 【关键】Sodium 同时是主 mod(checkedMods)又是 Iris 的依赖，seen 里已存在。
+                    // 若依赖带精确versionId，必须覆盖已存在项的versionId——否则主mod按"最新稳定版"
+                    // 下载0.9.3，而Iris要的是0.9.2→冲突。依赖的版本优先级高于主mod默认。
+                    if (!string.IsNullOrEmpty(d.versionId))
+                    {
+                        int idx = manifest.FindIndex(m => string.Equals(m.projectId, d.projectId, StringComparison.OrdinalIgnoreCase));
+                        if (idx >= 0)
+                        {
+                            var old = manifest[idx];
+                            manifest[idx] = (old.projectId, old.name, old.shader, old.dir, d.versionId);
+                            continue;
+                        }
+                    }
                     if (seen.Add(d.projectId)) manifest.Add((d.projectId, d.name, false, modsDir, d.versionId));
+                }
 
                 int done = 0;
                 var skippedIncompatible = new List<string>();
