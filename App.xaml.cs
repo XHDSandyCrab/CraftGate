@@ -40,6 +40,25 @@ namespace CraftGate
             PathManager.EnsureDirectoriesCreated();
             ConfigManager.Load();     // 👈 加载设置
             AccountService.Load();    // 👈 加载账户
+
+            // 【自动释放世界模板】启动时为所有已安装版本预生成level.dat，创建生存启动随时可用
+            try
+            {
+                System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
+                    $"{System.DateTime.Now:HH:mm:ss} App启动模板释放, VersionsDir={PathManager.VersionsDir}, 存在={System.IO.Directory.Exists(PathManager.VersionsDir)}\n");
+                if (System.IO.Directory.Exists(PathManager.VersionsDir))
+                {
+                    foreach (var dir in System.IO.Directory.GetDirectories(PathManager.VersionsDir))
+                    {
+                        string v = System.IO.Path.GetFileName(dir);
+                        if (!System.IO.File.Exists(System.IO.Path.Combine(dir, v + ".json"))) continue;
+                        System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
+                            $"{System.DateTime.Now:HH:mm:ss} 为版本 {v} 生成模板\n");
+                        WorldTemplateService.EnsureTemplate(v);
+                    }
+                }
+            }
+            catch (System.Exception ex) { try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"), $"{System.DateTime.Now:HH:mm:ss} 启动模板异常: {ex.Message}\n"); } catch { } }
         }
     }
 }

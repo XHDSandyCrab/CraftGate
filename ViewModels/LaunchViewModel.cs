@@ -259,6 +259,9 @@ namespace CraftGate.ViewModels
                     if (!File.Exists(Path.Combine(dir, $"{v}.json"))) continue;
                     AvailableVersions.Add(v);
 
+                    // 【自动释放世界模板】每个已安装版本都预生成level.dat，创建生存启动随时可用
+                    try { WorldTemplateService.EnsureTemplate(v); } catch { }
+
                     // 读取实例元数据（名称+图标），没有则用默认值
                     var meta = InstanceMetaService.Load(dir);
                     VersionItems.Add(new VersionDisplayItem

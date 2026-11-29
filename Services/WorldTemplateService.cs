@@ -86,13 +86,18 @@ namespace CraftGate.Services
                 worldGen.Add(new NbtString("generatorName", "minecraft:noise"));
                 data.Add(worldGen);
 
-                var root = new NbtCompound();
+                // fNbt要求根标签必须命名；MC 的 level.dat 根标签名就是空字符串 ""
+                var root = new NbtCompound("");
                 root.Add(data);
                 var file = new NbtFile(root);
                 file.SaveToFile(templateLevelDat, NbtCompression.GZip);
+                try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
+                    $"{DateTime.Now:HH:mm:ss} 模板已生成: {templateLevelDat} ({new FileInfo(templateLevelDat).Length}字节)\n"); } catch { }
             }
             catch (Exception ex)
             {
+                try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
+                    $"{DateTime.Now:HH:mm:ss} 模板生成异常({version}): {ex}\n"); } catch { }
                 throw new Exception("生成世界模板失败: " + ex.Message);
             }
         }
