@@ -464,9 +464,20 @@ namespace CraftGate.ViewModels
         /// <summary>统一计算某资源的下载落点（游戏目录内按类型分子目录），确认弹窗和真正下载都调它</summary>
         private string GetTargetDir(ModrinthProject project, ModrinthVersion version)
         {
-            string versionForDir = project.ProjectType != "modpack" && ConfigManager.Settings.EnableVersionIsolation
-                ? (FindDirForVersion(version) ?? version?.VersionNumber)
-                : version?.VersionNumber;
+            if (project.ProjectType == "modpack")
+                return Path.Combine(PathManager.LauncherDir, "Downloads", "Modpacks");
+
+            // 【按用户当前实例版本】(如26.3)决定安装目录——实例才是真正运行游戏的地方。
+            // 版本页筛选标签(26.1)只影响"显示哪些版本"，不是安装目标；mod自身的GameVersions更不能用来猜目录。
+            string wantedMc = !string.IsNullOrEmpty(_currentMcVersion) ? _currentMcVersion : "";
+
+            string versionForDir = null;
+            if (ConfigManager.Settings.EnableVersionIsolation)
+                versionForDir = FindDirForVersion(wantedMc, version);
+
+            // 找不到匹配版本目录 → 返回null，让调用方弹文件夹选择器让用户自己选
+            if (string.IsNullOrEmpty(versionForDir)) return null;
+
             string gameDir = PathManager.GetCurrentAccountGameDir(versionForDir);
 
             string sub = "mods";
@@ -478,43 +489,33 @@ namespace CraftGate.ViewModels
             return Path.Combine(gameDir, sub);
         }
 
-        private string FindDirForVersion(ModrinthVersion version)
+        private string FindDirForVersion(string wantedMc, ModrinthVersion version)
         {
-            if (version == null) return null;
-            // 用全部已装目录（含无 loader 后缀），因为游戏就从这些目录启动
             var installed = GetAllInstalledDirs();
-            var gvs = version.GameVersions ?? new List<string>();
-            var loaders = version.Loaders ?? new List<string>();
+            if (installed.Count == 0) return null;
+            var loaders = version?.Loaders ?? new List<string>();
 
-            // mod 明确带 loader 时（如 fabric/forge），必须装到同 loader 的目录，
-            // 不能装到无 loader 的原版目录——否则游戏从 fabric 目录启动，根本读不到。
-            bool hasLoader = loaders.Count > 0;
+            // 【按用户选的MC版本找目录】wantedMc 如 "26.1"/"26.3"，用前缀匹配(26.1 匹配 26.1.2)
+            Func<string, bool> verMatch = g => string.IsNullOrEmpty(wantedMc)
+                || string.Equals(g, wantedMc, StringComparison.OrdinalIgnoreCase)
+                || g.StartsWith(wantedMc + ".", StringComparison.OrdinalIgnoreCase);
 
-            // 1) 优先：版本 + loader 都匹配（且目录确实带 loader）
-            var exact = new List<InstalledVersionInfo>();
-            foreach (var inst in installed)
-            {
-                bool verOk = gvs.Any(g => string.Equals(g, inst.McVersion, StringComparison.OrdinalIgnoreCase));
-                bool loaderOk = !string.IsNullOrEmpty(inst.Loader) &&
-                    loaders.Any(l => ModCompatibilityService.IsLoaderCompatible(inst.Loader, l));
-                if (verOk && loaderOk) exact.Add(inst);
-            }
-            if (exact.Count > 0)
-                return exact.OrderByDescending(i => i.McVersion,
-                    Comparer<string>.Create(ModCompatibilityService.CompareVersion)).First().DirName;
+            // 1) 用户选的MC版本 + 加载器都匹配的已装目录（优先，装到实例目录）
+            var exact = installed.Where(i =>
+                verMatch(i.McVersion) && !string.IsNullOrEmpty(i.Loader) &&
+                (loaders.Count == 0 || loaders.Any(l => ModCompatibilityService.IsLoaderCompatible(i.Loader, l))))
+                .OrderByDescending(i => i.McVersion, Comparer<string>.Create(ModCompatibilityService.CompareVersion))
+                .ToList();
+            if (exact.Count > 0) return exact.First().DirName;
 
-            // 2) 无 loader 信息的资源（光影/资源包/数据包）：优先装到当前正在用的实例目录，
-            //    不能按版本猜到原版目录——否则游戏从fabric实例启动读不到这些资源。
-            if (!hasLoader)
-            {
-                if (!string.IsNullOrEmpty(_currentInstanceVersion))
-                    return _currentInstanceVersion;
-                var loose = installed.Where(i => gvs.Any(g => string.Equals(g, i.McVersion, StringComparison.OrdinalIgnoreCase)))
-                    .OrderByDescending(i => i.McVersion, Comparer<string>.Create(ModCompatibilityService.CompareVersion)).FirstOrDefault();
-                return loose?.DirName;
-            }
+            // 2) 用户选的MC版本匹配、但loader不完全一致：仍优先装到该版本目录（不跨版本）
+            var sameMc = installed.Where(i => verMatch(i.McVersion))
+                .OrderByDescending(i => !string.IsNullOrEmpty(i.Loader))
+                .ThenByDescending(i => i.McVersion, Comparer<string>.Create(ModCompatibilityService.CompareVersion))
+                .ToList();
+            if (sameMc.Count > 0) return sameMc.First().DirName;
 
-            // 3) mod 带 loader 但没找到对应 loader 目录：不装到原版目录，返回 null 让调用方回退
+            // 3) 没找到匹配用户版本 → 返回null，调用方弹文件夹选择器
             return null;
         }
 
@@ -755,6 +756,25 @@ namespace CraftGate.ViewModels
                 mainWin.UpdateToast(0, "正在解析下载内容...");
             }
 
+            // 【没匹配到已装版本时】弹一次现代文件夹选择器，让用户自己选保存位置
+            string fallbackBaseDir = null;
+            if (itemsToDownload.Any(d => string.IsNullOrEmpty(GetTargetDir(d.ProjectInfo, d.VersionInfo))))
+            {
+                await Application.Current.Dispatcher.InvokeAsync(() =>
+                {
+                    fallbackBaseDir = CraftGate.Helpers.ModernFolderDialog.ShowDialog(
+                        "未找到匹配的游戏版本，请选择保存文件夹",
+                        PathManager.GameDir);
+                });
+                if (string.IsNullOrEmpty(fallbackBaseDir))
+                {
+                    DbgLog("已取消下载（未选择保存文件夹）");
+                    StatusText = "已取消下载";
+                    return;
+                }
+                DbgLog("用户选择保存文件夹: " + fallbackBaseDir);
+            }
+
             int fileIndex = 0;
             foreach (var item in itemsToDownload)
             {
@@ -762,8 +782,17 @@ namespace CraftGate.ViewModels
                 var mainVersion = item.VersionInfo;
                 DbgLog($"处理项: {project?.Title} type={project?.ProjectType} ver={mainVersion?.VersionNumber}");
 
-                // 统一落点计算（和确认弹窗显示的路径完全一致）
+                // 统一落点计算（和确认弹窗显示的路径完全一致）；没匹配到则用用户选的文件夹+类型子目录
                 string targetDir = GetTargetDir(project, mainVersion);
+                if (string.IsNullOrEmpty(targetDir))
+                {
+                    string sub = "mods";
+                    if (project.ProjectType == "shader") sub = "shaderpacks";
+                    else if (project.ProjectType == "datapack") sub = "datapacks";
+                    else if (project.ProjectType == "resourcepack") sub = "resourcepacks";
+                    else if (project.ProjectType == "modpack") sub = "Modpacks";
+                    targetDir = Path.Combine(fallbackBaseDir, sub);
+                }
                 Directory.CreateDirectory(targetDir);
 
                 var mainFile = mainVersion.Files.FirstOrDefault(f => f.Primary) ?? mainVersion.Files.FirstOrDefault();
