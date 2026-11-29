@@ -51,6 +51,31 @@ namespace CraftGate.Services
             }
         }
 
+        /// <summary>递归复制整个目录树</summary>
+        private static void CopyDir(string src, string dst)
+        {
+            Directory.CreateDirectory(dst);
+            foreach (var f in Directory.GetFiles(src))
+                File.Copy(f, Path.Combine(dst, Path.GetFileName(f)), true);
+            foreach (var d in Directory.GetDirectories(src))
+                CopyDir(d, Path.Combine(dst, Path.GetFileName(d)));
+        }
+
+        /// <summary>
+        /// 找游戏自己创建的完整世界目录（排除 NewWorld_* 坏世界）。
+        /// 26.x 的世界生成设置存在 data/minecraft/world_gen_settings.dat + dimensions/ 区块，
+        /// 只复制 level.dat 会因缺这些文件被判为"损坏的存档"，必须复制整个目录。
+        /// </summary>
+        private static string FindRealSaveDir(string version)
+        {
+            try
+            {
+                string levelDat = FindRealSaveLevelDat(version);
+                return string.IsNullOrEmpty(levelDat) ? null : Path.GetDirectoryName(levelDat);
+            }
+            catch { return null; }
+        }
+
         /// <summary>
         /// 在该版本的所有账户存档里找一个游戏自己创建的完整 level.dat 当模板。
         /// 排除 NewWorld_*（那是我们用不完整模板生成的坏世界）。
@@ -66,9 +91,23 @@ namespace CraftGate.Services
                 if (Directory.Exists(accountsRoot))
                     candidates.AddRange(Directory.GetFiles(accountsRoot, "level.dat", SearchOption.AllDirectories));
                 // 非隔离模式：版本目录下的 saves
-                candidates.AddRange(Directory.GetFiles(Path.Combine(versionDir, "saves"), "level.dat", SearchOption.AllDirectories));
+                string versionSaves = Path.Combine(versionDir, "saves");
+                if (Directory.Exists(versionSaves))
+                    candidates.AddRange(Directory.GetFiles(versionSaves, "level.dat", SearchOption.AllDirectories));
                 // 全局 saves
-                candidates.AddRange(Directory.GetFiles(Path.Combine(PathManager.GameDir, "saves"), "level.dat", SearchOption.AllDirectories));
+                string globalSaves = Path.Combine(PathManager.GameDir, "saves");
+                if (Directory.Exists(globalSaves))
+                    candidates.AddRange(Directory.GetFiles(globalSaves, "level.dat", SearchOption.AllDirectories));
+                // 跨版本扫描：所有版本的所有账户存档（解决"26.3"找不到但"26.3-fabric"有世界的问题）
+                if (Directory.Exists(PathManager.VersionsDir))
+                {
+                    foreach (var vdir in Directory.GetDirectories(PathManager.VersionsDir))
+                    {
+                        string accRoot = Path.Combine(vdir, "accounts");
+                        if (Directory.Exists(accRoot))
+                            candidates.AddRange(Directory.GetFiles(accRoot, "level.dat", SearchOption.AllDirectories));
+                    }
+                }
 
                 try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
                     $"{DateTime.Now:HH:mm:ss} FindRealSave({version}): versionsDir={PathManager.GetIsolatedGameDir(version)}, 候选数={candidates.Count}\n"); } catch { }
@@ -137,25 +176,37 @@ namespace CraftGate.Services
                 catch { needRegen = true; }
             }
 
+            // 【完整世界模板】必须有 World/ 目录（含world_gen_settings.dat/区块），
+            // 只有单个level.dat会被MC判为"损坏的存档数据"。
+            string worldTemplateCheck = Path.Combine(templateDir, "World");
+            bool hasWorldDir = Directory.Exists(worldTemplateCheck) && File.Exists(Path.Combine(worldTemplateCheck, "level.dat"));
+            if (!hasWorldDir) needRegen = true;
+
             try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
-                $"{DateTime.Now:HH:mm:ss} EnsureTemplate({version}): needRegen={needRegen}, 模板大小={(File.Exists(templateLevelDat) ? new FileInfo(templateLevelDat).Length : 0)}\n"); } catch { }
+                $"{DateTime.Now:HH:mm:ss} EnsureTemplate({version}): needRegen={needRegen}, hasWorldDir={hasWorldDir}\n"); } catch { }
 
             // 【优先】从游戏里真实存在的存档提取完整 level.dat 当模板（最早正常的流程）。
             // 真实存档有 MC 需要的全部字段(dimensions/世界生成设置等)，手搓的最小模板永远不完整。
             if (needRegen)
             {
-                string realSave = FindRealSaveLevelDat(version);
-                if (!string.IsNullOrEmpty(realSave))
+                string realSaveDir = FindRealSaveDir(version);
+                if (!string.IsNullOrEmpty(realSaveDir))
                 {
                     try
                     {
-                        Directory.CreateDirectory(templateDir);
-                        File.Copy(realSave, templateLevelDat, true);
+                        // 【关键】复制整个真实世界目录(含world_gen_settings.dat/dimensions区块)，
+                        // 只复制level.dat会因缺世界生成数据被MC判为"损坏的存档数据"。
+                        string worldTemplate = Path.Combine(templateDir, "World");
+                        if (Directory.Exists(worldTemplate)) Directory.Delete(worldTemplate, true);
+                        CopyDir(realSaveDir, worldTemplate);
+                        // 同时保留单文件level.dat供旧逻辑检测
+                        File.Copy(Path.Combine(realSaveDir, "level.dat"), templateLevelDat, true);
                         try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
-                            $"{DateTime.Now:HH:mm:ss} 模板从真实存档提取: {realSave}\n"); } catch { }
+                            $"{DateTime.Now:HH:mm:ss} 模板从真实存档提取(整个目录): {realSaveDir}\n"); } catch { }
                         return; // 用真实存档模板，成功
                     }
-                    catch { }
+                    catch (Exception ex) { try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
+                        $"{DateTime.Now:HH:mm:ss} 复制真实存档失败: {ex.Message}\n"); } catch { } }
                 }
             }
             if (!needRegen) return; // 有合法用户模板就不覆盖
@@ -217,10 +268,21 @@ namespace CraftGate.Services
 
                 string newWorldPath = Path.Combine(savesDir, worldName);
                 if (Directory.Exists(newWorldPath)) Directory.Delete(newWorldPath, true);
-                Directory.CreateDirectory(newWorldPath);
+
+                // 【完整世界模板】优先复制整个世界目录(含world_gen_settings.dat/区块)，保证MC能加载
+                string worldTemplate = Path.Combine(templateDir, "World");
+                bool hasFullTemplate = Directory.Exists(worldTemplate) && File.Exists(Path.Combine(worldTemplate, "level.dat"));
+                if (hasFullTemplate)
+                {
+                    CopyDir(worldTemplate, newWorldPath);
+                }
+                else
+                {
+                    Directory.CreateDirectory(newWorldPath);
+                    File.Copy(templateLevelDat, Path.Combine(newWorldPath, "level.dat"), true);
+                }
 
                 string newLevelDat = Path.Combine(newWorldPath, "level.dat");
-                File.Copy(templateLevelDat, newLevelDat, true);
 
                 var file = new NbtFile();
                 file.LoadFromFile(newLevelDat);
@@ -242,10 +304,8 @@ namespace CraftGate.Services
                     var dayTimeTag = dataTag.Get<NbtLong>("DayTime");
                     if (dayTimeTag != null) dayTimeTag.Value = 0;
 
-                    dataTag.Remove("Player");
-                    dataTag.Remove("SpawnX");
-                    dataTag.Remove("SpawnY");
-                    dataTag.Remove("SpawnZ");
+                    // 【不删Player/SpawnX/Y/Z】删掉这些会被MC判为"损坏的存档数据"。
+                    // 完整世界模板自带合法Player和Spawn，保留即可。
 
                     var initTag = dataTag.Get<NbtByte>("initialized");
                     if (initTag != null) initTag.Value = 0;
@@ -266,24 +326,9 @@ namespace CraftGate.Services
                         finalSeed = userSeed.GetHashCode();
                     }
 
-                    var randomSeedTag = dataTag.Get<NbtLong>("RandomSeed");
-                    if (randomSeedTag != null) randomSeedTag.Value = finalSeed;
-                    else dataTag.Add(new NbtLong("RandomSeed", finalSeed));
-
-                    var worldGen = dataTag.Get<NbtCompound>("WorldGenSettings");
-                    if (worldGen != null)
-                    {
-                        var seedTag = worldGen.Get<NbtLong>("seed");
-                        if (seedTag != null) seedTag.Value = finalSeed;
-                        else worldGen.Add(new NbtLong("seed", finalSeed));
-
-                        if (!string.IsNullOrEmpty(generator))
-                        {
-                            var genTag = worldGen.Get<NbtString>("generatorName");
-                            if (genTag != null) genTag.Value = generator;
-                            else worldGen.Add(new NbtString("generatorName", generator));
-                        }
-                    }
+                    // 【不改seed/WorldGenSettings】完整世界模板的地形和世界生成设置是一致的；
+                    // 改了level.dat的seed但不改world_gen_settings.dat会导致不一致→存档损坏。
+                    // 用模板世界的原样地形，保证能加载。
                 }
 
                 file.SaveToFile(newLevelDat, NbtCompression.GZip);
