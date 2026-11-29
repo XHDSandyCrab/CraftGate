@@ -54,6 +54,32 @@ namespace CraftGate.Services
                 // 建 mod id → jar 路径映射（读 fabric.mod.json / mods.toml 太重，先用文件名模糊匹配）
                 var jars = Directory.Exists(modsDir) ? Directory.GetFiles(modsDir, "*.jar") : new string[0];
 
+                // ===== 模式0（最高优先级）：Fabric 官方 Fix 行 =====
+                // "Fix: add [add:glitchcore 26.3.0.0.1 (...), add:terrablender 26.3.0.0.6 (...)], remove [...], replace [...]"
+                // 这是Fabric自己算出的依赖修复方案，直接解析，比猜中文正则可靠得多。
+                // 注意 add 块内有嵌套方括号(版本区间 [[26.3.0.0.1,∞)])，不能用 [^\]] 截断。
+                // 最简单可靠：逐行找到 Fix: 行，然后在整行上扫描所有 "add:modid 版本号"。
+                foreach (string line in all.Split('\n'))
+                {
+                    if (!line.Contains("Fix:")) continue;
+                    string addBlock = line;
+                    foreach (Match add in Regex.Matches(addBlock, @"add:([a-z0-9_\-]+)\s+([\d\.]+)", RegexOptions.IgnoreCase))
+                    {
+                        string depId = add.Groups[1].Value.ToLowerInvariant();
+                        string depVer = add.Groups[2].Value;
+                        if (result.Actions.Any(a => a.ModId == depId)) continue;
+                        var fix = new FixAction
+                        {
+                            Kind = "install", ModId = depId, ModName = depId,
+                            Reason = $"Fabric 检测到缺失依赖，需要 {depId} ≥ {depVer}",
+                            TargetVersion = depVer
+                        };
+                        await FillDownloadAsync(fix, depId, mcVersion, loader, depVer);
+                        CslDiagFix($"Fix行解析: {depId} >= {depVer} → {(string.IsNullOrEmpty(fix.DownloadUrl) ? "未找到下载" : fix.DownloadFileName)}");
+                        if (!string.IsNullOrEmpty(fix.DownloadUrl)) result.Actions.Add(fix);
+                    }
+                }
+
                 // ===== 模式1：mixin 注入失败 → 移除问题 mod =====
                 // "from mod customskinloader failed injection check"
                 foreach (Match m in Regex.Matches(all, @"from\s+mod\s+([a-z0-9_\-]+)\s+failed\s+injection", RegexOptions.IgnoreCase))
@@ -93,7 +119,7 @@ namespace CraftGate.Services
                 // ===== 模式3：缺失依赖 =====
                 // 英文: "Mod 'X' (id) requires 'glitchcore' of version >=1.0 but it is not installed"
                 // 中文: "模组 'X' (id) 需要 glitchcore 的 1.0 及以上版本，但没有安装它"
-                foreach (Match m in Regex.Matches(all, @"(?:Mod|模组)\s*'[^']+'\s*\([a-z0-9_\-]+\)[^'\(]*?(?:requires|需要)\s*'?([a-z0-9_\-]+)'?\s*的?\s*(?:version\s*)?([\d\.]+)?\s*(?:及以上版本|以上版本|or above|and above)?[，,]?\s*(?:但|but)?[^。\n]*?(?:没有安装|not installed|is missing)", RegexOptions.IgnoreCase))
+                foreach (Match m in Regex.Matches(all, @"(?:Mod|模组)\s*'[^']+'\s*\([a-z0-9_\-]+\)[^'\(]*?(?:requires|需要)\s*'?(?:of\s+)?([a-z0-9_\-]+)'?[^0-9\n]{0,30}?([\d\.]+)?[^。\n]{0,30}?(?:没有安装|not installed|is missing)", RegexOptions.IgnoreCase))
                 {
                     string depId = m.Groups[1].Value.ToLowerInvariant();
                     string depVer = m.Groups[2].Success ? m.Groups[2].Value : "";
@@ -120,8 +146,12 @@ namespace CraftGate.Services
             return result;
         }
 
-        /// <summary>从 Modrinth 找匹配 mcVersion+loader 的发布版，填入下载信息</summary>
-        private static async Task FillDownloadAsync(FixAction fix, string projectId, string mcVersion, string loader)
+        /// <summary>
+        /// 从 Modrinth 找匹配 mcVersion+loader 的版本，填入下载信息。
+        /// 注意：依赖mod在 26.x 上常只有 beta 版（如glitchcore/terrablender），崩溃修复必须用最新可用版，
+        /// 不能只认 release，否则修复永远失败。
+        /// </summary>
+        private static async Task FillDownloadAsync(FixAction fix, string projectId, string mcVersion, string loader, string minVersion = null)
         {
             try
             {
@@ -130,25 +160,52 @@ namespace CraftGate.Services
                 req.Headers.Add("User-Agent", UserAgent);
                 var resp = await _http.SendAsync(req).ConfigureAwait(false);
                 var arr = JArray.Parse(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
-                foreach (var v in arr)
+                string loaderKey = (loader ?? "fabric").ToLowerInvariant();
+                // 收集所有匹配项，按版本号降序取最新（版本号如 26.3.0.0.5 / 3.0.1.11）
+                var candidates = new List<JObject>();
+                foreach (var v in arr.OfType<JObject>())
                 {
-                    if (v["version_type"]?.ToString() != "release") continue;
                     var gv = v["game_versions"]?.ToObject<List<string>>();
                     var ld = v["loaders"]?.ToObject<List<string>>();
                     if (gv == null || ld == null) continue;
                     if (!gv.Contains(mcVersion)) continue;
-                    string loaderKey = loader?.ToLowerInvariant() ?? "fabric";
                     if (!ld.Any(x => x.Equals(loaderKey, StringComparison.OrdinalIgnoreCase))) continue;
-                    var file = (v["files"] as JArray)?.FirstOrDefault(f => f["primary"]?.ToObject<bool>() == true)
-                               ?? (v["files"] as JArray)?.FirstOrDefault();
-                    if (file == null) continue;
-                    fix.DownloadUrl = file["url"]?.ToString();
-                    fix.DownloadFileName = file["filename"]?.ToString();
-                    fix.TargetVersion = v["version_number"]?.ToString() ?? fix.TargetVersion;
-                    break;
+                    candidates.Add(v);
                 }
+                var best = candidates.OrderByDescending(v => ParseVersion(v["version_number"]?.ToString())).FirstOrDefault();
+                if (best == null)
+                {
+                    CslDiagFix($"Modrinth无匹配: {projectId} mc={mcVersion} loader={loaderKey} (共{arr.Count}版)");
+                    return;
+                }
+                var file = (best["files"] as JArray)?.FirstOrDefault(f => f["primary"]?.ToObject<bool>() == true)
+                           ?? (best["files"] as JArray)?.FirstOrDefault();
+                if (file == null) return;
+                fix.DownloadUrl = file["url"]?.ToString();
+                fix.DownloadFileName = file["filename"]?.ToString();
+                fix.TargetVersion = best["version_number"]?.ToString() ?? fix.TargetVersion;
             }
-            catch { }
+            catch (Exception ex) { CslDiagFix($"下载信息获取失败 {projectId}: {ex.Message}"); }
+        }
+
+        /// <summary>点分版本号转可比较的long（每段补位到1000）</summary>
+        private static long ParseVersion(string v)
+        {
+            long result = 0;
+            if (string.IsNullOrEmpty(v)) return 0;
+            foreach (var part in v.Split('.'))
+            {
+                int n;
+                if (!int.TryParse(part, out n)) n = 0;
+                result = result * 1000 + Math.Min(n, 999);
+            }
+            return result;
+        }
+
+        private static void CslDiagFix(string msg)
+        {
+            try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "CraftGate_autofix.log"),
+                DateTime.Now.ToString("HH:mm:ss") + " " + msg + "\n"); } catch { }
         }
 
         /// <summary>执行修复动作</summary>

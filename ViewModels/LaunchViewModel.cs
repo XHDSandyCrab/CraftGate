@@ -315,7 +315,7 @@ namespace CraftGate.ViewModels
         {
             try
             {
-                if (!_autoFixedDirs.Add(gameDir))
+                if (_autoFixedDirs.Contains(gameDir))
                 {
                     AddLog("[自动修复] 本次会话已自动修复过该实例，避免循环，不再重试。");
                     return;
@@ -350,6 +350,7 @@ namespace CraftGate.ViewModels
                     return;
                 }
 
+                _autoFixedDirs.Add(gameDir); // 只在真正修好后才标记，避免误判后永久跳过
                 AddLog("[自动修复] 修复完成：" + done + "，正在重启游戏...");
                 await Task.Delay(600);
                 await Application.Current.Dispatcher.InvokeAsync(() => { _ = LaunchAsync(); });
