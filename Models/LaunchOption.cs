@@ -19,6 +19,8 @@ namespace CraftGate.Models
         public string AdditionalArgs { get; set; }
         public string ButtonText { get; set; }
         public bool IsNewWorld { get; set; } // 👈 新增：是否为新建世界模式
+        // 自定义启动项配置（命令模式/世界模板模式）
+        public CustomLaunchOption CustomConfig { get; set; }
 
         private bool _isSelected;
         public bool IsSelected

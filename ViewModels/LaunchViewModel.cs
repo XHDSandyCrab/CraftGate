@@ -176,13 +176,15 @@ namespace CraftGate.ViewModels
         {
             string prevId = SelectedLaunchOption?.Id;
             LaunchOptions.Clear();
-            foreach (var def in CraftGate.Models.LaunchOptionCatalog.All)
+            foreach (var def in CraftGate.Models.LaunchOptionCatalog.GetAllWithCustom())
             {
                 if (!CraftGate.Models.LaunchOptionCatalog.IsVisible(def.Id)) continue;
                 LaunchOptions.Add(new LaunchOption
                 {
                     Id = def.Id, Name = def.Name, ButtonText = def.ButtonText,
-                    Description = def.Description, IsNewWorld = def.IsNewWorld
+                    Description = def.Description, IsNewWorld = def.IsNewWorld,
+                    CustomConfig = CraftGate.Services.ConfigManager.Settings.CustomLaunchOptions
+                        ?.FirstOrDefault(c => c.Id == def.Id)
                 });
             }
             if (LaunchOptions.Count == 0) return;
@@ -326,19 +328,39 @@ namespace CraftGate.ViewModels
 
             string additionalArgs = SelectedLaunchOption.AdditionalArgs ?? "";
             bool disableMods = SelectedLaunchOption.Id == "safe" || SelectedLaunchOption.Id == "pure";
+            var customCfg = SelectedLaunchOption.CustomConfig;
+
+            // 【自定义命令模式】把命令注入启动参数
+            if (customCfg != null && customCfg.Mode == "command" && !string.IsNullOrWhiteSpace(customCfg.Command))
+            {
+                additionalArgs = (string.IsNullOrWhiteSpace(additionalArgs) ? "" : additionalArgs + " ") + customCfg.Command;
+                AddLog($"[自定义] 已注入启动命令: {customCfg.Command}");
+            }
 
             if (SelectedLaunchOption.IsNewWorld)
             {
                 string newWorldName = $"NewWorld_{DateTime.Now:yyyyMMdd_HHmmss}";
                 AddLog($"[世界] 正在通过模板生成全新生存世界: {newWorldName}...");
 
+                // 自定义世界模板：读取seed/模式/困难度/群系配置
+                int gameType = 0; bool hardcore = false; string userSeed = "";
+                if (customCfg != null && customCfg.Mode == "world")
+                {
+                    userSeed = customCfg.WorldSeed ?? "";
+                    hardcore = customCfg.Hardcore;
+                    gameType = customCfg.GameMode == "creative" ? 1
+                             : customCfg.GameMode == "adventure" ? 2
+                             : customCfg.GameMode == "spectator" ? 3 : 0;
+                    AddLog($"[世界] 自定义模板: 模式={customCfg.GameMode}, 难度={customCfg.Difficulty}, 群系={customCfg.Biome}, 种子={userSeed}");
+                }
+
                 string result = WorldTemplateService.CreateQuickPlayWorld(
                     version: SelectedVersion,
                     savesDir: savesDir,
                     worldName: newWorldName,
-                    userSeed: "",
-                    gameType: 0,
-                    hardcore: false,
+                    userSeed: userSeed,
+                    gameType: gameType,
+                    hardcore: hardcore,
                     generator: "minecraft:noise"
                 );
 

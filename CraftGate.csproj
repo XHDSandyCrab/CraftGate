@@ -183,6 +183,7 @@
     <Compile Include="Core\Game\VersionDownloader.cs" />
     <Compile Include="Core\Game\VersionJsonHelper.cs" />
     <Compile Include="Helpers\EqualityConverter.cs" />
+    <Compile Include="Helpers\StringEqualsConverter.cs" />
     <Compile Include="Helpers\EmbeddedDllExtractor.cs" />
     <Compile Include="Helpers\InverseBoolConverter.cs" />
     <Compile Include="Helpers\PercentageToWidthConverter.cs" />

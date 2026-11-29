@@ -383,7 +383,19 @@ namespace CraftGate.ViewModels
         private string _newLaunchCommand = "";
         public string NewLaunchCommand { get => _newLaunchCommand; set => Set(ref _newLaunchCommand, value); }
         private bool _newLaunchUseBaseTemplate = true;
-        public bool NewLaunchUseBaseTemplate { get => _newLaunchUseBaseTemplate; set => Set(ref _newLaunchUseBaseTemplate, value); }
+        public bool NewLaunchUseBaseTemplate
+        {
+            get => _newLaunchUseBaseTemplate;
+            set
+            {
+                if (Set(ref _newLaunchUseBaseTemplate, value))
+                {
+                    // 勾选"基础模板"：预填一段常用启动参数（用户可在框里继续改）
+                    if (value && string.IsNullOrWhiteSpace(NewLaunchCommand))
+                        NewLaunchCommand = "-Xmx4G -XX:+UseG1GC";
+                }
+            }
+        }
         // 世界模板模式
         private string _newWorldSeed = "";
         public string NewWorldSeed { get => _newWorldSeed; set => Set(ref _newWorldSeed, value); }
@@ -564,6 +576,63 @@ namespace CraftGate.ViewModels
                 if (ConfigManager.Settings.DefaultLaunchOptionId == item.Id)
                     ConfigManager.Settings.DefaultLaunchOptionId = "normal";
                 ConfigManager.Save();
+            });
+
+            // ===== 新增启动项页面 =====
+            OpenAddLaunchPageCommand = new RelayCommand(_ =>
+            {
+                // 重置表单
+                NewLaunchMode = "command";
+                NewLaunchCommand = "";
+                NewLaunchUseBaseTemplate = true;
+                NewWorldSeed = ""; NewWorldGameMode = "survival"; NewWorldDifficulty = "normal";
+                NewWorldBiome = ""; NewWorldHardcore = false; NewWorldStructures = true;
+                IsAddLaunchPageOpen = true;
+            });
+            CloseAddLaunchPageCommand = new RelayCommand(_ => { IsAddLaunchPageOpen = false; IsLaunchNameModalOpen = false; });
+            // 打开命名弹窗
+            SaveNewLaunchOptionCommand = new RelayCommand(_ =>
+            {
+                // 校验：命令模式必须有命令；世界模式不需要命令
+                if (NewLaunchMode == "command" && string.IsNullOrWhiteSpace(NewLaunchCommand))
+                {
+                    if (Application.Current.MainWindow is MainWindow mw) mw.ShowToastError("请先输入启动命令");
+                    return;
+                }
+                NewLaunchName = "我的启动项";
+                IsLaunchNameModalOpen = true;
+            });
+            CancelLaunchNameCommand = new RelayCommand(_ => IsLaunchNameModalOpen = false);
+            ConfirmLaunchNameCommand = new RelayCommand(_ =>
+            {
+                string name = (NewLaunchName ?? "").Trim();
+                if (string.IsNullOrEmpty(name)) name = "我的启动项";
+                if (name.Length > 16) name = name.Substring(0, 16);
+
+                var opt = new CraftGate.Models.CustomLaunchOption
+                {
+                    Id = "custom_" + Guid.NewGuid().ToString("N").Substring(0, 8),
+                    Name = name,
+                    Mode = NewLaunchMode,
+                    Command = NewLaunchCommand?.Trim() ?? "",
+                    WorldSeed = NewWorldSeed?.Trim() ?? "",
+                    GameMode = NewWorldGameMode,
+                    Difficulty = NewWorldDifficulty,
+                    Biome = NewWorldBiome?.Trim() ?? "",
+                    Hardcore = NewWorldHardcore,
+                    GenerateStructures = NewWorldStructures
+                };
+                var customs = ConfigManager.Settings.CustomLaunchOptions;
+                if (customs == null) { customs = new List<CraftGate.Models.CustomLaunchOption>(); ConfigManager.Settings.CustomLaunchOptions = customs; }
+                customs.Add(opt);
+                ConfigManager.Settings.LaunchOptionStates[opt.Id] = true; // 默认显示
+                ConfigManager.Save();
+
+                LoadLaunchManageItems(); // 刷新列表
+                IsLaunchNameModalOpen = false;
+                IsAddLaunchPageOpen = false;
+                if (Application.Current.MainWindow is MainWindow mw)
+                    mw.ShowToastSuccess($"已添加启动项：{name}");
             });
 
             // 检查更新：调 GitHub Releases，结果用 Toast 反馈
