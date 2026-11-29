@@ -469,6 +469,27 @@ namespace CraftGate.ViewModels
                     }
                     foreach (var item in SkinLibrary) item.IsSelected = (item == s);
                     SelectedSkin = s;
+                    // 【复制到内置】网络皮肤选中时也复制进内置库(上传库)并选中，离线可用
+                    if (s.Source == "云端" && File.Exists(s.TexturePath))
+                    {
+                        try
+                        {
+                            Directory.CreateDirectory(PathManager.UploadedSkinsDir);
+                            string safe = string.Concat((s.Name ?? "skin").Split(Path.GetInvalidFileNameChars()));
+                            if (string.IsNullOrEmpty(safe)) safe = "skin";
+                            string localCopy = Path.Combine(PathManager.UploadedSkinsDir, safe + ".png");
+                            File.Copy(s.TexturePath, localCopy, true);
+                            // 应用到账户(真正换肤)
+                            var acc = AccountService.CurrentAccount;
+                            string accountSkinPath = GetAccountSkinPath(acc.Id);
+                            File.Copy(s.TexturePath, accountSkinPath, true);
+                            _currentSkinPath = accountSkinPath;
+                            acc.SkinPath = accountSkinPath;
+                            AccountService.Save();
+                            _ = LoadSkinAsync();
+                        }
+                        catch { }
+                    }
                     // 【点击动画】皮肤也播走路动画（mode=none，摆臂）
                     _ = PlayCardAnimationAsync(s.TexturePath, "none", s);
                 }

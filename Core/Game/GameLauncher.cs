@@ -158,8 +158,11 @@ namespace CraftGate.Core.Game
         {
             try
             {
-                string configDir = Path.Combine(gameDir, "config", "CustomSkinLoader");
-                string cslDir = Path.Combine(configDir, "LocalSkin", "skins");
+                // 【官方路径】CSL LocalSkin 在游戏根目录 CustomSkinLoader/LocalSkin/，
+                // 不是 config/CustomSkinLoader/！之前写错位置导致CSL读不到→披风鞘翅不生效。
+                string cslRoot = Path.Combine(gameDir, "CustomSkinLoader");
+                string localSkinRoot = Path.Combine(cslRoot, "LocalSkin");
+                string cslDir = Path.Combine(localSkinRoot, "skins");
                 Directory.CreateDirectory(cslDir);
                 string targetFile = Path.Combine(cslDir, username + ".png");
 
@@ -168,27 +171,30 @@ namespace CraftGate.Core.Game
                     await SkinService.GenerateGameSkinAsync(localSkinPath, targetFile).ConfigureAwait(false);
                 }
 
-                // 披风：写到 CSL 配置的 cape 路径 LocalSkin/capes/{USERNAME}.png
-                string capesDir = Path.Combine(configDir, "LocalSkin", "capes");
+                // 披风：CSL 官方路径 LocalSkin/capes/{USERNAME}.png
+                string capesDir = Path.Combine(localSkinRoot, "capes");
                 string capeTarget = Path.Combine(capesDir, username + ".png");
                 if (!string.IsNullOrEmpty(localCapePath) && File.Exists(localCapePath))
                 {
                     Directory.CreateDirectory(capesDir);
                     File.Copy(localCapePath, capeTarget, true);
-                    // 披风+鞘翅共用一张图集：同一张合成图也写到 elytras 路径，
-                    // 让 CSL 的 cape/elytra 两个字段都拿到完整图集（各自取对应区域）。
-                    string elytrasDir = Path.Combine(configDir, "LocalSkin", "elytras");
+                    // 披风+鞘翅拼接图集：同一张图也写到 elytras 路径，
+                    // CSL 的 cape 取 x0-21(披风区)、elytra 取 x22-45(鞘翅区)。
+                    string elytrasDir = Path.Combine(localSkinRoot, "elytras");
                     Directory.CreateDirectory(elytrasDir);
                     File.Copy(localCapePath, Path.Combine(elytrasDir, username + ".png"), true);
-                    logCallback?.Invoke("[披风] 披风/鞘翅图集已写入 CustomSkinLoader（低版本方案）");
+                    logCallback?.Invoke("[披风] 披风/鞘翅拼接图集已写入 CustomSkinLoader");
                 }
                 else if (File.Exists(capeTarget))
                 {
                     File.Delete(capeTarget); // 无披风时清掉旧的
-                    string oldElytra = Path.Combine(configDir, "LocalSkin", "elytras", username + ".png");
+                    string oldElytra = Path.Combine(localSkinRoot, "elytras", username + ".png");
                     if (File.Exists(oldElytra)) File.Delete(oldElytra);
                 }
 
+                // 配置文件仍在 config/CustomSkinLoader/CustomSkinLoader.json
+                string configDir = Path.Combine(gameDir, "config", "CustomSkinLoader");
+                Directory.CreateDirectory(configDir);
                 string configFile = Path.Combine(configDir, "CustomSkinLoader.json");
                 string jsonContent = @"{
   ""version"": ""15.0.0"",
@@ -396,23 +402,27 @@ namespace CraftGate.Core.Game
 
                 if (hasCustomSkin || hasCustomCape)
                 {
-                    if (SkinResourcePackService.UseResourcePack(version))
+                    // 【关键决策】Fabric/Forge/NeoForge 实例一律用 CustomSkinLoader：
+                    // 原版资源包的 cape.png 根本不会被 MC 读取（披风是Mojang账户签名下发的），
+                    // 只有 CSL 这种 mod 才能给本地玩家加载披风/鞘翅。CSL 支持到 26.3。
+                    // 纯原版(无mod)才用资源包方案（只能换皮肤，披风无解）。
+                    bool hasModLoader = version.Contains("fabric") || version.Contains("forge") || version.Contains("neoforge");
+                    if (hasModLoader)
                     {
-                        // 1.19.3+：用内置换肤资源包（MC 原生机制，跨版本，保留透明，不依赖 mod）
-                        SkinResourcePackService.EnsurePack(gameDirToUse, version,
-                            skinPath, capePath, logCallback);
-                        // 清理高版本可能残留的旧 CSL 配置——它带 cape/elytra 引用，
-                        // 但我们的换肤没生成外衣贴图，会导致"外衣自动开启却无贴图/变黑"。
-                        CleanupLegacySkinConfig(gameDirToUse);
-                    }
-                    else if (version.Contains("fabric") || version.Contains("forge"))
-                    {
-                        // ≤1.19.2 + Mod 版：CustomSkinLoader 方案，皮肤+披风分别写
                         if (fastLaunch)
                             logCallback("[极速] 跳过换肤引擎网络检查（使用本地缓存）");
                         else
                             await EnsureCustomSkinLoaderAsync(gameDirToUse, version, logCallback).ConfigureAwait(false);
                         await InjectLocalSkinAsync(gameDirToUse, playerName, skinPath, capePath, logCallback).ConfigureAwait(false);
+                        // 清理可能残留的旧资源包(皮肤已由CSL接管，避免两份皮肤打架)
+                        SkinResourcePackService.DisablePack(gameDirToUse, logCallback);
+                    }
+                    else if (SkinResourcePackService.UseResourcePack(version))
+                    {
+                        // 1.19.3+ 纯原版：内置换肤资源包（只能换皮肤；披风原版不支持）
+                        SkinResourcePackService.EnsurePack(gameDirToUse, version,
+                            skinPath, capePath, logCallback);
+                        CleanupLegacySkinConfig(gameDirToUse);
                     }
                     else
                     {

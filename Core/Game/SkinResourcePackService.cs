@@ -171,6 +171,29 @@ namespace CraftGate.Core.Game
             }
         }
 
+        /// <summary>从 options.txt 移除我们的换肤资源包（改由CSL接管时调用，避免两份皮肤打架）。</summary>
+        public static void DisablePack(string gameDir, Action<string> log)
+        {
+            try
+            {
+                string optionsPath = Path.Combine(gameDir, "options.txt");
+                if (!File.Exists(optionsPath)) return;
+                var lines = File.ReadAllLines(optionsPath).ToList();
+                string entry = "file/" + PackFolderName;
+                int idx = lines.FindIndex(l => l.StartsWith("resourcePacks:", StringComparison.Ordinal));
+                if (idx < 0) return;
+                string value = lines[idx].Substring("resourcePacks:".Length).Trim();
+                if (!value.StartsWith("[") || !value.EndsWith("]")) return;
+                var packs = value.Substring(1, value.Length - 2).Split(',')
+                    .Select(s => s.Trim().Trim('"')).Where(s => !string.IsNullOrEmpty(s)).ToList();
+                if (!packs.Remove(entry)) return;
+                lines[idx] = "resourcePacks:[" + string.Join(",", packs.Select(p => "\"" + p + "\"")) + "]";
+                File.WriteAllLines(optionsPath, lines, new UTF8Encoding(false));
+                log?.Invoke("[皮肤] 已禁用旧换肤资源包（改用换肤引擎）");
+            }
+            catch { }
+        }
+
         /// <summary>把资源包写进 options.txt 的 resourcePacks，保留已有项并去重。</summary>
         private static void EnablePack(string gameDir, Action<string> log)
         {
