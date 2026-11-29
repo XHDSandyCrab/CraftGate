@@ -131,8 +131,10 @@ namespace CraftGate.Core.Game
                 //   14.28-Universal 依赖 minecraft >1.21.11 → 给 26.x 用
                 //   14.28-Fabric    依赖 minecraft <=1.21.11 → 给 1.21.4 等老版本用
                 // 按MC版本选错会导致"不兼容的模组"崩溃。
-                bool isNewMc = string.CompareOrdinal(mcVersion, "1.21.11") > 0
-                               || mcVersion.StartsWith("26.") || int.TryParse(mcVersion.Split('.')[0], out int major) && major > 1;
+                // 【版本比较必须用数值】string.CompareOrdinal("1.21.4","1.21.11")会误判1.21.4>1.21.11('4'>'1')！
+                // 1.21.4 必须用 -Fabric，只有 >1.21.11 才用 -Universal。
+                bool isNewMc = IsVersionGreater(mcVersion, "1.21.11")
+                               || (int.TryParse(mcVersion.Split('.')[0], out int major) && major > 1);
                 // 【26.x 无可用CSL】15.1-Universal有bootstrap崩溃(log4j)，14.28-Universal有mixin注入崩溃。
                 // 装了必崩，直接跳过，避免反复崩溃↔自动移除循环。披风等CSL出兼容版再说。
                 if (mcVersion.StartsWith("26."))
@@ -189,6 +191,26 @@ namespace CraftGate.Core.Game
                 }
             }
             catch (Exception ex) { CslDiag("下载CSL异常: " + ex.Message); }
+        }
+
+        /// <summary>数值版本比较：a > b 返回true（避免字符串比较把1.21.4误判成大于1.21.11）</summary>
+        private static bool IsVersionGreater(string a, string b)
+        {
+            try
+            {
+                var pa = a.Split('-')[0].Split('.');
+                var pb = b.Split('-')[0].Split('.');
+                int n = Math.Max(pa.Length, pb.Length);
+                for (int i = 0; i < n; i++)
+                {
+                    int va = i < pa.Length && int.TryParse(pa[i], out int x) ? x : 0;
+                    int vb = i < pb.Length && int.TryParse(pb[i], out int y) ? y : 0;
+                    if (va > vb) return true;
+                    if (va < vb) return false;
+                }
+                return false;
+            }
+            catch { return false; }
         }
 
         private static void CslDiag(string msg)
@@ -587,8 +609,22 @@ namespace CraftGate.Core.Game
                 };
 
                 Process process = new Process { StartInfo = psi };
-                process.OutputDataReceived += (s, e) => { if (!string.IsNullOrEmpty(e.Data)) logCallback("[游戏] " + e.Data); };
-                process.ErrorDataReceived += (s, e) => { if (!string.IsNullOrEmpty(e.Data)) logCallback("[游戏异常] " + e.Data); };
+                // 【启动器自维护游戏日志】Fabric早期崩溃(如依赖解析失败)不会写crash-reports/latest.log，
+                // 但输出流里有Fix:行——把它写一份到 logs/launcher-latest.log 供崩溃自动修复分析。
+                string launcherLogPath = Path.Combine(gameDirToUse, "logs", "launcher-latest.log");
+                try { Directory.CreateDirectory(Path.GetDirectoryName(launcherLogPath)); File.WriteAllText(launcherLogPath, ""); } catch { }
+                Action<string> appendGameLog = line =>
+                {
+                    try { File.AppendAllText(launcherLogPath, DateTime.Now.ToString("HH:mm:ss") + " " + line + "\n"); } catch { }
+                };
+                process.OutputDataReceived += (s, e) =>
+                {
+                    if (!string.IsNullOrEmpty(e.Data)) { appendGameLog(e.Data); logCallback("[游戏] " + e.Data); }
+                };
+                process.ErrorDataReceived += (s, e) =>
+                {
+                    if (!string.IsNullOrEmpty(e.Data)) { appendGameLog(e.Data); logCallback("[游戏异常] " + e.Data); }
+                };
 
                 process.Start();
                 process.BeginOutputReadLine();

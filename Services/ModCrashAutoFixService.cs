@@ -42,7 +42,7 @@ namespace CraftGate.Services
         /// <summary>分析游戏目录里最新的崩溃</summary>
         public static async Task<AnalyzeResult> AnalyzeAsync(string gameDir, string mcVersion, string loader)
         {
-            var result = new AnalyzeResult();
+            var result = new AnalyzeResult { Summary = "未检测到可自动修复的问题" };
             try
             {
                 string crashText = ReadLatestCrash(gameDir);
@@ -62,20 +62,26 @@ namespace CraftGate.Services
                 foreach (string line in all.Split('\n'))
                 {
                     if (!line.Contains("Fix:")) continue;
-                    string addBlock = line;
-                    foreach (Match add in Regex.Matches(addBlock, @"add:([a-z0-9_\-]+)\s+([\d\.]+)", RegexOptions.IgnoreCase))
+                    // replace [[customskinloader 14.28] -> add:customskinloader 1 (...)] = 本地版本不兼容需替换
+                    bool isReplace = line.IndexOf("replace [[", StringComparison.OrdinalIgnoreCase) >= 0
+                                     && !line.Contains("replace []");
+                    foreach (Match add in Regex.Matches(line, @"add:([a-z0-9_\-]+)\s+([\d\.]+)", RegexOptions.IgnoreCase))
                     {
                         string depId = add.Groups[1].Value.ToLowerInvariant();
                         string depVer = add.Groups[2].Value;
                         if (result.Actions.Any(a => a.ModId == depId)) continue;
                         var fix = new FixAction
                         {
-                            Kind = "install", ModId = depId, ModName = depId,
-                            Reason = $"Fabric 检测到缺失依赖，需要 {depId} ≥ {depVer}",
-                            TargetVersion = depVer
+                            // Fabric 占位版本"1"=任意版本，说明只要换个兼容版本，标记为replace
+                            Kind = isReplace || depVer == "1" ? "replace" : "install",
+                            ModId = depId, ModName = depId,
+                            Reason = isReplace ? $"Fabric 检测到版本不兼容，需替换为匹配 {mcVersion} 的版本"
+                                               : $"Fabric 检测到缺失依赖，需要 {depId} ≥ {depVer}",
+                            TargetVersion = depVer,
+                            FilePath = FindJarById(jars, depId)
                         };
                         await FillDownloadAsync(fix, depId, mcVersion, loader, depVer);
-                        CslDiagFix($"Fix行解析: {depId} >= {depVer} → {(string.IsNullOrEmpty(fix.DownloadUrl) ? "未找到下载" : fix.DownloadFileName)}");
+                        CslDiagFix($"Fix行解析: {fix.Kind} {depId} >= {depVer} → {(string.IsNullOrEmpty(fix.DownloadUrl) ? "未找到下载" : fix.DownloadFileName)}");
                         if (!string.IsNullOrEmpty(fix.DownloadUrl)) result.Actions.Add(fix);
                     }
                 }
@@ -263,6 +269,16 @@ namespace CraftGate.Services
         {
             try
             {
+                // 【优先】启动器自维护的日志：Fabric早期崩溃(依赖解析失败)游戏不写latest.log，
+                // 但输出流被GameLauncher捕获写到了launcher-latest.log，里面有关键Fix:行。
+                string launcherLog = Path.Combine(gameDir, "logs", "launcher-latest.log");
+                if (File.Exists(launcherLog))
+                {
+                    string text = File.ReadAllText(launcherLog);
+                    string gameLog = Path.Combine(gameDir, "logs", "latest.log");
+                    if (File.Exists(gameLog)) text += "\n" + File.ReadAllText(gameLog);
+                    return text;
+                }
                 string f = Path.Combine(gameDir, "logs", "latest.log");
                 return File.Exists(f) ? File.ReadAllText(f) : null;
             }
