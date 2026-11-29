@@ -40,11 +40,11 @@ namespace CraftGate.Views
             if (DataContext is SettingsViewModel vm && vm.SetNewLaunchModeCommand.CanExecute("world"))
                 vm.SetNewLaunchModeCommand.Execute("world");
         }
-        // 创建按钮（效果1）
+        // "下一步"按钮（效果1）：打开配置页
         private void CreateLaunchOption_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
-            if (DataContext is SettingsViewModel vm && vm.SaveNewLaunchOptionCommand.CanExecute(null))
-                vm.SaveNewLaunchOptionCommand.Execute(null);
+            if (DataContext is SettingsViewModel vm && vm.OpenLaunchConfigCommand.CanExecute(null))
+                vm.OpenLaunchConfigCommand.Execute(null);
         }
     }
 }

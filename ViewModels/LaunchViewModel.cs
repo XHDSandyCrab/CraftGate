@@ -304,6 +304,62 @@ namespace CraftGate.ViewModels
             return false;
         }
 
+        // 防止自动修复重启后再崩溃导致无限循环：每个游戏目录每次启动会话只自动修复一次
+        private static readonly System.Collections.Generic.HashSet<string> _autoFixedDirs =
+            new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// 游戏崩溃后：自动分析 crash report → 下载正确版本依赖/移除不兼容mod → 重启游戏。
+        /// </summary>
+        private async Task AutoFixCrashAndRestartAsync(string gameDir)
+        {
+            try
+            {
+                if (!_autoFixedDirs.Add(gameDir))
+                {
+                    AddLog("[自动修复] 本次会话已自动修复过该实例，避免循环，不再重试。");
+                    return;
+                }
+                await Task.Delay(800); // 等游戏完全退出、日志写完
+                AddLog("[自动修复] 检测到游戏异常退出，正在分析崩溃原因...");
+                string mcVer = SelectedVersion.Split('-')[0];
+                string loader = SelectedVersion.Contains("forge") ? "forge" : "fabric";
+                var result = await CraftGate.Services.ModCrashAutoFixService.AnalyzeAsync(gameDir, mcVer, loader).ConfigureAwait(false);
+
+                if (!result.HasProblem)
+                {
+                    AddLog("[自动修复] " + result.Summary + "，跳过。");
+                    return;
+                }
+
+                await Application.Current.Dispatcher.InvokeAsync(() =>
+                {
+                    LatestStatusText = "自动修复崩溃中...";
+                    AddLog("[自动修复] " + result.Summary + "：");
+                    foreach (var a in result.Actions)
+                        AddLog($"  - {a.Kind} {a.ModName} {a.TargetVersion}：{a.Reason}");
+                });
+
+                string modsDir = Path.Combine(gameDir, "mods");
+                string done = await CraftGate.Services.ModCrashAutoFixService.ApplyAsync(result.Actions, modsDir,
+                    msg => Application.Current.Dispatcher.Invoke(() => AddLog(msg))).ConfigureAwait(false);
+
+                if (string.IsNullOrEmpty(done))
+                {
+                    AddLog("[自动修复] 没有可执行的修复动作。");
+                    return;
+                }
+
+                AddLog("[自动修复] 修复完成：" + done + "，正在重启游戏...");
+                await Task.Delay(600);
+                await Application.Current.Dispatcher.InvokeAsync(() => { _ = LaunchAsync(); });
+            }
+            catch (Exception ex)
+            {
+                AddLog("[自动修复] 异常: " + ex.Message);
+            }
+        }
+
         private async Task LaunchAsync()
         {
             if (SelectedVersion == "无可用版本" || string.IsNullOrEmpty(SelectedVersion))
@@ -429,22 +485,21 @@ namespace CraftGate.ViewModels
                 disableMods: disableMods,
                 fastLaunch: _fastLaunchActive,
                 logCallback: (msg) => AddLog(msg),
-                onGameExit: () =>
+                onGameExit: (exitCode) =>
                 {
                     Application.Current.Dispatcher.Invoke(() =>
                     {
                         LatestStatusText = "游戏已关闭";
-                        AddLog("[信息] 游戏已关闭。");
+                        AddLog($"[信息] 游戏已关闭（退出码 {exitCode}）。");
                         IsLaunching = false;
                         Progress = 0;
-                        Task.Delay(2000).ContinueWith(_ =>
-                        {
-                            Application.Current.Dispatcher.Invoke(() =>
-                            {
-                                if (!IsLaunching) LatestStatusText = "准备就绪";
-                            });
-                        });
                     });
+                    // 【崩溃自动分析修复】退出码非0 → 分析crash report → 修复 → 重启
+                    if (exitCode != 0)
+                        _ = AutoFixCrashAndRestartAsync(gameDir);
+                    else
+                        Task.Delay(2000).ContinueWith(_ => Application.Current.Dispatcher.Invoke(() =>
+                        { if (!IsLaunching) LatestStatusText = "准备就绪"; }));
                 }
             );
 

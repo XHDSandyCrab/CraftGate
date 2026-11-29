@@ -46,7 +46,8 @@ namespace CraftGate.Models
                     {
                         Id = c.Id,
                         Name = c.Name,
-                        ButtonText = c.Mode == "world" ? "创建世界启动" : "启动游戏",
+                        // 统一按钮文字：世界模板和内置"创建生存启动"用同一说法
+                        ButtonText = c.Mode == "world" ? "新建生存游戏" : "启动游戏",
                         Description = c.Mode == "world" ? "按自定义世界模板创建并启动" : "按自定义命令启动",
                         IconCode = "\uE9A1",
                         IsNewWorld = c.Mode == "world",

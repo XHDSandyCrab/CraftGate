@@ -39,6 +39,13 @@ namespace CraftGate
 
             PathManager.EnsureDirectoriesCreated();
             ConfigManager.Load();     // 👈 加载设置
+            // 自定义启动项从独立JSON文件加载（用户可直接编辑/备份）
+            try
+            {
+                var customs = CustomLaunchOptionsStore.Load();
+                if (customs.Count > 0) ConfigManager.Settings.CustomLaunchOptions = customs;
+            }
+            catch { }
             AccountService.Load();    // 👈 加载账户
 
             // 【自动释放世界模板】启动时为所有已安装版本预生成level.dat，创建生存启动随时可用

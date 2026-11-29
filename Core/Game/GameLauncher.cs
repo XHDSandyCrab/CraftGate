@@ -133,6 +133,13 @@ namespace CraftGate.Core.Game
                 // 按MC版本选错会导致"不兼容的模组"崩溃。
                 bool isNewMc = string.CompareOrdinal(mcVersion, "1.21.11") > 0
                                || mcVersion.StartsWith("26.") || int.TryParse(mcVersion.Split('.')[0], out int major) && major > 1;
+                // 【26.x 无可用CSL】15.1-Universal有bootstrap崩溃(log4j)，14.28-Universal有mixin注入崩溃。
+                // 装了必崩，直接跳过，避免反复崩溃↔自动移除循环。披风等CSL出兼容版再说。
+                if (mcVersion.StartsWith("26."))
+                {
+                    CslDiag($"mcVersion={mcVersion} 是26.x，CSL无兼容版本，跳过安装");
+                    return;
+                }
                 string wantedSuffix = isNewMc ? "-Universal" : "-Fabric";
                 CslDiag($"mcVersion={mcVersion}, isNewMc={isNewMc}, 目标后缀={wantedSuffix}");
 
@@ -298,7 +305,7 @@ namespace CraftGate.Core.Game
         public static async Task<bool> StartAsync(
             string version, string javaPath, string playerName, // 注意：这里的 javaPath 参数外部仍然需要传入（作为兜底），但内部会优先使用自动匹配的
             string additionalArgs, bool disableMods,
-            Action<string> logCallback, Action onGameExit,
+            Action<string> logCallback, Action<int> onGameExit,
             bool fastLaunch = false) // 极速启动：跳过CSL网络检查等非必要步骤
         {
             bool modsMoved = false;
@@ -608,8 +615,10 @@ namespace CraftGate.Core.Game
                             }
                             catch { }
                         }
+                        int exitCode = -1;
+                        try { exitCode = process.ExitCode; } catch { }
                         process.Dispose();
-                        onGameExit?.Invoke();
+                        onGameExit?.Invoke(exitCode);
                     }
                 });
 

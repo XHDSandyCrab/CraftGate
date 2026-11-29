@@ -372,10 +372,14 @@ namespace CraftGate.ViewModels
         // ===== 新增启动项页面 =====
         private bool _isAddLaunchPageOpen;
         public bool IsAddLaunchPageOpen { get => _isAddLaunchPageOpen; set => Set(ref _isAddLaunchPageOpen, value); }
+        private bool _isLaunchConfigPageOpen;
+        public bool IsLaunchConfigPageOpen { get => _isLaunchConfigPageOpen; set => Set(ref _isLaunchConfigPageOpen, value); }
         public ICommand OpenAddLaunchPageCommand { get; }
+        public ICommand CloseLaunchConfigPageCommand { get; }
         public ICommand CloseAddLaunchPageCommand { get; }
         public ICommand SaveNewLaunchOptionCommand { get; }
         public ICommand SetNewLaunchModeCommand { get; }
+        public ICommand OpenLaunchConfigCommand { get; }
 
         // 二选一模式：command / world
         private string _newLaunchMode = "command";
@@ -580,6 +584,7 @@ namespace CraftGate.ViewModels
                 if (ConfigManager.Settings.DefaultLaunchOptionId == item.Id)
                     ConfigManager.Settings.DefaultLaunchOptionId = "normal";
                 ConfigManager.Save();
+                CustomLaunchOptionsStore.Save(customs ?? new List<CraftGate.Models.CustomLaunchOption>());
             });
 
             // ===== 新增启动项页面 =====
@@ -594,6 +599,14 @@ namespace CraftGate.ViewModels
                 IsAddLaunchPageOpen = true;
             });
             CloseAddLaunchPageCommand = new RelayCommand(_ => { IsAddLaunchPageOpen = false; IsLaunchNameModalOpen = false; });
+            CloseLaunchConfigPageCommand = new RelayCommand(_ => IsLaunchConfigPageOpen = false);
+            // 名称框"下一步"：关弹窗、开配置页
+            OpenLaunchConfigCommand = new RelayCommand(_ =>
+            {
+                if (string.IsNullOrWhiteSpace(NewLaunchName)) { NewLaunchName = "我的启动项"; }
+                IsAddLaunchPageOpen = false;
+                IsLaunchConfigPageOpen = true;
+            });
             // 类型卡片切换（命令 / 世界模板）
             SetNewLaunchModeCommand = new RelayCommand(param =>
             {
@@ -634,10 +647,12 @@ namespace CraftGate.ViewModels
                 customs.Add(opt);
                 ConfigManager.Settings.LaunchOptionStates[opt.Id] = true; // 默认显示
                 ConfigManager.Save();
+                CustomLaunchOptionsStore.Save(customs); // 独立JSON文件存储
 
                 LoadLaunchManageItems(); // 刷新列表
                 IsLaunchNameModalOpen = false;
                 IsAddLaunchPageOpen = false;
+                IsLaunchConfigPageOpen = false;
                 if (Application.Current.MainWindow is MainWindow mwOk)
                     mwOk.ShowToastSuccess($"已添加启动项：{name}");
             });

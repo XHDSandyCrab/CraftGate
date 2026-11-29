@@ -51,6 +51,44 @@ namespace CraftGate.Services
             }
         }
 
+        /// <summary>
+        /// 字节级强制设置 level.dat 的 GameType（GZip压缩的NBT）。
+        /// NBT TAG_Int 格式：[type=03][nameLen=2][name][value=4字节大端]，
+        /// 定位 GameType 名字后，其后的4字节就是值。
+        /// </summary>
+        private static void ForceSetGameType(string levelDatPath, int gameType)
+        {
+            try
+            {
+                byte[] raw;
+                using (var fs = File.OpenRead(levelDatPath))
+                using (var gz = new System.IO.Compression.GZipStream(fs, System.IO.Compression.CompressionMode.Decompress))
+                using (var ms = new MemoryStream())
+                {
+                    gz.CopyTo(ms);
+                    raw = ms.ToArray();
+                }
+                byte[] name = System.Text.Encoding.ASCII.GetBytes("GameType");
+                int idx = -1;
+                for (int i = 0; i <= raw.Length - name.Length; i++)
+                {
+                    bool match = true;
+                    for (int j = 0; j < name.Length; j++) { if (raw[i + j] != name[j]) { match = false; break; } }
+                    if (match) { idx = i; break; }
+                }
+                if (idx < 0 || idx + name.Length + 4 > raw.Length) return;
+                int valPos = idx + name.Length; // 名字后紧跟4字节int值
+                raw[valPos] = (byte)(gameType >> 24);
+                raw[valPos + 1] = (byte)(gameType >> 16);
+                raw[valPos + 2] = (byte)(gameType >> 8);
+                raw[valPos + 3] = (byte)gameType;
+                using (var fs = File.Create(levelDatPath))
+                using (var gz = new System.IO.Compression.GZipStream(fs, System.IO.Compression.CompressionLevel.Optimal))
+                    gz.Write(raw, 0, raw.Length);
+            }
+            catch { }
+        }
+
         /// <summary>递归复制整个目录树</summary>
         private static void CopyDir(string src, string dst)
         {
@@ -332,6 +370,9 @@ namespace CraftGate.Services
                 }
 
                 file.SaveToFile(newLevelDat, NbtCompression.GZip);
+                // 【字节级兜底】fNbt的GameType修改在新版26.x模板上有时不生效，
+                // 直接改NBT字节确保游戏模式正确（否则生存启动进去还是创造）
+                ForceSetGameType(newLevelDat, gameType);
                 return worldName;
             }
             catch (Exception ex)
