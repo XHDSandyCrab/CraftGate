@@ -381,6 +381,10 @@ namespace CraftGate.ViewModels
         public ICommand SetNewLaunchModeCommand { get; }
         public ICommand OpenLaunchConfigCommand { get; }
 
+        // 通知MainWindow切换到独立配置页 / 返回设置页（像账户编辑页那样）
+        public event Action ConfigPageRequested;
+        public event Action ConfigPageClosed;
+
         // 二选一模式：command / world
         private string _newLaunchMode = "command";
         public string NewLaunchMode { get => _newLaunchMode; set => Set(ref _newLaunchMode, value); }
@@ -572,6 +576,14 @@ namespace CraftGate.ViewModels
             {
                 var item = param as LaunchManageItem;
                 if (item == null || !item.CanDelete) return;
+                // 删除前弹确认框，避免误删
+                var result = System.Windows.MessageBox.Show(
+                    $"确定要删除启动项「{item.Name}」吗？\n删除后无法恢复。",
+                    "删除启动项",
+                    System.Windows.MessageBoxButton.YesNo,
+                    System.Windows.MessageBoxImage.Warning,
+                    System.Windows.MessageBoxResult.No);
+                if (result != System.Windows.MessageBoxResult.Yes) return;
                 LaunchManageItems.Remove(item);
                 var states = ConfigManager.Settings.LaunchOptionStates;
                 if (states.ContainsKey(item.Id)) states.Remove(item.Id);
@@ -600,13 +612,18 @@ namespace CraftGate.ViewModels
                 IsAddLaunchPageOpen = true;
             });
             CloseAddLaunchPageCommand = new RelayCommand(_ => { IsAddLaunchPageOpen = false; IsLaunchNameModalOpen = false; });
-            CloseLaunchConfigPageCommand = new RelayCommand(_ => IsLaunchConfigPageOpen = false);
-            // 名称框"下一步"：关弹窗、开配置页
+            CloseLaunchConfigPageCommand = new RelayCommand(_ =>
+            {
+                IsLaunchConfigPageOpen = false;
+                ConfigPageClosed?.Invoke(); // 返回设置页
+            });
+            // 名称框"下一步"：关弹窗、MainWindow切到独立配置页
             OpenLaunchConfigCommand = new RelayCommand(_ =>
             {
                 if (string.IsNullOrWhiteSpace(NewLaunchName)) { NewLaunchName = "我的启动项"; }
                 IsAddLaunchPageOpen = false;
                 IsLaunchConfigPageOpen = true;
+                ConfigPageRequested?.Invoke();
             });
             // 类型卡片切换（命令 / 世界模板）
             SetNewLaunchModeCommand = new RelayCommand(param =>
@@ -656,6 +673,7 @@ namespace CraftGate.ViewModels
                 IsLaunchNameModalOpen = false;
                 IsAddLaunchPageOpen = false;
                 IsLaunchConfigPageOpen = false;
+                ConfigPageClosed?.Invoke(); // 保存后返回设置页列表
                 if (Application.Current.MainWindow is MainWindow mwOk)
                     mwOk.ShowToastSuccess($"已添加启动项：{name}");
             });

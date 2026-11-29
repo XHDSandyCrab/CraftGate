@@ -25,6 +25,7 @@ namespace CraftGate
         private ResourceDownloadView _resourceDownloadView;
         private AccountView _accountView;
         private AccountEditView _accountEditView;
+        private LaunchConfigView _launchConfigView;
         private ViewModels.AccountViewModel _accountVm;
         private SettingsView _settingsView;
         private ToastNotification _currentToast;
@@ -556,8 +557,31 @@ namespace CraftGate
                     ContentHost.Content = _accountEditView;
                     break;
                 case "settings":
-                    if (_settingsView == null) _settingsView = new SettingsView();
+                    if (_settingsView == null)
+                    {
+                        _settingsView = new SettingsView();
+                        if (_settingsView.DataContext is ViewModels.SettingsViewModel setVm)
+                        {
+                            setVm.ConfigPageRequested += () => ShowPage("launchconfig");
+                            setVm.ConfigPageClosed += () => ShowPage("settings");
+                        }
+                    }
                     ContentHost.Content = _settingsView;
+                    break;
+                case "launchconfig":
+                    // 独立配置页（像账户编辑页那样整页替换，不重叠）
+                    if (_settingsView == null)
+                    {
+                        _settingsView = new SettingsView();
+                        if (_settingsView.DataContext is ViewModels.SettingsViewModel setVm2)
+                        {
+                            setVm2.ConfigPageRequested += () => ShowPage("launchconfig");
+                            setVm2.ConfigPageClosed += () => ShowPage("settings");
+                        }
+                    }
+                    if (_launchConfigView == null)
+                        _launchConfigView = new LaunchConfigView((ViewModels.SettingsViewModel)_settingsView.DataContext);
+                    ContentHost.Content = _launchConfigView;
                     break;
             }
         }
