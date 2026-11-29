@@ -4,6 +4,63 @@
              xmlns:controls="clr-namespace:CraftGate.Controls"
              xmlns:helpers="clr-namespace:CraftGate.Helpers">
     <UserControl.Resources>
+        <!-- 主题化下拉框：深色圆角绿边，避免系统白色 -->
+        <Style x:Key="ThemeComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Border x:Name="B" Background="#141820" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1.5" CornerRadius="10">
+                            <Grid>
+                                <ContentPresenter x:Name="ContentSite" Margin="12,0,28,0" VerticalAlignment="Center"
+                                                  Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+                                <ToggleButton x:Name="DropDownToggle" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                              Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" Width="28" Cursor="Hand">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <Border Background="Transparent"><TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                       FontSize="12" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                </ToggleButton>
+                                <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
+                                    <Border Background="#1E222A" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" CornerRadius="8"
+                                            MinWidth="{TemplateBinding ActualWidth}" Margin="0,4,0,0" Padding="4">
+                                        <ScrollViewer MaxHeight="200"><ItemsPresenter/></ScrollViewer>
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#5AFFB0"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="Padding" Value="10,6"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border x:Name="I" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="I" Property="Background" Value="#2D3036"/></Trigger>
+                                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="I" Property="Background" Value="#203DDC84"/></Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <!-- 字符串==参数 → bool（用于二选一RadioButton） -->
         <helpers:StringEqualsConverter x:Key="StringToBoolConverter"/>
@@ -89,7 +146,18 @@
         </Style>
     </UserControl.Resources>
 
+    <!-- 设置页主内容：进入"新增启动项配置页"时隐藏，避免两页内容重叠 -->
     <Grid Margin="40">
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Setter Property="Visibility" Value="Visible"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsLaunchConfigPageOpen}" Value="True">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
         <Border Style="{StaticResource CardStyle}" Padding="32">
             <!-- 👇 加上 ScrollViewer -->
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -925,12 +993,12 @@
                                     <StackPanel Margin="0,0,10,0">
                                         <TextBlock Text="游戏模式" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
                                         <ComboBox ItemsSource="{Binding GameModeOptions}" SelectedItem="{Binding NewWorldGameMode}"
-                                                  Background="#141820" Foreground="{StaticResource TextPrimaryBrush}" BorderThickness="0" Height="36"/>
+                                                  Style="{StaticResource ThemeComboBoxStyle}" Height="36"/>
                                     </StackPanel>
                                     <StackPanel Margin="10,0,0,0">
                                         <TextBlock Text="难度" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
                                         <ComboBox ItemsSource="{Binding DifficultyOptions}" SelectedItem="{Binding NewWorldDifficulty}"
-                                                  Background="#141820" Foreground="{StaticResource TextPrimaryBrush}" BorderThickness="0" Height="36"/>
+                                                  Style="{StaticResource ThemeComboBoxStyle}" Height="36"/>
                                     </StackPanel>
                                 </Grid>
                                 <Grid Margin="0,0,0,12">

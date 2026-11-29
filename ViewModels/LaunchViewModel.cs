@@ -304,8 +304,9 @@ namespace CraftGate.ViewModels
             return false;
         }
 
-        // 防止自动修复重启后再崩溃导致无限循环：每个游戏目录每次启动会话只自动修复一次
-        private static readonly System.Collections.Generic.HashSet<string> _autoFixedDirs =
+        // 防止无限循环：记录"游戏目录+修复签名"，同一修复已试过才跳过；
+        // 若崩溃依旧但可换方案(如降级版本)，签名不同→允许继续修。
+        private static readonly System.Collections.Generic.HashSet<string> _autoFixedSignatures =
             new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
@@ -315,11 +316,6 @@ namespace CraftGate.ViewModels
         {
             try
             {
-                if (_autoFixedDirs.Contains(gameDir))
-                {
-                    AddLog("[自动修复] 本次会话已自动修复过该实例，避免循环，不再重试。");
-                    return;
-                }
                 await Task.Delay(800); // 等游戏完全退出、日志写完
                 AddLog("[自动修复] 检测到游戏异常退出，正在分析崩溃原因...");
                 string mcVer = SelectedVersion.Split('-')[0];
@@ -329,6 +325,13 @@ namespace CraftGate.ViewModels
                 if (!result.HasProblem)
                 {
                     AddLog("[自动修复] " + result.Summary + "，跳过。");
+                    return;
+                }
+                // 防循环：同一修复方案已试过就跳过；否则允许换方案(如降级版本)重试
+                string signature = gameDir + "|" + string.Join("+", result.Actions.Select(a => a.Kind + ":" + a.ModId + ":" + a.TargetVersion));
+                if (_autoFixedSignatures.Contains(signature))
+                {
+                    AddLog("[自动修复] 该修复方案已尝试过仍崩溃，为避免循环不再重复。");
                     return;
                 }
 
@@ -350,7 +353,7 @@ namespace CraftGate.ViewModels
                     return;
                 }
 
-                _autoFixedDirs.Add(gameDir); // 只在真正修好后才标记，避免误判后永久跳过
+                _autoFixedSignatures.Add(signature); // 记录已试方案，同一方案不再重复
                 AddLog("[自动修复] 修复完成：" + done + "，正在重启游戏...");
                 await Task.Delay(600);
                 await Application.Current.Dispatcher.InvokeAsync(() => { _ = LaunchAsync(); });
