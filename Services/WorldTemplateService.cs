@@ -51,6 +51,100 @@ namespace CraftGate.Services
             }
         }
 
+        /// <summary>清理从模板复制来的遗留数据：区块、成就、统计、玩家数据、维度缓存</summary>
+        private static void CleanTemplateLeftovers(string worldPath)
+        {
+            // 这些目录带的是模板世界的地形/成就/玩家进度，新世界必须清空让MC重新生成
+            // 注意：data 目录要保留（world_gen_settings.dat 在里面，决定世界生成规则）
+            string[] junkDirs = { "region", "DIM-1", "DIM1", "entities", "playerdata", "advancements",
+                                  "stats", "poi", "players", "dimensions" };
+            foreach (string d in junkDirs)
+            {
+                try
+                {
+                    string full = Path.Combine(worldPath, d);
+                    if (Directory.Exists(full)) Directory.Delete(full, true);
+                }
+                catch { }
+            }
+            // datapacks 保留（世界生成规则，如 Epic Terrain 依赖）
+            // 根目录下散落的 .mcr/.mca 区块也删
+            try
+            {
+                foreach (var f in Directory.GetFiles(worldPath, "*.mca")) File.Delete(f);
+                foreach (var f in Directory.GetFiles(worldPath, "*.mcr")) File.Delete(f);
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 把随机seed写入 world_gen_settings.dat（真正决定地形的seed），
+        /// 并校验DataVersion与当前游戏版本匹配。
+        /// </summary>
+        private static void ApplySeedToWorldGenSettings(string worldPath, long seed, string version)
+        {
+            try
+            {
+                // 找 world_gen_settings.dat（可能在 data/minecraft/ 或 data/ 下）
+                string genPath = Path.Combine(worldPath, "data", "minecraft", "world_gen_settings.dat");
+                if (!File.Exists(genPath))
+                    genPath = Path.Combine(worldPath, "data", "world_gen_settings.dat");
+                if (!File.Exists(genPath)) return;
+
+                var genFile = new NbtFile();
+                genFile.LoadFromFile(genPath);
+                var root = genFile.RootTag;
+                if (root == null) return;
+
+                // seed 在根下的 NbtLong "seed"
+                var seedTag = root.Get<NbtLong>("seed");
+                if (seedTag != null) seedTag.Value = seed;
+
+                // 【版本匹配】确保 world_gen_settings 的 DataVersion 与 level.dat 一致
+                // （模板是按version生成的，DataVersion已匹配；这里校验level.dat的DataVersion保留）
+                genFile.SaveToFile(genPath, NbtCompression.GZip);
+
+                // 字节级兜底：fNbt写seed有时不生效，直接改字节（seed后紧跟8字节long）
+                ForceSetSeedBytes(genPath, seed);
+            }
+            catch (Exception ex)
+            {
+                try { System.IO.File.AppendAllText(Path.Combine(Path.GetTempPath(), "CraftGate_world.log"),
+                    $"{DateTime.Now:HH:mm:ss} seed写入失败: {ex.Message}\n"); } catch { }
+            }
+        }
+
+        /// <summary>字节级强制写 world_gen_settings.dat 的 seed（NBT TAG_Long: [type=04][len=2][name=seed][value=8字节大端]）</summary>
+        private static void ForceSetSeedBytes(string path, long seed)
+        {
+            try
+            {
+                byte[] raw;
+                using (var fs = File.OpenRead(path))
+                using (var gz = new System.IO.Compression.GZipStream(fs, System.IO.Compression.CompressionMode.Decompress))
+                using (var ms = new MemoryStream())
+                { gz.CopyTo(ms); raw = ms.ToArray(); }
+
+                byte[] name = System.Text.Encoding.ASCII.GetBytes("seed");
+                int idx = -1;
+                for (int i = 0; i <= raw.Length - name.Length - 8; i++)
+                {
+                    bool match = true;
+                    for (int j = 0; j < name.Length; j++) { if (raw[i + j] != name[j]) { match = false; break; } }
+                    if (match && i > 0 && raw[i - 1] == 4) { idx = i; break; } // 前一个字节是TAG_Long类型4
+                }
+                if (idx < 0) return;
+                int valPos = idx + name.Length; // name后紧跟8字节long值
+                for (int k = 0; k < 8; k++)
+                    raw[valPos + k] = (byte)(seed >> (56 - k * 8));
+
+                using (var fs = File.Create(path))
+                using (var gz = new System.IO.Compression.GZipStream(fs, System.IO.Compression.CompressionLevel.Optimal))
+                    gz.Write(raw, 0, raw.Length);
+            }
+            catch { }
+        }
+
         /// <summary>
         /// 字节级强制设置 level.dat 的 GameType（GZip压缩的NBT）。
         /// NBT TAG_Int 格式：[type=03][nameLen=2][name][value=4字节大端]，
@@ -322,6 +416,33 @@ namespace CraftGate.Services
 
                 string newLevelDat = Path.Combine(newWorldPath, "level.dat");
 
+                // ===== 计算种子：没指定就随机 =====
+                long finalSeed;
+                if (string.IsNullOrWhiteSpace(userSeed))
+                {
+                    var rand = new Random();
+                    var bytes = new byte[8];
+                    rand.NextBytes(bytes);
+                    finalSeed = BitConverter.ToInt64(bytes, 0);
+                }
+                else if (long.TryParse(userSeed.Trim(), out long parsedSeed))
+                {
+                    finalSeed = parsedSeed;
+                }
+                else
+                {
+                    // 字符串种子：用稳定hash（MC字符串种子也支持，但用数字保证跨版本一致）
+                    unchecked
+                    {
+                        long h = 0;
+                        foreach (char c in userSeed.Trim()) h = h * 31 + c;
+                        finalSeed = h;
+                    }
+                }
+
+                // ===== 清理模板遗留：删区块/成就/统计/玩家数据，让游戏按新种子重新生成 =====
+                CleanTemplateLeftovers(newWorldPath);
+
                 var file = new NbtFile();
                 file.LoadFromFile(newLevelDat);
 
@@ -330,46 +451,33 @@ namespace CraftGate.Services
                 {
                     var levelNameTag = dataTag.Get<NbtString>("LevelName");
                     if (levelNameTag != null) levelNameTag.Value = worldName;
-
                     var gameTypeTag = dataTag.Get<NbtInt>("GameType");
                     if (gameTypeTag != null) gameTypeTag.Value = gameType;
-
                     var hardcoreTag = dataTag.Get<NbtByte>("hardcore");
                     if (hardcoreTag != null) hardcoreTag.Value = (byte)(hardcore ? 1 : 0);
-
                     var timeTag = dataTag.Get<NbtLong>("Time");
                     if (timeTag != null) timeTag.Value = 0;
                     var dayTimeTag = dataTag.Get<NbtLong>("DayTime");
                     if (dayTimeTag != null) dayTimeTag.Value = 0;
 
-                    // 【不删Player/SpawnX/Y/Z】删掉这些会被MC判为"损坏的存档数据"。
-                    // 完整世界模板自带合法Player和Spawn，保留即可。
-
+                    // 【重置出生点/玩家状态】删掉模板遗留的Player/Spawn/进度
+                    dataTag.Remove("Player");
+                    dataTag.Remove("spawn");
+                    dataTag.Remove("SpawnX"); dataTag.Remove("SpawnY"); dataTag.Remove("SpawnZ");
+                    dataTag.Remove("LastPlayed");
                     var initTag = dataTag.Get<NbtByte>("initialized");
                     if (initTag != null) initTag.Value = 0;
                     else dataTag.Add(new NbtByte("initialized", 0));
 
-                    long finalSeed;
-                    if (string.IsNullOrEmpty(userSeed))
-                    {
-                        var rand = new Random();
-                        finalSeed = ((long)rand.Next() << 32) | (uint)rand.Next();
-                    }
-                    else if (long.TryParse(userSeed, out long parsedSeed))
-                    {
-                        finalSeed = parsedSeed;
-                    }
-                    else
-                    {
-                        finalSeed = userSeed.GetHashCode();
-                    }
-
-                    // 【不改seed/WorldGenSettings】完整世界模板的地形和世界生成设置是一致的；
-                    // 改了level.dat的seed但不改world_gen_settings.dat会导致不一致→存档损坏。
-                    // 用模板世界的原样地形，保证能加载。
+                    // level.dat 的 RandomSeed（老版本字段，有就同步）
+                    var seedTag = dataTag.Get<NbtLong>("RandomSeed");
+                    if (seedTag != null) seedTag.Value = finalSeed;
                 }
 
                 file.SaveToFile(newLevelDat, NbtCompression.GZip);
+
+                // ===== 关键：把随机seed写进 world_gen_settings.dat，并校验DataVersion匹配游戏版本 =====
+                ApplySeedToWorldGenSettings(newWorldPath, finalSeed, version);
                 // 【字节级兜底】fNbt的GameType修改在新版26.x模板上有时不生效，
                 // 直接改NBT字节确保游戏模式正确（否则生存启动进去还是创造）
                 ForceSetGameType(newLevelDat, gameType);

@@ -146,18 +146,8 @@
         </Style>
     </UserControl.Resources>
 
-    <!-- 设置页主内容：进入"新增启动项配置页"时隐藏，避免两页内容重叠 -->
+    <!-- 设置页主内容（配置页打开时由上层不透明背板遮住，不用Collapsed避免内容"消失"） -->
     <Grid Margin="40">
-        <Grid.Style>
-            <Style TargetType="Grid">
-                <Setter Property="Visibility" Value="Visible"/>
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding IsLaunchConfigPageOpen}" Value="True">
-                        <Setter Property="Visibility" Value="Collapsed"/>
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-        </Grid.Style>
         <Border Style="{StaticResource CardStyle}" Padding="32">
             <!-- 👇 加上 ScrollViewer -->
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -961,6 +951,8 @@
 
         <!-- ===== 配置页：点创建后新开一页（独立大卡片，和设置页同级）===== -->
         <Grid Margin="40" Visibility="{Binding IsLaunchConfigPageOpen, Converter={StaticResource BoolToVis}}">
+            <!-- 不透明背板：盖住下面的设置页内容，避免透出重叠 -->
+            <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="16"/>
             <Border Style="{StaticResource CardStyle}" Padding="32">
                 <Grid>
                     <Grid.RowDefinitions>
