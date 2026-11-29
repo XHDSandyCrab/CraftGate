@@ -183,8 +183,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <!-- 新增启动项按钮 -->
-                        <Button Content="&#xE710;  新增启动项" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                FontSize="13" Command="{Binding OpenAddLaunchPageCommand}"
+                        <Button Command="{Binding OpenAddLaunchPageCommand}"
                                 Height="36" Padding="14,0" HorizontalAlignment="Left" Cursor="Hand"
                                 Background="#203DDC84" Foreground="{StaticResource AccentBrush}"
                                 BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" Margin="0,4,0,0">
@@ -192,7 +191,11 @@
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                             BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="&#xE710;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                       FontSize="14" Foreground="{StaticResource AccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="新增启动项" FontSize="13" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+                                        </StackPanel>
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
@@ -769,162 +772,198 @@
             </Border>
         </Grid>
 
-        <!-- ===== 新增启动项页面（新开一页 CardStyle 背板，与设置内容平级）===== -->
-        <Grid Margin="40" Visibility="{Binding IsAddLaunchPageOpen, Converter={StaticResource BoolToVis}}">
-            <Border Style="{StaticResource CardStyle}" Padding="32">
+        <!-- ===== 新增启动项弹窗（点新增直接弹名称框，类型在框内选）===== -->
+        <Grid Visibility="{Binding IsAddLaunchPageOpen, Converter={StaticResource BoolToVis}}">
+            <Border Background="#CC000000"/>
+            <Border Style="{StaticResource CardStyle}" Width="620" MaxHeight="640"
+                    VerticalAlignment="Center" HorizontalAlignment="Center" Padding="28">
                 <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
+
                     <!-- 标题 -->
-                    <Grid Grid.Row="0" Margin="0,0,0,20">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="&#xE710;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
-                                       Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <TextBlock Text="新增启动项" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <Button Content="返回" Command="{Binding CloseAddLaunchPageCommand}" HorizontalAlignment="Right"
-                                Width="80" Height="34" Cursor="Hand" Background="#2D3036" Foreground="{StaticResource TextPrimaryBrush}"
-                                BorderThickness="0">
+                    <Grid Grid.Row="0" Margin="0,0,0,18">
+                        <TextBlock Text="新增启动项" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                        <Button Content="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"
+                                Command="{Binding CloseAddLaunchPageCommand}" HorizontalAlignment="Right"
+                                Width="32" Height="32" Cursor="Hand" Background="Transparent"
+                                Foreground="{StaticResource TextSecondaryBrush}" BorderThickness="0" ToolTip="关闭">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="B" Background="{TemplateBinding Background}" CornerRadius="8">
                                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#3A3D45"/></Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#2D3036"/></Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
                             </Button.Template>
                         </Button>
                     </Grid>
 
-                    <!-- 二选一：命令 / 世界模板 -->
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel>
-                            <!-- 模式切换 -->
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
-                                <RadioButton Content="启动命令" IsChecked="{Binding NewLaunchMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=command}"
-                                             GroupName="LaunchMode" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,24,0"/>
-                                <RadioButton Content="世界模板" IsChecked="{Binding NewLaunchMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=world}"
-                                             GroupName="LaunchMode" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            </StackPanel>
+                    <!-- 名称 -->
+                    <StackPanel Grid.Row="1" Margin="0,0,0,18">
+                        <TextBlock Text="名称" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                        <TextBox Text="{Binding NewLaunchName, UpdateSourceTrigger=PropertyChanged}" MaxLength="16"
+                                 Style="{StaticResource AccentTextBoxStyle}" FontSize="14" Padding="12,8"/>
+                    </StackPanel>
 
-                            <!-- ① 命令区：在框框中输入命令 → 下面世界模板整块置灰 -->
-                            <StackPanel>
-                                <StackPanel.Style>
-                                    <Style TargetType="StackPanel">
-                                        <Setter Property="IsEnabled" Value="True"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding NewLaunchMode}" Value="world">
-                                                <Setter Property="IsEnabled" Value="False"/>
-                                                <Setter Property="Opacity" Value="0.4"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </StackPanel.Style>
-                                <CheckBox Content="使用基础模板（勾选后自动填入常用启动参数，可继续修改）"
-                                          IsChecked="{Binding NewLaunchUseBaseTemplate}" Style="{StaticResource AppCheckBoxStyle}"
-                                          Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,10"/>
-                                <TextBlock Text="完整启动命令" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                                <TextBox Text="{Binding NewLaunchCommand, UpdateSourceTrigger=PropertyChanged}"
-                                         AcceptsReturn="True" TextWrapping="Wrap" MinHeight="140" MaxHeight="260"
-                                         VerticalScrollBarVisibility="Auto" FontSize="13" Padding="12"
-                                         Background="#141820" Foreground="{StaticResource TextPrimaryBrush}"
-                                         BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"/>
-                            </StackPanel>
-
-                            <!-- ② 世界模板区：相当于把创建游戏界面做进启动器 -->
-                            <StackPanel Margin="0,24,0,0">
-                                <StackPanel.Style>
-                                    <Style TargetType="StackPanel">
-                                        <Setter Property="IsEnabled" Value="True"/>
+                    <!-- 类型卡片二选一：效果2（只有绿描边，BorderTraceBehavior） -->
+                    <StackPanel Grid.Row="2" Margin="0,0,0,18">
+                        <TextBlock Text="类型" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                        <StackPanel Orientation="Horizontal">
+                            <!-- 命令卡片 -->
+                            <Border Width="240" Height="64" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
+                                    Background="#141820" Margin="0,0,12,0" Cursor="Hand"
+                                    helpers:BorderTraceBehavior.Enabled="True"
+                                    MouseLeftButtonUp="TypeCommand_MouseLeftButtonUp">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Opacity" Value="0.65"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding NewLaunchMode}" Value="command">
-                                                <Setter Property="IsEnabled" Value="False"/>
-                                                <Setter Property="Opacity" Value="0.4"/>
+                                                <Setter Property="Opacity" Value="1"/>
+                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                <Setter Property="Background" Value="#203DDC84"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
-                                </StackPanel.Style>
-                                <TextBlock Text="世界模板（创建游戏）" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12"/>
-                                <Grid Margin="0,0,0,10">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                    <StackPanel Margin="0,0,10,0">
-                                        <TextBlock Text="游戏模式" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                        <ComboBox SelectedValue="{Binding NewWorldGameMode}" SelectedValuePath="Tag" SelectedIndex="0">
-                                            <ComboBoxItem Content="生存" Tag="survival"/>
-                                            <ComboBoxItem Content="创造" Tag="creative"/>
-                                            <ComboBoxItem Content="冒险" Tag="adventure"/>
-                                            <ComboBoxItem Content="旁观" Tag="spectator"/>
-                                        </ComboBox>
+                                </Border.Style>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
+                                    <TextBlock Text="&#xE9A2;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="24"
+                                               Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="启动命令" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                        <TextBlock Text="自定义完整启动参数" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
                                     </StackPanel>
-                                    <StackPanel Margin="10,0,0,0">
-                                        <TextBlock Text="难度" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                        <ComboBox SelectedValue="{Binding NewWorldDifficulty}" SelectedValuePath="Tag" SelectedIndex="2">
-                                            <ComboBoxItem Content="和平" Tag="peaceful"/>
-                                            <ComboBoxItem Content="简单" Tag="easy"/>
-                                            <ComboBoxItem Content="普通" Tag="normal"/>
-                                            <ComboBoxItem Content="困难" Tag="hard"/>
-                                        </ComboBox>
+                                </StackPanel>
+                            </Border>
+                            <!-- 世界模板卡片 -->
+                            <Border Width="240" Height="64" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
+                                    Background="#141820" Cursor="Hand"
+                                    helpers:BorderTraceBehavior.Enabled="True"
+                                    MouseLeftButtonUp="TypeWorld_MouseLeftButtonUp">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Opacity" Value="0.65"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding NewLaunchMode}" Value="world">
+                                                <Setter Property="Opacity" Value="1"/>
+                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                <Setter Property="Background" Value="#203DDC84"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
+                                    <TextBlock Text="&#xE809;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="24"
+                                               Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="世界模板" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                        <TextBlock Text="创建游戏：模式/群系/种子" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
                                     </StackPanel>
-                                </Grid>
-                                <Grid Margin="0,0,0,10">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                    <StackPanel Margin="0,0,10,0">
-                                        <TextBlock Text="群系（如 minecraft:plains，留空默认）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                        <TextBox Text="{Binding NewWorldBiome, UpdateSourceTrigger=PropertyChanged}" FontSize="13" Padding="8"
-                                                 Background="#141820" Foreground="{StaticResource TextPrimaryBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"/>
-                                    </StackPanel>
-                                    <StackPanel Margin="10,0,0,0">
-                                        <TextBlock Text="种子（留空随机）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                        <TextBox Text="{Binding NewWorldSeed, UpdateSourceTrigger=PropertyChanged}" FontSize="13" Padding="8"
-                                                 Background="#141820" Foreground="{StaticResource TextPrimaryBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"/>
-                                    </StackPanel>
-                                </Grid>
-                                <CheckBox Content="极限模式" IsChecked="{Binding NewWorldHardcore}" Style="{StaticResource AppCheckBoxStyle}" Margin="0,4,0,4"/>
-                                <CheckBox Content="生成建筑" IsChecked="{Binding NewWorldStructures}" Style="{StaticResource AppCheckBoxStyle}"/>
-                            </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- 配置区：命令 / 世界模板二选一 -->
+                    <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <!-- 命令配置 -->
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding NewLaunchMode}" Value="world"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <CheckBox Content="使用基础模板（自动填入常用启动参数，可修改）" IsChecked="{Binding NewLaunchUseBaseTemplate}"
+                                      Style="{StaticResource AppCheckBoxStyle}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+                            <TextBox Text="{Binding NewLaunchCommand, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource AccentTextBoxStyle}"
+                                     AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" MaxHeight="200"
+                                     VerticalScrollBarVisibility="Auto" FontSize="13" Padding="12"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <!-- 世界配置（覆盖在ScrollViewer上方，互斥显示） -->
+                    <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  Visibility="{Binding NewLaunchMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=world}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,8,0">
+                                    <TextBlock Text="游戏模式" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                    <Border Background="#141820" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8">
+                                        <ComboBox ItemsSource="{Binding GameModeOptions}" SelectedItem="{Binding NewWorldGameMode}"
+                                                  Background="Transparent" Foreground="{StaticResource TextPrimaryBrush}" BorderThickness="0" Height="36"/>
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Margin="8,0,0,0">
+                                    <TextBlock Text="难度" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                    <Border Background="#141820" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8">
+                                        <ComboBox ItemsSource="{Binding DifficultyOptions}" SelectedItem="{Binding NewWorldDifficulty}"
+                                                  Background="Transparent" Foreground="{StaticResource TextPrimaryBrush}" BorderThickness="0" Height="36"/>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,8,0">
+                                    <TextBlock Text="群系（minecraft:plains，留空默认）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                    <TextBox Text="{Binding NewWorldBiome, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource AccentTextBoxStyle}" Height="36" Padding="10,2"/>
+                                </StackPanel>
+                                <StackPanel Margin="8,0,0,0">
+                                    <TextBlock Text="种子（留空随机）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                    <TextBox Text="{Binding NewWorldSeed, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource AccentTextBoxStyle}" Height="36" Padding="10,2"/>
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox Content="极限模式" IsChecked="{Binding NewWorldHardcore}" Style="{StaticResource AppCheckBoxStyle}" Margin="0,2,0,2"/>
+                            <CheckBox Content="生成建筑" IsChecked="{Binding NewWorldStructures}" Style="{StaticResource AppCheckBoxStyle}"/>
                         </StackPanel>
                     </ScrollViewer>
 
-                    <!-- 底部保存 -->
-                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
-                        <Button Content="保存" Command="{Binding SaveNewLaunchOptionCommand}" Width="120" Height="40"
-                                Background="{StaticResource AccentBrush}" Foreground="#15161A" FontWeight="Bold" FontSize="14" Cursor="Hand" BorderThickness="0">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border x:Name="B" Background="{TemplateBinding Background}" CornerRadius="8">
-                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#4DE89A"/></Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Button.Template>
-                        </Button>
-                    </StackPanel>
+                    <!-- 创建按钮：效果1（描边闪现+内容模糊+中间图标） -->
+                    <Border Grid.Row="4" Width="200" Height="48" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
+                            Background="#203DDC84" Margin="0,20,0,0" Cursor="Hand" ClipToBounds="True">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="BorderBrush" Value="Transparent"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Grid MouseLeftButtonUp="CreateLaunchOption_MouseLeftButtonUp">
+                            <Grid x:Name="CreateBtnContent">
+                                <Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
+                                <TextBlock Text="创 建" FontSize="16" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock x:Name="CreateHoverIcon" Text="&#xE710;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                       FontSize="26" Foreground="{StaticResource AccentBrush}" Opacity="0"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        </Grid>
+                        <Border.Triggers>
+                            <EventTrigger RoutedEvent="MouseEnter">
+                                <BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="CreateBtnContent" Storyboard.TargetProperty="(UIElement.Effect).(BlurEffect.Radius)" To="6" Duration="0:0:0.2"/>
+                                    <DoubleAnimation Storyboard.TargetName="CreateHoverIcon" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/>
+                                </Storyboard></BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="MouseLeave">
+                                <BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="CreateBtnContent" Storyboard.TargetProperty="(UIElement.Effect).(BlurEffect.Radius)" To="0" Duration="0:0:0.2"/>
+                                    <DoubleAnimation Storyboard.TargetName="CreateHoverIcon" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                                </Storyboard></BeginStoryboard>
+                            </EventTrigger>
+                        </Border.Triggers>
+                    </Border>
                 </Grid>
-            </Border>
-        </Grid>
-
-        <!-- 命名弹窗（复用皮肤命名样式） -->
-        <Grid Visibility="{Binding IsLaunchNameModalOpen, Converter={StaticResource BoolToVis}}">
-            <Border Background="#99000000"/>
-            <Border Style="{StaticResource CardStyle}" Width="380" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="28">
-                <StackPanel>
-                    <TextBlock Text="命名启动项" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,16"/>
-                    <TextBox Text="{Binding NewLaunchName, UpdateSourceTrigger=PropertyChanged}" MaxLength="16" FontSize="14" Padding="10"
-                             Background="#141820" Foreground="{StaticResource TextPrimaryBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Margin="0,0,0,20"/>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="取消" Command="{Binding CancelLaunchNameCommand}" Width="80" Height="36" Margin="0,0,12,0"
-                                Background="#2D3036" Foreground="{StaticResource TextPrimaryBrush}" BorderThickness="0"/>
-                        <Button Content="确定" Command="{Binding ConfirmLaunchNameCommand}" Width="80" Height="36"
-                                Background="{StaticResource AccentBrush}" Foreground="#15161A" FontWeight="Bold" BorderThickness="0"/>
-                    </StackPanel>
-                </StackPanel>
             </Border>
         </Grid>
     </Grid>

@@ -375,6 +375,7 @@ namespace CraftGate.ViewModels
         public ICommand OpenAddLaunchPageCommand { get; }
         public ICommand CloseAddLaunchPageCommand { get; }
         public ICommand SaveNewLaunchOptionCommand { get; }
+        public ICommand SetNewLaunchModeCommand { get; }
 
         // 二选一模式：command / world
         private string _newLaunchMode = "command";
@@ -399,9 +400,9 @@ namespace CraftGate.ViewModels
         // 世界模板模式
         private string _newWorldSeed = "";
         public string NewWorldSeed { get => _newWorldSeed; set => Set(ref _newWorldSeed, value); }
-        private string _newWorldGameMode = "survival";
+        private string _newWorldGameMode = "生存";
         public string NewWorldGameMode { get => _newWorldGameMode; set => Set(ref _newWorldGameMode, value); }
-        private string _newWorldDifficulty = "normal";
+        private string _newWorldDifficulty = "普通";
         public string NewWorldDifficulty { get => _newWorldDifficulty; set => Set(ref _newWorldDifficulty, value); }
         private string _newWorldBiome = "";
         public string NewWorldBiome { get => _newWorldBiome; set => Set(ref _newWorldBiome, value); }
@@ -412,6 +413,9 @@ namespace CraftGate.ViewModels
         // 命名弹窗（复用皮肤命名样式）
         private bool _isLaunchNameModalOpen;
         public bool IsLaunchNameModalOpen { get => _isLaunchNameModalOpen; set => Set(ref _isLaunchNameModalOpen, value); }
+        // 世界模板下拉选项（中文显示，创建时映射成内部值）
+        public string[] GameModeOptions => new[] { "生存", "创造", "冒险", "旁观" };
+        public string[] DifficultyOptions => new[] { "和平", "简单", "普通", "困难" };
         private string _newLaunchName = "我的启动项";
         public string NewLaunchName { get => _newLaunchName; set => Set(ref _newLaunchName, value); }
         public ICommand ConfirmLaunchNameCommand { get; }
@@ -585,30 +589,33 @@ namespace CraftGate.ViewModels
                 NewLaunchMode = "command";
                 NewLaunchCommand = "";
                 NewLaunchUseBaseTemplate = true;
-                NewWorldSeed = ""; NewWorldGameMode = "survival"; NewWorldDifficulty = "normal";
+                NewWorldSeed = ""; NewWorldGameMode = "生存"; NewWorldDifficulty = "普通";
                 NewWorldBiome = ""; NewWorldHardcore = false; NewWorldStructures = true;
                 IsAddLaunchPageOpen = true;
             });
             CloseAddLaunchPageCommand = new RelayCommand(_ => { IsAddLaunchPageOpen = false; IsLaunchNameModalOpen = false; });
-            // 打开命名弹窗
+            // 类型卡片切换（命令 / 世界模板）
+            SetNewLaunchModeCommand = new RelayCommand(param =>
+            {
+                string mode = param as string;
+                if (!string.IsNullOrEmpty(mode)) NewLaunchMode = mode;
+            });
+            // 创建按钮（效果1）：直接创建，不再二次弹窗
             SaveNewLaunchOptionCommand = new RelayCommand(_ =>
             {
-                // 校验：命令模式必须有命令；世界模式不需要命令
                 if (NewLaunchMode == "command" && string.IsNullOrWhiteSpace(NewLaunchCommand))
                 {
                     if (Application.Current.MainWindow is MainWindow mw) mw.ShowToastError("请先输入启动命令");
                     return;
                 }
-                NewLaunchName = "我的启动项";
-                IsLaunchNameModalOpen = true;
-            });
-            CancelLaunchNameCommand = new RelayCommand(_ => IsLaunchNameModalOpen = false);
-            ConfirmLaunchNameCommand = new RelayCommand(_ =>
-            {
                 string name = (NewLaunchName ?? "").Trim();
                 if (string.IsNullOrEmpty(name)) name = "我的启动项";
                 if (name.Length > 16) name = name.Substring(0, 16);
 
+                string modeVal = NewWorldGameMode == "创造" ? "creative" : NewWorldGameMode == "冒险" ? "adventure"
+                               : NewWorldGameMode == "旁观" ? "spectator" : "survival";
+                string diffVal = NewWorldDifficulty == "和平" ? "peaceful" : NewWorldDifficulty == "简单" ? "easy"
+                               : NewWorldDifficulty == "困难" ? "hard" : "normal";
                 var opt = new CraftGate.Models.CustomLaunchOption
                 {
                     Id = "custom_" + Guid.NewGuid().ToString("N").Substring(0, 8),
@@ -616,8 +623,8 @@ namespace CraftGate.ViewModels
                     Mode = NewLaunchMode,
                     Command = NewLaunchCommand?.Trim() ?? "",
                     WorldSeed = NewWorldSeed?.Trim() ?? "",
-                    GameMode = NewWorldGameMode,
-                    Difficulty = NewWorldDifficulty,
+                    GameMode = modeVal,
+                    Difficulty = diffVal,
                     Biome = NewWorldBiome?.Trim() ?? "",
                     Hardcore = NewWorldHardcore,
                     GenerateStructures = NewWorldStructures
@@ -631,8 +638,8 @@ namespace CraftGate.ViewModels
                 LoadLaunchManageItems(); // 刷新列表
                 IsLaunchNameModalOpen = false;
                 IsAddLaunchPageOpen = false;
-                if (Application.Current.MainWindow is MainWindow mw)
-                    mw.ShowToastSuccess($"已添加启动项：{name}");
+                if (Application.Current.MainWindow is MainWindow mwOk)
+                    mwOk.ShowToastSuccess($"已添加启动项：{name}");
             });
 
             // 检查更新：调 GitHub Releases，结果用 Toast 反馈

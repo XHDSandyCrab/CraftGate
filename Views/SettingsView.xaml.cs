@@ -28,5 +28,23 @@ namespace CraftGate.Views
                     vm.SelectVersionCommand.Execute(version);
             }
         }
+
+        // 类型卡片点击：命令 / 世界模板
+        private void TypeCommand_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (DataContext is SettingsViewModel vm && vm.SetNewLaunchModeCommand.CanExecute("command"))
+                vm.SetNewLaunchModeCommand.Execute("command");
+        }
+        private void TypeWorld_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (DataContext is SettingsViewModel vm && vm.SetNewLaunchModeCommand.CanExecute("world"))
+                vm.SetNewLaunchModeCommand.Execute("world");
+        }
+        // 创建按钮（效果1）
+        private void CreateLaunchOption_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (DataContext is SettingsViewModel vm && vm.SaveNewLaunchOptionCommand.CanExecute(null))
+                vm.SaveNewLaunchOptionCommand.Execute(null);
+        }
     }
 }
