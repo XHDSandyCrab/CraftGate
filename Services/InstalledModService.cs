@@ -102,9 +102,20 @@ namespace CraftGate.Services
                 if (Directory.Exists(dir)) dirs.Add(dir);
             }
 
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (string dir in dirs)
+            // 【连同 .disabled 一起扫描】：取消勾选的移到各目录的.disabled/，仍要显示(未勾选)
+            var scanPairs = new List<Tuple<string, bool>>();
+            foreach (var d in dirs)
             {
+                scanPairs.Add(Tuple.Create(d, true));
+                string dis = Path.Combine(d, ".disabled");
+                if (Directory.Exists(dis)) scanPairs.Add(Tuple.Create(dis, false));
+            }
+
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var pair in scanPairs)
+            {
+                string dir = pair.Item1;
+                bool enabled = pair.Item2;
                 // 文件形式（zip/jar）
                 foreach (string file in Directory.GetFiles(dir, "*.*")
                     .Where(f => extensions.Contains(Path.GetExtension(f).ToLowerInvariant())))
@@ -138,7 +149,8 @@ namespace CraftGate.Services
                         DisplayName = display,
                         Version = ver,
                         Loader = category == "shaders" ? "光影" : category == "resourcepacks" ? "资源包" : "数据包",
-                        FullPath = file
+                        FullPath = file,
+                        IsEnabled = enabled
                     });
                 }
                 // 文件夹形式（解压后的数据包，含 pack.mcmeta）——MC最常用
@@ -164,11 +176,12 @@ namespace CraftGate.Services
                         DisplayName = display,
                         Version = ver,
                         Loader = "数据包",
-                        FullPath = sub
+                        FullPath = sub,
+                        IsEnabled = enabled
                     });
                 }
             }
-            return result.OrderBy(m => m.DisplayName).ToList();
+            return result.OrderBy(m => m.IsEnabled).ThenBy(m => m.DisplayName).ToList();
         }
 
         /// <summary>扫描指定游戏目录下的 mods，返回已安装模组（中文名优先）。</summary>
@@ -180,22 +193,32 @@ namespace CraftGate.Services
             string modsDir = Path.Combine(gameDir, "mods");
             if (!Directory.Exists(modsDir)) return result;
 
-            foreach (string jar in Directory.GetFiles(modsDir, "*.jar"))
+            // 【连同 .disabled 一起扫描】：取消勾选的模组移到 mods/.disabled/，仍要显示(未勾选状态)
+            var scanPairs = new List<Tuple<string, bool>>();
+            scanPairs.Add(Tuple.Create(modsDir, true)); // true=启用
+            string disabledDir = Path.Combine(modsDir, ".disabled");
+            if (Directory.Exists(disabledDir)) scanPairs.Add(Tuple.Create(disabledDir, false));
+
+            foreach (var pair in scanPairs)
             {
-                var info = ReadModMeta(jar);
-                if (info == null) continue;
+                foreach (string jar in Directory.GetFiles(pair.Item1, "*.jar"))
+                {
+                    var info = ReadModMeta(jar);
+                    if (info == null) continue;
+                    info.IsEnabled = pair.Item2; // .disabled里的显示未勾选
 
-                // 翻译：先词库即时命中，未命中异步补漏
-                string zh = ModTranslationService.TranslateInstant(info.EnglishName);
-                info.DisplayName = (zh != info.EnglishName)
-                    ? zh
-                    : await ModTranslationService.TranslateAsync(info.EnglishName).ConfigureAwait(false);
-                if (string.IsNullOrEmpty(info.DisplayName)) info.DisplayName = info.EnglishName;
+                    // 翻译：先词库即时命中，未命中异步补漏
+                    string zh = ModTranslationService.TranslateInstant(info.EnglishName);
+                    info.DisplayName = (zh != info.EnglishName)
+                        ? zh
+                        : await ModTranslationService.TranslateAsync(info.EnglishName).ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(info.DisplayName)) info.DisplayName = info.EnglishName;
 
-                result.Add(info);
+                    result.Add(info);
+                }
             }
 
-            return result.OrderBy(m => m.DisplayName).ToList();
+            return result.OrderBy(m => m.IsEnabled).ThenBy(m => m.DisplayName).ToList();
         }
 
         private static InstalledModInfo ReadModMeta(string jarPath)

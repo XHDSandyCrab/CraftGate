@@ -35,7 +35,8 @@
                             Padding="24" Margin="0,0,0,16" helpers:BorderTraceBehavior.Enabled="True">
                         <StackPanel>
                             <TextBlock Text="作者" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12"/>
-                            <TextBlock Text="CraftGate 由作者独立开发和维护，感谢每一位使用和支持它的玩家。"
+                            <TextBlock Text="XHDSandyCrab" FontSize="15" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,8"/>
+                            <TextBlock Text="CraftGate 由 XHDSandyCrab 独立开发和维护，感谢每一位使用和支持它的玩家。"
                                        FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="22"/>
                         </StackPanel>
                     </Border>

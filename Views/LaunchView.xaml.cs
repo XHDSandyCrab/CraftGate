@@ -91,7 +91,11 @@ namespace CraftGate.Views
 
             try
             {
-                string disabledDir = Path.Combine(Path.GetDirectoryName(item.FullPath), ".disabled");
+                // 若文件已经在.disabled里(重复触发)，跳过
+                if (Path.GetFileName(Path.GetDirectoryName(item.FullPath)).Equals(".disabled", StringComparison.OrdinalIgnoreCase))
+                    return;
+                string currentDir = Path.GetDirectoryName(item.FullPath);
+                string disabledDir = Path.Combine(currentDir, ".disabled");
                 Directory.CreateDirectory(disabledDir);
                 string dest = Path.Combine(disabledDir, Path.GetFileName(item.FullPath));
                 if (File.Exists(dest)) File.Delete(dest);
@@ -107,18 +111,18 @@ namespace CraftGate.Views
         private async void ModEnabled_Checked(object sender, RoutedEventArgs e)
         {
             if (!((sender as CheckBox)?.DataContext is InstalledModInfo item)) return;
-            // 从 .disabled 里找同名文件移回上级目录
+            // item.FullPath 此刻指向 .disabled/里的文件，移回到它的上一级目录的上一级(mods/)
             try
             {
-                string parent = Path.GetDirectoryName(item.FullPath);
-                string disabledDir = Path.Combine(parent, ".disabled");
-                string src = Path.Combine(disabledDir, Path.GetFileName(item.FullPath));
-                if (File.Exists(src))
-                {
-                    if (File.Exists(item.FullPath)) File.Delete(item.FullPath);
-                    File.Move(src, item.FullPath);
-                    _vm.AddLog($"[启用] {item.DisplayName} ← .disabled");
-                }
+                string src = item.FullPath;
+                if (string.IsNullOrEmpty(src) || !File.Exists(src)) return;
+                string disabledDir = Path.GetDirectoryName(src); // .../.disabled
+                string targetDir = Path.GetDirectoryName(disabledDir); // .../(mods等)
+                if (!Path.GetFileName(disabledDir).Equals(".disabled", StringComparison.OrdinalIgnoreCase)) return;
+                string dest = Path.Combine(targetDir, Path.GetFileName(src));
+                if (File.Exists(dest)) File.Delete(dest);
+                File.Move(src, dest);
+                _vm.AddLog($"[启用] {item.DisplayName} ← .disabled");
             }
             catch (Exception ex) { _vm.AddLog($"[启用失败] {item.DisplayName}: {ex.Message}"); }
 
