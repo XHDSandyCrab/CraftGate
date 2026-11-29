@@ -51,10 +51,58 @@ namespace CraftGate.Services
             }
         }
 
+        /// <summary>
+        /// 确保模板存在：没有用户自建模板时，用 fNbt 代码生成一个最小合法的世界 level.dat。
+        /// 通用模板不含玩家数据，任何 MC 版本都能加载（MC 会自动补全缺失字段）。
+        /// </summary>
+        public static void EnsureTemplate(string version)
+        {
+            string templateDir = GetTemplateDir(version);
+            string templateLevelDat = Path.Combine(templateDir, "level.dat");
+            if (File.Exists(templateLevelDat)) return; // 有用户模板就不覆盖
+
+            try
+            {
+                // 最小 Data 复合标签——MC 会用默认值补全其余字段
+                var data = new NbtCompound("Data");
+                data.Add(new NbtString("LevelName", "New World"));
+                data.Add(new NbtLong("RandomSeed", DateTime.UtcNow.Ticks));
+                data.Add(new NbtInt("GameType", 0));
+                data.Add(new NbtByte("hardcore", 0));
+                data.Add(new NbtLong("Time", 0));
+                data.Add(new NbtLong("DayTime", 0));
+                data.Add(new NbtInt("SpawnX", 0));
+                data.Add(new NbtInt("SpawnY", 64));
+                data.Add(new NbtInt("SpawnZ", 0));
+                data.Add(new NbtByte("initialized", 0));
+                data.Add(new NbtByte("allowCommands", 1));
+                data.Add(new NbtByte("SpawnForced", 0));
+                data.Add(new NbtByte("Difficulty", 2));
+                data.Add(new NbtByte("DifficultyLocked", 0));
+
+                // WorldGenSettings：新版 MC 必需
+                var worldGen = new NbtCompound("WorldGenSettings");
+                worldGen.Add(new NbtLong("seed", DateTime.UtcNow.Ticks));
+                worldGen.Add(new NbtString("generatorName", "minecraft:noise"));
+                data.Add(worldGen);
+
+                var root = new NbtCompound();
+                root.Add(data);
+                var file = new NbtFile(root);
+                file.SaveToFile(templateLevelDat, NbtCompression.GZip);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("生成世界模板失败: " + ex.Message);
+            }
+        }
+
         public static string CreateQuickPlayWorld(string version, string savesDir, string worldName, string userSeed, int gameType, bool hardcore, string generator)
         {
             try
             {
+                // 【自动释放模板】没有模板就用代码生成最小通用模板（无版本限制）
+                EnsureTemplate(version);
                 string templateDir = GetTemplateDir(version);
                 string templateLevelDat = Path.Combine(templateDir, "level.dat");
 

@@ -289,8 +289,10 @@ namespace CraftGate.ViewModels
                 if (match.Success)
                 {
                     var ver = new Version(match.Value);
+                    // --quickPlaySingleplayer 从 1.20.2 引入；26.x 新版本体系(Major>1)都支持
                     if (ver.Major > 1) return true;
-                    if (ver.Major == 1 && ver.Minor >= 20) return true;
+                    if (ver.Major == 1 && ver.Minor > 20) return true;
+                    if (ver.Major == 1 && ver.Minor == 20 && ver.Build >= 2) return true;
                 }
             }
             catch { }
