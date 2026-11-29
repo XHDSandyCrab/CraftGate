@@ -480,11 +480,15 @@ namespace CraftGate.ViewModels
 
             string gameDir = PathManager.GetCurrentAccountGameDir(versionForDir);
 
+            // 【按用户下载时选的分类】决定子目录——不按Modrinth的project_type。
+            // 例：Terralith在Modrinth注册为mod，但用户从"数据包"tab下载，就应放datapacks/。
+            // _selectedType 是搜索/下载时用户选的tab(mod/shader/datapack/resourcepack/modpack)。
+            string type = string.IsNullOrEmpty(_selectedType) ? project.ProjectType : _selectedType;
             string sub = "mods";
-            if (project.ProjectType == "shader") sub = "shaderpacks";
-            else if (project.ProjectType == "datapack") sub = "datapacks";
-            else if (project.ProjectType == "resourcepack") sub = "resourcepacks";
-            else if (project.ProjectType == "modpack") return Path.Combine(PathManager.LauncherDir, "Downloads", "Modpacks");
+            if (type == "shader") sub = "shaderpacks";
+            else if (type == "datapack") sub = "datapacks";
+            else if (type == "resourcepack") sub = "resourcepacks";
+            else if (type == "modpack") return Path.Combine(PathManager.LauncherDir, "Downloads", "Modpacks");
 
             return Path.Combine(gameDir, sub);
         }
