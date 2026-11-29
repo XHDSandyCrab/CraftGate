@@ -32,47 +32,98 @@ namespace CraftGate.Services
             {
                 case "shaders": subDir = "shaderpacks"; extensions = new[] { ".zip", ".jar" }; break;
                 case "resourcepacks": subDir = "resourcepacks"; extensions = new[] { ".zip", ".jar" }; break;
-                case "datapacks": subDir = "datapacks"; extensions = new[] { ".zip", ".jar" }; break;
+                case "datapacks":
+                    // 数据包在MC里是按世界存放的(saves/<世界>/datapacks/)，也可能放在gameDir/datapacks/。
+                    // 用特殊标记，下面扫描时覆盖这两处。
+                    subDir = "*datapacks*"; extensions = new[] { ".zip", ".jar" }; break;
                 default: return await ScanAsync(gameDir).ConfigureAwait(false);
             }
             var result = new List<InstalledModInfo>();
             if (string.IsNullOrEmpty(gameDir)) return result;
-            string dir = Path.Combine(gameDir, subDir);
-            if (!Directory.Exists(dir)) return result;
 
-            foreach (string file in Directory.GetFiles(dir, "*.*")
-                .Where(f => extensions.Contains(Path.GetExtension(f).ToLowerInvariant())))
+            // 收集要扫描的目录：普通类=单一子目录；数据包=gameDir/datapacks + 每个世界saves/*/datapacks
+            var dirs = new List<string>();
+            if (subDir == "*datapacks*")
             {
-                string display = Path.GetFileNameWithoutExtension(file);
-                string ver = "";
-                // 尝试读取 pack.mcmeta 的描述/版本
-                try
-                {
-                    using (var zip = ZipFile.OpenRead(file))
+                string global = Path.Combine(gameDir, "datapacks");
+                if (Directory.Exists(global)) dirs.Add(global);
+                string savesDir = Path.Combine(gameDir, "saves");
+                if (Directory.Exists(savesDir))
+                    foreach (var w in Directory.GetDirectories(savesDir))
                     {
-                        var mcmeta = zip.GetEntry("pack.mcmeta");
-                        if (mcmeta != null)
+                        string dp = Path.Combine(w, "datapacks");
+                        if (Directory.Exists(dp)) dirs.Add(dp);
+                    }
+            }
+            else
+            {
+                string dir = Path.Combine(gameDir, subDir);
+                if (Directory.Exists(dir)) dirs.Add(dir);
+            }
+
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string dir in dirs)
+            {
+                // 文件形式（zip/jar）
+                foreach (string file in Directory.GetFiles(dir, "*.*")
+                    .Where(f => extensions.Contains(Path.GetExtension(f).ToLowerInvariant())))
+                {
+                    if (!seen.Add(Path.GetFileName(file))) continue;
+                    string display = Path.GetFileNameWithoutExtension(file);
+                    string ver = "";
+                    try
+                    {
+                        using (var zip = ZipFile.OpenRead(file))
                         {
-                            using (var reader = new StreamReader(mcmeta.Open()))
+                            var mcmeta = zip.GetEntry("pack.mcmeta");
+                            if (mcmeta != null)
                             {
-                                var json = JObject.Parse(reader.ReadToEnd());
-                                var desc = json["pack"]?["description"]?.ToString();
-                                if (!string.IsNullOrEmpty(desc)) display = desc;
-                                var fmt = json["pack"]?["pack_format"]?.ToString();
-                                if (!string.IsNullOrEmpty(fmt)) ver = "格式 " + fmt;
+                                using (var reader = new StreamReader(mcmeta.Open()))
+                                {
+                                    var json = JObject.Parse(reader.ReadToEnd());
+                                    var desc = json["pack"]?["description"]?.ToString();
+                                    if (!string.IsNullOrEmpty(desc)) display = desc;
+                                    var fmt = json["pack"]?["pack_format"]?.ToString();
+                                    if (!string.IsNullOrEmpty(fmt)) ver = "格式 " + fmt;
+                                }
                             }
                         }
                     }
+                    catch { }
+                    result.Add(new InstalledModInfo
+                    {
+                        FileName = Path.GetFileName(file),
+                        EnglishName = Path.GetFileNameWithoutExtension(file),
+                        DisplayName = display,
+                        Version = ver,
+                        Loader = category == "shaders" ? "光影" : category == "resourcepacks" ? "资源包" : "数据包"
+                    });
                 }
-                catch { }
-                result.Add(new InstalledModInfo
+                // 文件夹形式（解压后的数据包，含 pack.mcmeta）——MC最常用
+                foreach (string sub in Directory.GetDirectories(dir))
                 {
-                    FileName = Path.GetFileName(file),
-                    EnglishName = Path.GetFileNameWithoutExtension(file),
-                    DisplayName = display,
-                    Version = ver,
-                    Loader = category == "shaders" ? "光影" : category == "resourcepacks" ? "资源包" : "数据包"
-                });
+                    string mcmeta = Path.Combine(sub, "pack.mcmeta");
+                    if (!File.Exists(mcmeta) || !seen.Add(Path.GetFileName(sub))) continue;
+                    string display = Path.GetFileName(sub);
+                    string ver = "";
+                    try
+                    {
+                        var json = JObject.Parse(File.ReadAllText(mcmeta));
+                        var desc = json["pack"]?["description"]?.ToString();
+                        if (!string.IsNullOrEmpty(desc)) display = desc;
+                        var fmt = json["pack"]?["pack_format"]?.ToString();
+                        if (!string.IsNullOrEmpty(fmt)) ver = "格式 " + fmt;
+                    }
+                    catch { }
+                    result.Add(new InstalledModInfo
+                    {
+                        FileName = Path.GetFileName(sub),
+                        EnglishName = Path.GetFileName(sub),
+                        DisplayName = display,
+                        Version = ver,
+                        Loader = "数据包"
+                    });
+                }
             }
             return result.OrderBy(m => m.DisplayName).ToList();
         }
