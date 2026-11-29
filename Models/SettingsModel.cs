@@ -2,6 +2,25 @@
 
 namespace CraftGate.Models
 {
+    /// <summary>
+    /// 用户自定义启动项。Mode=command(直接填启动命令) 或 world(世界模板：群系/模式等)。
+    /// 二选一：填了命令就用命令，否则用世界模板参数。
+    /// </summary>
+    public class CustomLaunchOption
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public string Mode { get; set; } = "command"; // command / world
+        public string Command { get; set; } = "";      // 完整启动命令（可勾选基础模板生成）
+        // ===== 世界模板参数（相当于创建游戏界面）=====
+        public string WorldSeed { get; set; } = "";
+        public string GameMode { get; set; } = "survival"; // survival/creative/adventure/spectator
+        public string Difficulty { get; set; } = "normal"; // peaceful/easy/normal/hard
+        public string Biome { get; set; } = "";             // 群系（minecraft:plains 等，空=默认）
+        public bool Hardcore { get; set; } = false;
+        public bool GenerateStructures { get; set; } = true;
+    }
+
     public class SettingsModel
     {
         public bool UseMirror { get; set; } = true;
@@ -41,5 +60,7 @@ namespace CraftGate.Models
         public Dictionary<string, bool> LaunchOptionStates { get; set; } = new Dictionary<string, bool>();
         // 默认启动项 Id（启动游戏默认用哪个模式），空则用 "normal"
         public string DefaultLaunchOptionId { get; set; } = "normal";
+        // 用户自定义启动项（设置页"新增启动项"创建，持久化）
+        public List<CustomLaunchOption> CustomLaunchOptions { get; set; } = new List<CustomLaunchOption>();
     }
 }

@@ -369,6 +369,42 @@ namespace CraftGate.ViewModels
         public ICommand SetDefaultLaunchOptionCommand { get; }
         public ICommand DeleteLaunchOptionCommand { get; }
 
+        // ===== 新增启动项页面 =====
+        private bool _isAddLaunchPageOpen;
+        public bool IsAddLaunchPageOpen { get => _isAddLaunchPageOpen; set => Set(ref _isAddLaunchPageOpen, value); }
+        public ICommand OpenAddLaunchPageCommand { get; }
+        public ICommand CloseAddLaunchPageCommand { get; }
+        public ICommand SaveNewLaunchOptionCommand { get; }
+
+        // 二选一模式：command / world
+        private string _newLaunchMode = "command";
+        public string NewLaunchMode { get => _newLaunchMode; set => Set(ref _newLaunchMode, value); }
+        // 命令模式
+        private string _newLaunchCommand = "";
+        public string NewLaunchCommand { get => _newLaunchCommand; set => Set(ref _newLaunchCommand, value); }
+        private bool _newLaunchUseBaseTemplate = true;
+        public bool NewLaunchUseBaseTemplate { get => _newLaunchUseBaseTemplate; set => Set(ref _newLaunchUseBaseTemplate, value); }
+        // 世界模板模式
+        private string _newWorldSeed = "";
+        public string NewWorldSeed { get => _newWorldSeed; set => Set(ref _newWorldSeed, value); }
+        private string _newWorldGameMode = "survival";
+        public string NewWorldGameMode { get => _newWorldGameMode; set => Set(ref _newWorldGameMode, value); }
+        private string _newWorldDifficulty = "normal";
+        public string NewWorldDifficulty { get => _newWorldDifficulty; set => Set(ref _newWorldDifficulty, value); }
+        private string _newWorldBiome = "";
+        public string NewWorldBiome { get => _newWorldBiome; set => Set(ref _newWorldBiome, value); }
+        private bool _newWorldHardcore;
+        public bool NewWorldHardcore { get => _newWorldHardcore; set => Set(ref _newWorldHardcore, value); }
+        private bool _newWorldStructures = true;
+        public bool NewWorldStructures { get => _newWorldStructures; set => Set(ref _newWorldStructures, value); }
+        // 命名弹窗（复用皮肤命名样式）
+        private bool _isLaunchNameModalOpen;
+        public bool IsLaunchNameModalOpen { get => _isLaunchNameModalOpen; set => Set(ref _isLaunchNameModalOpen, value); }
+        private string _newLaunchName = "我的启动项";
+        public string NewLaunchName { get => _newLaunchName; set => Set(ref _newLaunchName, value); }
+        public ICommand ConfirmLaunchNameCommand { get; }
+        public ICommand CancelLaunchNameCommand { get; }
+
         public ICommand CheckUpdateCommand { get; }
         public ICommand ToggleUpdateMenuCommand { get; }
         public ICommand SetUpdateModeCommand { get; }
@@ -453,7 +489,7 @@ namespace CraftGate.ViewModels
         {
             LaunchManageItems.Clear();
             string defaultId = ConfigManager.Settings.DefaultLaunchOptionId;
-            foreach (var def in CraftGate.Models.LaunchOptionCatalog.All)
+            foreach (var def in CraftGate.Models.LaunchOptionCatalog.GetAllWithCustom())
             {
                 bool visible = CraftGate.Models.LaunchOptionCatalog.IsVisible(def.Id);
                 var item = new LaunchManageItem(OnLaunchCheckedChanged)
@@ -462,7 +498,7 @@ namespace CraftGate.ViewModels
                     Name = def.Name,
                     ButtonText = def.ButtonText,
                     IconCode = def.IconCode,
-                    CanDelete = false,                 // 内置项垃圾桶置灰
+                    CanDelete = def.CanDelete,         // 自定义项可删(垃圾桶红)，内置项置灰
                     CanUncheck = !def.ForceChecked,    // normal 勾选框置灰
                     IsDefault = def.Id == defaultId
                 };
@@ -518,6 +554,15 @@ namespace CraftGate.ViewModels
                 LaunchManageItems.Remove(item);
                 var states = ConfigManager.Settings.LaunchOptionStates;
                 if (states.ContainsKey(item.Id)) states.Remove(item.Id);
+                // 【关键】从持久化配置里移除，否则重启后自定义项又回来
+                var customs = ConfigManager.Settings.CustomLaunchOptions;
+                if (customs != null)
+                {
+                    var c = customs.FirstOrDefault(x => x.Id == item.Id);
+                    if (c != null) customs.Remove(c);
+                }
+                if (ConfigManager.Settings.DefaultLaunchOptionId == item.Id)
+                    ConfigManager.Settings.DefaultLaunchOptionId = "normal";
                 ConfigManager.Save();
             });
 

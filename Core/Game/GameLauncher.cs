@@ -127,22 +127,38 @@ namespace CraftGate.Core.Game
                 var versions = JArray.Parse(json);
 
                 // 【避开15.x Universal】它用BootstrapLogger，在preLaunch找log4j失败会导致Sodium崩溃。
-                // 14.28-Universal 无bootstrap层，旧式注入，26.3上向后兼容。优先选它。
+                // 版本依赖分界(查自fabric.mod.json)：
+                //   14.28-Universal 依赖 minecraft >1.21.11 → 给 26.x 用
+                //   14.28-Fabric    依赖 minecraft <=1.21.11 → 给 1.21.4 等老版本用
+                // 按MC版本选错会导致"不兼容的模组"崩溃。
+                bool isNewMc = string.CompareOrdinal(mcVersion, "1.21.11") > 0
+                               || mcVersion.StartsWith("26.") || int.TryParse(mcVersion.Split('.')[0], out int major) && major > 1;
+                string wantedSuffix = isNewMc ? "-Universal" : "-Fabric";
+                CslDiag($"mcVersion={mcVersion}, isNewMc={isNewMc}, 目标后缀={wantedSuffix}");
+
                 JObject bestVersion = null;
+                // 第一轮：非15.x + 正确后缀 + game_versions精确匹配当前MC版本
                 foreach (var ver in versions)
                 {
                     string vn = ver["version_number"]?.ToString() ?? "";
-                    if (vn.StartsWith("15.")) continue; // 跳过有bug的15.x
-                    var loaders = ver["loaders"]?.ToObject<List<string>>();
-                    if (vn.EndsWith("-Universal") && loaders != null && loaders.Contains("fabric"))
+                    if (vn.StartsWith("15.")) continue;
+                    if (!vn.EndsWith(wantedSuffix)) continue;
+                    var gv = ver["game_versions"]?.ToObject<List<string>>();
+                    var ld = ver["loaders"]?.ToObject<List<string>>();
+                    if (ld == null || !ld.Contains("fabric")) continue;
+                    if (gv != null && gv.Contains(mcVersion)) { bestVersion = ver as JObject; break; }
+                }
+                // 第二轮：非15.x + 正确后缀（不限精确版本，Universal/Fabric靠depends约束）
+                if (bestVersion == null)
+                {
+                    foreach (var ver in versions)
                     {
-                        bestVersion = ver as JObject;
-                        break;
+                        string vn = ver["version_number"]?.ToString() ?? "";
+                        if (vn.StartsWith("15.") || !vn.EndsWith(wantedSuffix)) continue;
+                        var ld = ver["loaders"]?.ToObject<List<string>>();
+                        if (ld != null && ld.Contains("fabric")) { bestVersion = ver as JObject; break; }
                     }
                 }
-                // 兜底：任意14.x Universal
-                if (bestVersion == null)
-                    bestVersion = versions.FirstOrDefault(v => (v["version_number"]?.ToString() ?? "").StartsWith("14.")) as JObject;
 
                 CslDiag($"API返回{versions.Count}个版本, 匹配到: {bestVersion?["version_number"]?.ToString() ?? "无"}");
                 if (bestVersion == null && versions.Count > 0)

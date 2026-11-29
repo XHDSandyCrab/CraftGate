@@ -20,6 +20,8 @@ namespace CraftGate.Models
             public string IconCode { get; set; }
             // normal 强制勾选+置灰；内置项垃圾桶都置灰(不可删)
             public bool ForceChecked { get; set; }
+            // 自定义项=true(垃圾桶红色可删)，内置项=false
+            public bool CanDelete { get; set; }
         }
 
         public static readonly List<Definition> All = new List<Definition>
@@ -31,9 +33,33 @@ namespace CraftGate.Models
             new Definition { Id = "create",  Name = "创建生存启动", ButtonText = "新建生存游戏",   Description = "创建并启动一个新的生存世界",            IconCode = "\uE809", IsNewWorld = true },
         };
 
+        /// <summary>内置 + 用户自定义启动项（自定义项 CanDelete=true）。</summary>
+        public static List<Definition> GetAllWithCustom()
+        {
+            var list = new List<Definition>(All);
+            var customs = CraftGate.Services.ConfigManager.Settings.CustomLaunchOptions;
+            if (customs != null)
+            {
+                foreach (var c in customs)
+                {
+                    list.Add(new Definition
+                    {
+                        Id = c.Id,
+                        Name = c.Name,
+                        ButtonText = c.Mode == "world" ? "创建世界启动" : "启动游戏",
+                        Description = c.Mode == "world" ? "按自定义世界模板创建并启动" : "按自定义命令启动",
+                        IconCode = "\uE9A1",
+                        IsNewWorld = c.Mode == "world",
+                        CanDelete = true
+                    });
+                }
+            }
+            return list;
+        }
+
         public static Definition Get(string id)
         {
-            foreach (var d in All) if (d.Id == id) return d;
+            foreach (var d in GetAllWithCustom()) if (d.Id == id) return d;
             return null;
         }
 
