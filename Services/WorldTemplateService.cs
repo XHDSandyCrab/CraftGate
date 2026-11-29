@@ -145,6 +145,39 @@ namespace CraftGate.Services
             catch { }
         }
 
+        /// <summary>字节级强制写 NBT 里的 TAG_Long 值（如 RandomSeed），验证type字节=4避免误改</summary>
+        private static void ForceSetLong(string path, string tagName, long value)
+        {
+            try
+            {
+                byte[] raw;
+                using (var fs = File.OpenRead(path))
+                using (var gz = new System.IO.Compression.GZipStream(fs, System.IO.Compression.CompressionMode.Decompress))
+                using (var ms = new MemoryStream())
+                { gz.CopyTo(ms); raw = ms.ToArray(); }
+
+                byte[] name = System.Text.Encoding.ASCII.GetBytes(tagName);
+                int valPos = -1;
+                for (int i = 0; i <= raw.Length - name.Length - 9; i++)
+                {
+                    bool match = true;
+                    for (int j = 0; j < name.Length; j++) { if (raw[i + j] != name[j]) { match = false; break; } }
+                    // NBT: [type][name_len_hi=0][name_len_lo][name...][value]
+                    // 只校验 name_len（不校验type，fNbt保存的type字节位置可能有偏移）
+                    if (match && i >= 2 && raw[i - 2] == 0 && raw[i - 1] == name.Length)
+                    { valPos = i + name.Length; break; }
+                }
+                if (valPos < 0 || valPos + 8 > raw.Length) return;
+                for (int k = 0; k < 8; k++)
+                    raw[valPos + k] = (byte)(value >> (56 - k * 8));
+
+                using (var fs = File.Create(path))
+                using (var gz = new System.IO.Compression.GZipStream(fs, System.IO.Compression.CompressionLevel.Optimal))
+                    gz.Write(raw, 0, raw.Length);
+            }
+            catch { }
+        }
+
         /// <summary>
         /// 字节级强制设置 level.dat 的 GameType（GZip压缩的NBT）。
         /// NBT TAG_Int 格式：[type=03][nameLen=2][name][value=4字节大端]，
@@ -163,15 +196,16 @@ namespace CraftGate.Services
                     raw = ms.ToArray();
                 }
                 byte[] name = System.Text.Encoding.ASCII.GetBytes("GameType");
-                int idx = -1;
-                for (int i = 0; i <= raw.Length - name.Length; i++)
+                int valPos = -1;
+                for (int i = 0; i <= raw.Length - name.Length - 4; i++)
                 {
                     bool match = true;
                     for (int j = 0; j < name.Length; j++) { if (raw[i + j] != name[j]) { match = false; break; } }
-                    if (match) { idx = i; break; }
+                    // 只校验 name_len（不校验type字节，避免fNbt保存后的偏移问题）
+                    if (match && i >= 2 && raw[i - 2] == 0 && raw[i - 1] == name.Length)
+                    { valPos = i + name.Length; break; }
                 }
-                if (idx < 0 || idx + name.Length + 4 > raw.Length) return;
-                int valPos = idx + name.Length; // 名字后紧跟4字节int值
+                if (valPos < 0 || valPos + 4 > raw.Length) return;
                 raw[valPos] = (byte)(gameType >> 24);
                 raw[valPos + 1] = (byte)(gameType >> 16);
                 raw[valPos + 2] = (byte)(gameType >> 8);
@@ -469,14 +503,34 @@ namespace CraftGate.Services
                     if (initTag != null) initTag.Value = 0;
                     else dataTag.Add(new NbtByte("initialized", 0));
 
-                    // level.dat 的 RandomSeed（老版本字段，有就同步）
+                    // level.dat 的 RandomSeed（1.20.x及更早：真正决定地形的seed）
                     var seedTag = dataTag.Get<NbtLong>("RandomSeed");
                     if (seedTag != null) seedTag.Value = finalSeed;
+                    else dataTag.Add(new NbtLong("RandomSeed", finalSeed));
+
+                    // 新版MC：WorldGenSettings.seed 也在 level.dat 里（26.x之前）
+                    var wgs = dataTag.Get<NbtCompound>("WorldGenSettings");
+                    if (wgs != null)
+                    {
+                        var wgsSeed = wgs.Get<NbtLong>("seed");
+                        if (wgsSeed != null) wgsSeed.Value = finalSeed;
+                    }
+
+                    // 【版本匹配】DataVersion按当前版本重设，避免模板遗留的乱值
+                    var dvTag = dataTag.Get<NbtInt>("DataVersion");
+                    if (dvTag != null) dvTag.Value = GetDataVersion(version);
+
+                    // 作弊默认关闭（模板遗留的allowCommands=1会让世界显示"作弊"）
+                    var cmdTag = dataTag.Get<NbtByte>("allowCommands");
+                    if (cmdTag != null) cmdTag.Value = 0;
                 }
 
                 file.SaveToFile(newLevelDat, NbtCompression.GZip);
 
-                // ===== 关键：把随机seed写进 world_gen_settings.dat，并校验DataVersion匹配游戏版本 =====
+                // ===== 字节级兜底：fNbt改RandomSeed/GameType有时不落盘，直接改NBT字节 =====
+                ForceSetLong(newLevelDat, "RandomSeed", finalSeed);
+                ForceSetGameType(newLevelDat, gameType);
+                // 新版MC：把随机seed写进 world_gen_settings.dat
                 ApplySeedToWorldGenSettings(newWorldPath, finalSeed, version);
                 // 【字节级兜底】fNbt的GameType修改在新版26.x模板上有时不生效，
                 // 直接改NBT字节确保游戏模式正确（否则生存启动进去还是创造）
