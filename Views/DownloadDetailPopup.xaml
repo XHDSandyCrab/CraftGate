@@ -109,9 +109,13 @@
                                                 </Border.RenderTransform>
                                             </Border>
                                         </Border>
-                                        <TextBlock Grid.Column="1" Text="{Binding Task.DisplayProgress, StringFormat={}{0:F0}%}"
-                                                   Foreground="{StaticResource AccentBrush}" FontSize="11"
-                                                   Margin="8,0,0,0" VerticalAlignment="Center" MinWidth="34" TextAlignment="Right"/>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                                            <TextBlock Text="{Binding Task.SpeedText}" Foreground="{StaticResource TextSecondaryBrush}"
+                                                       FontSize="10" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBlock Text="{Binding Task.DisplayProgress, StringFormat={}{0:F0}%}"
+                                                       Foreground="{StaticResource AccentBrush}" FontSize="11"
+                                                       VerticalAlignment="Center" MinWidth="34" TextAlignment="Right"/>
+                                        </StackPanel>
                                     </Grid>
                                 </Grid>
                             </Grid>

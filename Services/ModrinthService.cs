@@ -284,6 +284,23 @@ namespace CraftGate.Services
             Directory.CreateDirectory(saveDir);
             string savePath = Path.Combine(saveDir, filename);
 
+            // 【查重】文件已存在且非空 → 跳过下载，直接标记完成（模组/加载器重建实例时不用重复下）
+            if (File.Exists(savePath) && new FileInfo(savePath).Length > 0)
+            {
+                if (!string.IsNullOrEmpty(category))
+                {
+                    var cachedTask = new FileDownloadTask
+                    {
+                        Url = url, SavePath = savePath, FileName = filename, Category = category,
+                        FileSize = new FileInfo(savePath).Length, Status = "已存在"
+                    };
+                    cachedTask.Progress = 100;
+                    DownloadManager.Instance.AddTask(cachedTask);
+                }
+                progressCallback?.Invoke(100);
+                return true;
+            }
+
             // 传入 category 时注册到 DownloadManager，让通知点开的"下载详情"能看到(模组加载器/模组类/光影类)
             FileDownloadTask dlTask = null;
             if (!string.IsNullOrEmpty(category))
@@ -310,6 +327,8 @@ namespace CraftGate.Services
                     {
                         if (!response.IsSuccessStatusCode) continue;
                         var total = response.Content.Headers.ContentLength ?? -1;
+                        // 【速度显示】UpdateSpeed 要求 FileSize>0 才算速度，之前-1导致模组下载没速度
+                        if (dlTask != null && total > 0) dlTask.FileSize = total;
                         var received = 0L;
                         var buffer = new byte[8192];
 
