@@ -86,6 +86,12 @@
                                     <TextBlock Text="设置" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
+                            <RadioButton GroupName="Nav" Style="{StaticResource NavButtonStyle}" Tag="about" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE897;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/>
+                                    <TextBlock Text="关于" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
                         </StackPanel>
                     </Grid>
                 </Border>

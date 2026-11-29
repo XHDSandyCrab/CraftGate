@@ -26,6 +26,7 @@ namespace CraftGate
         private AccountView _accountView;
         private AccountEditView _accountEditView;
         private LaunchConfigView _launchConfigView;
+        private AboutView _aboutView;
         private ViewModels.AccountViewModel _accountVm;
         private SettingsView _settingsView;
         private ToastNotification _currentToast;
@@ -582,6 +583,10 @@ namespace CraftGate
                     if (_launchConfigView == null)
                         _launchConfigView = new LaunchConfigView((ViewModels.SettingsViewModel)_settingsView.DataContext);
                     ContentHost.Content = _launchConfigView;
+                    break;
+                case "about":
+                    if (_aboutView == null) _aboutView = new AboutView();
+                    ContentHost.Content = _aboutView;
                     break;
             }
         }

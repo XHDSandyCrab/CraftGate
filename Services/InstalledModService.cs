@@ -15,6 +15,17 @@ namespace CraftGate.Services
         public string DisplayName { get; set; }       // 中文译名（命中词库/在线补漏），否则英文名
         public string Version { get; set; }
         public string Loader { get; set; }            // fabric / forge / neoforge
+        private bool _isEnabled = true;
+        public bool IsEnabled
+        {
+            get => _isEnabled;
+            set { _isEnabled = value; OnPropertyChanged(); }
+        }
+        public string FullPath { get; set; }         // 文件/文件夹完整路径（用于禁用时移入.disabled）
+
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        private void OnPropertyChanged([System.Runtime.CompilerServices.CallerMemberName] string name = null)
+            => PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(name));
     }
 
     /// <summary>扫描游戏 mods 文件夹，读取 mod 元数据并用翻译服务显示中文名。</summary>
@@ -126,7 +137,8 @@ namespace CraftGate.Services
                         EnglishName = Path.GetFileNameWithoutExtension(file),
                         DisplayName = display,
                         Version = ver,
-                        Loader = category == "shaders" ? "光影" : category == "resourcepacks" ? "资源包" : "数据包"
+                        Loader = category == "shaders" ? "光影" : category == "resourcepacks" ? "资源包" : "数据包",
+                        FullPath = file
                     });
                 }
                 // 文件夹形式（解压后的数据包，含 pack.mcmeta）——MC最常用
@@ -151,7 +163,8 @@ namespace CraftGate.Services
                         EnglishName = Path.GetFileName(sub),
                         DisplayName = display,
                         Version = ver,
-                        Loader = "数据包"
+                        Loader = "数据包",
+                        FullPath = sub
                     });
                 }
             }
@@ -207,7 +220,8 @@ namespace CraftGate.Services
                             FileName = Path.GetFileName(jarPath),
                             EnglishName = !string.IsNullOrEmpty(name) ? name : (id ?? Path.GetFileNameWithoutExtension(jarPath)),
                             Version = ver,
-                            Loader = "Fabric"
+                            Loader = "Fabric",
+                            FullPath = jarPath
                         };
                     }
 
@@ -238,7 +252,8 @@ namespace CraftGate.Services
                             FileName = Path.GetFileName(jarPath),
                             EnglishName = !string.IsNullOrEmpty(displayName) ? displayName : Path.GetFileNameWithoutExtension(jarPath),
                             Version = version,
-                            Loader = "Forge"
+                            Loader = "Forge",
+                            FullPath = jarPath
                         };
                     }
                 }
@@ -250,7 +265,8 @@ namespace CraftGate.Services
             {
                 FileName = Path.GetFileName(jarPath),
                 EnglishName = CleanFileName(Path.GetFileNameWithoutExtension(jarPath)),
-                Loader = "未知"
+                Loader = "未知",
+                FullPath = jarPath
             };
         }
 

@@ -544,7 +544,7 @@ namespace CraftGate.ViewModels
             AddLog("========== 启动流程结束 ==========");
         }
 
-        private void AddLog(string text)
+        public void AddLog(string text)
         {
             string logLine = $"[{DateTime.Now:HH:mm:ss}] {text}";
             if (Application.Current.Dispatcher.CheckAccess()) Logs.Add(logLine);

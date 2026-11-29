@@ -106,15 +106,20 @@
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <StackPanel>
                                                 <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
                                                 <TextBlock Text="{Binding EnglishName}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0">
                                                 <TextBlock Text="{Binding Loader}" FontSize="10" Foreground="{StaticResource AccentBrush}"/>
                                                 <TextBlock Text="{Binding Version}" FontSize="10" Foreground="{StaticResource TextMutedBrush}"/>
                                             </StackPanel>
+                                            <!-- 启用勾选框：取消勾选把文件移入当前目录的.disabled文件夹 -->
+                                            <CheckBox Grid.Column="2" IsChecked="{Binding IsEnabled}" Style="{StaticResource AppCheckBoxStyle}"
+                                                      VerticalAlignment="Center" Cursor="Hand"
+                                                      Checked="ModEnabled_Checked" Unchecked="ModEnabled_Unchecked"/>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>

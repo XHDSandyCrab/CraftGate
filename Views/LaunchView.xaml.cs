@@ -12,6 +12,7 @@ namespace CraftGate.Views
     public partial class LaunchView : UserControl
     {
         private readonly LaunchViewModel _vm = new LaunchViewModel();
+        private string _currentResourceCategory = "mods"; // 当前显示的资源分类(决定.disabled建在哪个目录)
 
         public LaunchView()
         {
@@ -66,6 +67,7 @@ namespace CraftGate.Views
         private async System.Threading.Tasks.Task RefreshResourcesAsync(string category)
         {
             if (ModsCountText == null || _vm == null) return;
+            _currentResourceCategory = category;
             string label = category == "shaders" ? "光影" : category == "resourcepacks" ? "资源包" : "数据包";
             ModsCountText.Text = $"正在扫描{label}...";
             try
@@ -81,11 +83,60 @@ namespace CraftGate.Views
             }
         }
 
+        /// <summary>取消勾选：把资源文件移入其所在目录下的 .disabled 文件夹</summary>
+        private async void ModEnabled_Unchecked(object sender, RoutedEventArgs e)
+        {
+            if (!((sender as CheckBox)?.DataContext is InstalledModInfo item)) return;
+            if (string.IsNullOrEmpty(item.FullPath) || !File.Exists(item.FullPath)) return;
+
+            try
+            {
+                string disabledDir = Path.Combine(Path.GetDirectoryName(item.FullPath), ".disabled");
+                Directory.CreateDirectory(disabledDir);
+                string dest = Path.Combine(disabledDir, Path.GetFileName(item.FullPath));
+                if (File.Exists(dest)) File.Delete(dest);
+                File.Move(item.FullPath, dest);
+                _vm.AddLog($"[禁用] {item.DisplayName} → .disabled");
+            }
+            catch (Exception ex) { _vm.AddLog($"[禁用失败] {item.DisplayName}: {ex.Message}"); }
+
+            await RefreshCurrentListAsync();
+        }
+
+        /// <summary>重新勾选：把资源从 .disabled 移回原目录</summary>
+        private async void ModEnabled_Checked(object sender, RoutedEventArgs e)
+        {
+            if (!((sender as CheckBox)?.DataContext is InstalledModInfo item)) return;
+            // 从 .disabled 里找同名文件移回上级目录
+            try
+            {
+                string parent = Path.GetDirectoryName(item.FullPath);
+                string disabledDir = Path.Combine(parent, ".disabled");
+                string src = Path.Combine(disabledDir, Path.GetFileName(item.FullPath));
+                if (File.Exists(src))
+                {
+                    if (File.Exists(item.FullPath)) File.Delete(item.FullPath);
+                    File.Move(src, item.FullPath);
+                    _vm.AddLog($"[启用] {item.DisplayName} ← .disabled");
+                }
+            }
+            catch (Exception ex) { _vm.AddLog($"[启用失败] {item.DisplayName}: {ex.Message}"); }
+
+            await RefreshCurrentListAsync();
+        }
+
+        private async System.Threading.Tasks.Task RefreshCurrentListAsync()
+        {
+            if (_currentResourceCategory == "mods") await RefreshModsAsync();
+            else await RefreshResourcesAsync(_currentResourceCategory);
+        }
+
         /// <summary>扫描当前账户+版本的模组列表（账户切换后由 MainWindow 调用）</summary>
         public async System.Threading.Tasks.Task RefreshModsAsync()
         {
             if (ModsCountText == null || _vm == null) return;
             // 扫描当前账户的 mods 目录（中文名优先显示）
+            _currentResourceCategory = "mods";
             ModsCountText.Text = "正在扫描已安装模组...";
             try
             {

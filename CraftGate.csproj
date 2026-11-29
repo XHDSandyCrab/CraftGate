@@ -186,6 +186,9 @@
     <Compile Include="Helpers\EqualityConverter.cs" />
     <Compile Include="Helpers\StringEqualsConverter.cs" />
     <Compile Include="Helpers\ModernFolderDialog.cs" />
+    <Compile Include="Views\AboutView.xaml.cs">
+      <DependentUpon>AboutView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Helpers\EmbeddedDllExtractor.cs" />
     <Compile Include="Helpers\InverseBoolConverter.cs" />
     <Compile Include="Helpers\PercentageToWidthConverter.cs" />
@@ -314,6 +317,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\LaunchConfigView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\AboutView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
