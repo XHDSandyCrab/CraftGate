@@ -52,6 +52,42 @@ namespace CraftGate.Services
         }
 
         /// <summary>
+        /// 在该版本的所有账户存档里找一个游戏自己创建的完整 level.dat 当模板。
+        /// 排除 NewWorld_*（那是我们用不完整模板生成的坏世界）。
+        /// </summary>
+        private static string FindRealSaveLevelDat(string version)
+        {
+            try
+            {
+                string versionDir = PathManager.GetIsolatedGameDir(version);
+                string accountsRoot = Path.Combine(versionDir, "accounts");
+                var candidates = new System.Collections.Generic.List<string>();
+
+                if (Directory.Exists(accountsRoot))
+                    candidates.AddRange(Directory.GetFiles(accountsRoot, "level.dat", SearchOption.AllDirectories));
+                // 非隔离模式：版本目录下的 saves
+                candidates.AddRange(Directory.GetFiles(Path.Combine(versionDir, "saves"), "level.dat", SearchOption.AllDirectories));
+                // 全局 saves
+                candidates.AddRange(Directory.GetFiles(Path.Combine(PathManager.GameDir, "saves"), "level.dat", SearchOption.AllDirectories));
+
+                try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
+                    $"{DateTime.Now:HH:mm:ss} FindRealSave({version}): versionsDir={PathManager.GetIsolatedGameDir(version)}, 候选数={candidates.Count}\n"); } catch { }
+
+                foreach (string candidate in candidates
+                    .Where(f => !Path.GetFileName(Path.GetDirectoryName(f)).StartsWith("NewWorld_", StringComparison.OrdinalIgnoreCase))
+                    .OrderByDescending(f => new FileInfo(f).Length)) // 越大越完整
+                {
+                    try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
+                        $"{DateTime.Now:HH:mm:ss} 候选真实存档: {candidate} 大小={new FileInfo(candidate).Length}\n"); } catch { }
+                    // 直接用真实存档的level.dat当模板（它是游戏自己生成的，一定完整合法）
+                    if (new FileInfo(candidate).Length > 100) return candidate;
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        /// <summary>
         /// MC 版本 → DataVersion 数值（写进 level.dat，MC 靠它识别世界格式；缺失会报 Unknown data version: 0）。
         /// 数值查自 Minecraft Wiki / mctoolbox。新增版本时在这里补一行即可。
         /// </summary>
@@ -94,9 +130,33 @@ namespace CraftGate.Services
                 try
                 {
                     var check = new NbtFile(templateLevelDat);
-                    needRegen = check.RootTag["Data"]?["DataVersion"] == null;
+                    // 手搓模板压缩后只有几十字节；真实存档模板几百字节。遇到手搓的就重新提取真实模板。
+                    bool tooSmall = new FileInfo(templateLevelDat).Length < 150;
+                    needRegen = tooSmall || check.RootTag["Data"]?["DataVersion"] == null;
                 }
                 catch { needRegen = true; }
+            }
+
+            try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
+                $"{DateTime.Now:HH:mm:ss} EnsureTemplate({version}): needRegen={needRegen}, 模板大小={(File.Exists(templateLevelDat) ? new FileInfo(templateLevelDat).Length : 0)}\n"); } catch { }
+
+            // 【优先】从游戏里真实存在的存档提取完整 level.dat 当模板（最早正常的流程）。
+            // 真实存档有 MC 需要的全部字段(dimensions/世界生成设置等)，手搓的最小模板永远不完整。
+            if (needRegen)
+            {
+                string realSave = FindRealSaveLevelDat(version);
+                if (!string.IsNullOrEmpty(realSave))
+                {
+                    try
+                    {
+                        Directory.CreateDirectory(templateDir);
+                        File.Copy(realSave, templateLevelDat, true);
+                        try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
+                            $"{DateTime.Now:HH:mm:ss} 模板从真实存档提取: {realSave}\n"); } catch { }
+                        return; // 用真实存档模板，成功
+                    }
+                    catch { }
+                }
             }
             if (!needRegen) return; // 有合法用户模板就不覆盖
 
