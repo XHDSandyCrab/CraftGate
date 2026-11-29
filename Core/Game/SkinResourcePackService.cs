@@ -94,6 +94,13 @@ namespace CraftGate.Core.Game
 
         // 披风在资源包里的路径（1.19.3+）：所有玩家模型共用一张 cape.png
         private const string CapeTexturePath = "assets/minecraft/textures/entity/player/cape.png";
+        // 鞘翅贴图路径：1.21.2+ / 26.x 移到 equipment/wings/；更早版本在 entity/elytra.png。
+        // 两个都写，保证跨版本都能读到鞘翅。
+        private static readonly string[] ElytraTexturePaths =
+        {
+            "assets/minecraft/textures/entity/equipment/wings/elytra.png", // 1.21.2+ / 26.x
+            "assets/minecraft/textures/entity/elytra.png"                  // 1.19.3~1.21.1
+        };
 
         /// <summary>
         /// 生成换肤资源包并写入皮肤图片（保留原图透明通道）。
@@ -128,7 +135,8 @@ namespace CraftGate.Core.Game
                 // 披风：写入 cape.png（若有）。没有披风时删除旧的，避免残留上一次的披风
                 string capeDest = Path.Combine(rpDir, CapeTexturePath.Replace('/', Path.DirectorySeparatorChar));
                 Directory.CreateDirectory(Path.GetDirectoryName(capeDest));
-                if (!string.IsNullOrEmpty(capePath) && File.Exists(capePath))
+                bool hasCape = !string.IsNullOrEmpty(capePath) && File.Exists(capePath);
+                if (hasCape)
                 {
                     File.Copy(capePath, capeDest, true);
                     log?.Invoke("[披风] 披风贴图已写入换肤资源包");
@@ -137,6 +145,20 @@ namespace CraftGate.Core.Game
                 {
                     File.Delete(capeDest);
                 }
+
+                // 鞘翅：1.21.2+/26.x 用 equipment/wings/elytra.png，旧版用 entity/elytra.png。
+                // 我们存的 user_cape.png 是披风+鞘翅合成图集(64x32)，x22-45是鞘翅区——
+                // MC 读 elytra.png 时正是取 x22-45 区域，所以整张图集复制过去即可。
+                foreach (string elytraRel in ElytraTexturePaths)
+                {
+                    string elytraDest = Path.Combine(rpDir, elytraRel.Replace('/', Path.DirectorySeparatorChar));
+                    Directory.CreateDirectory(Path.GetDirectoryName(elytraDest));
+                    if (hasCape)
+                        File.Copy(capePath, elytraDest, true);
+                    else if (File.Exists(elytraDest))
+                        File.Delete(elytraDest);
+                }
+                if (hasCape) log?.Invoke("[鞘翅] 鞘翅贴图已写入换肤资源包");
 
                 log?.Invoke($"[皮肤] 换肤资源包已生成（{formatDesc}）");
 

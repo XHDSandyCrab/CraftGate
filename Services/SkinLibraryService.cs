@@ -369,20 +369,36 @@ namespace CraftGate.Services
         {
             var list = new List<ElytraEntry>();
             string cacheDir = Path.Combine(PathManager.SkinsCacheDir, "library", "elytras");
-            if (!Directory.Exists(cacheDir)) return list;
-            foreach (var f in Directory.GetFiles(cacheDir, "elytra_*.png").OrderBy(x => x))
+            if (Directory.Exists(cacheDir))
             {
-                string raw = Path.GetFileNameWithoutExtension(f);
-                if (raw.StartsWith("elytra_preview_")) continue; // 跳过预览图
-                // 【过滤】鞘翅UV区(x22-45)空白的图→渲染出来只有人物没翅膀，不显示
-                if (!CapeElytraComposer.HasElytraPixels(f)) continue;
-                string id = raw.Substring("elytra_".Length);
-                string previewFile = Path.Combine(cacheDir, $"elytra_preview_{id}.png");
-                list.Add(new ElytraEntry
+                foreach (var f in Directory.GetFiles(cacheDir, "elytra_*.png").OrderBy(x => x))
                 {
-                    Name = $"skinmc elytra #{id}", TexturePath = f, Source = "skinmc",
-                    ElytraImage = LoadCapeImage(File.Exists(previewFile) ? previewFile : f)
-                });
+                    string raw = Path.GetFileNameWithoutExtension(f);
+                    if (raw.StartsWith("elytra_preview_")) continue; // 跳过预览图
+                    // 【过滤】鞘翅UV区(x22-45)空白的图→渲染出来只有人物没翅膀，不显示
+                    if (!CapeElytraComposer.HasElytraPixels(f)) continue;
+                    string id = raw.Substring("elytra_".Length);
+                    string previewFile = Path.Combine(cacheDir, $"elytra_preview_{id}.png");
+                    list.Add(new ElytraEntry
+                    {
+                        Name = $"skinmc elytra #{id}", TexturePath = f, Source = "skinmc",
+                        ElytraImage = LoadCapeImage(File.Exists(previewFile) ? previewFile : f)
+                    });
+                }
+            }
+            // 用户选中的鞘翅已复制进内置库（离线也在）
+            string myDir = PathManager.UserElytrasDir;
+            if (Directory.Exists(myDir))
+            {
+                foreach (var f in Directory.GetFiles(myDir, "*.png").OrderBy(x => x))
+                {
+                    if (!CapeElytraComposer.HasElytraPixels(f)) continue;
+                    list.Add(new ElytraEntry
+                    {
+                        Name = Path.GetFileNameWithoutExtension(f), TexturePath = f, Source = "内置",
+                        ElytraImage = LoadCapeImage(f)
+                    });
+                }
             }
             return list;
         }
@@ -531,11 +547,26 @@ namespace CraftGate.Services
                     });
                 }
             }
+            // 用户选中的披风已复制进内置库（离线也在）
+            string myDir = PathManager.UserCapesDir;
+            if (Directory.Exists(myDir))
+            {
+                foreach (var f in Directory.GetFiles(myDir, "*.png").OrderBy(x => x))
+                {
+                    list.Add(new CapeEntry
+                    {
+                        Name = Path.GetFileNameWithoutExtension(f),
+                        TexturePath = f,
+                        PreviewImage = LoadCapePreview(f),
+                        CapeImage = LoadCapeImage(f)
+                    });
+                }
+            }
             return list;
         }
 
         /// <summary>把披风 UV（64x32 取正面 10x16 区域）做成竖条预览。</summary>
-        private static ImageSource LoadCapePreview(string path)
+        public static ImageSource LoadCapePreview(string path)
         {
             try
             {
@@ -567,7 +598,7 @@ namespace CraftGate.Services
         /// <summary>加载披风原图（64x32）供 3D 预览。不预放大：
         /// AddBox 逐面 CroppedBitmap + NearestNeighbor 会在渲染时自然放大，够清晰且内存小。
         /// 之前预放大8/20倍导致32张卡就吃掉1.46GB内存卡死。</summary>
-        private static ImageSource LoadCapeImage(string path)
+        public static ImageSource LoadCapeImage(string path)
         {
             try { return LoadBitmap(path); }
             catch { return null; }

@@ -10,6 +10,9 @@ namespace CraftGate.Services
         public static string SkinsCacheDir { get; } = Path.Combine(CacheDir, "Skins");
         // 用户上传的皮肤（持久化，重启后仍在内置库）
         public static string UploadedSkinsDir { get; } = Path.Combine(SkinsCacheDir, "uploads");
+        // 用户选中的披风/鞘翅复制到内置库（持久化，离线也在）
+        public static string UserCapesDir => Path.Combine(SkinsCacheDir, "mycapes");
+        public static string UserElytrasDir => Path.Combine(SkinsCacheDir, "myelytras");
         public static string ConfigDir { get; } = Path.Combine(LauncherDir, "Config");
         public static string DataDir { get; } = Path.Combine(LauncherDir, "Data");
         public static string LogsDir { get; } = Path.Combine(LauncherDir, "Logs");

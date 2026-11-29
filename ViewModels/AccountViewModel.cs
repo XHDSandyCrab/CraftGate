@@ -1434,6 +1434,29 @@ namespace CraftGate.ViewModels
                     : CopyFile(cape.TexturePath, internalPath);
 
                 if (!composed) { ShowNotice("应用披风失败：图集合成出错"); return; }
+                // 【复制到内置】把选中的披风原图存进用户内置库，离线也在、内置tab可见
+                string myDir = PathManager.UserCapesDir;
+                Directory.CreateDirectory(myDir);
+                string safeName = string.IsNullOrWhiteSpace(cape.Name) ? "我的披风" : cape.Name;
+                foreach (char c in System.IO.Path.GetInvalidFileNameChars()) safeName = safeName.Replace(c, '_');
+                string savedCape = Path.Combine(myDir, safeName + ".png");
+                CopyFile(cape.TexturePath, savedCape);
+                // 即时加入内置列表（不重进编辑页也能在"内置披风"tab看到）
+                if (!CapeLibrary.Any(x => x.TexturePath == savedCape))
+                {
+                    var builtinEntry = new CapeEntry
+                    {
+                        Name = safeName, TexturePath = savedCape, Source = "内置",
+                        PreviewImage = SkinLibraryService.LoadCapePreview(savedCape),
+                        CapeImage = SkinLibraryService.LoadCapeImage(savedCape)
+                    };
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        CapeLibrary.Add(builtinEntry);
+                        BuiltinCapes.Add(builtinEntry);
+                        UpdateCapePages();
+                    });
+                }
                 AccountService.CurrentAccount.CapePath = internalPath;
                 AccountService.Save();
                 CurrentCapeImage = LoadCapeImage(internalPath);
@@ -1455,6 +1478,27 @@ namespace CraftGate.ViewModels
                     ? SelectedCape.TexturePath : null;
                 bool composed = CapeElytraComposer.Compose(capeSrc, elytra.TexturePath, internalPath);
                 if (!composed) { ShowNotice("应用鞘翅失败：图集合成出错"); return; }
+                // 【复制到内置】把选中的鞘翅原图存进用户内置库，离线也在、内置tab可见
+                string myDir = PathManager.UserElytrasDir;
+                Directory.CreateDirectory(myDir);
+                string safeName = string.IsNullOrWhiteSpace(elytra.Name) ? "我的鞘翅" : elytra.Name;
+                foreach (char c in System.IO.Path.GetInvalidFileNameChars()) safeName = safeName.Replace(c, '_');
+                string savedElytra = Path.Combine(myDir, safeName + ".png");
+                CopyFile(elytra.TexturePath, savedElytra);
+                // 即时加入鞘翅列表
+                if (!ElytraLibrary.Any(x => x.TexturePath == savedElytra))
+                {
+                    var builtinEntry = new ElytraEntry
+                    {
+                        Name = safeName, TexturePath = savedElytra, Source = "内置",
+                        ElytraImage = SkinLibraryService.LoadCapeImage(savedElytra)
+                    };
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        ElytraLibrary.Add(builtinEntry);
+                        UpdateElytraPage();
+                    });
+                }
                 AccountService.CurrentAccount.CapePath = internalPath;
                 AccountService.Save();
                 CurrentCapeImage = LoadCapeImage(internalPath);
