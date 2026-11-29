@@ -40,6 +40,10 @@ namespace CraftGate.ViewModels
         private string _selectedType = "mod";
         private string _currentInstanceVersion = ""; // 当前启动实例完整版本(如26.3-fabric-0.20.1)，无loader资源装这里
         private string _versionPageFilter = ""; // 版本选择弹窗内的MC版本筛选
+        // 【本次下载目标】来自用户实际点击的版本项的GameVersions/Loaders，
+        // 主模组和依赖都按这个版本+加载器找已装目录，不按各自版本猜。
+        private string _downloadTargetMc = "";
+        private string _downloadTargetLoader = "";
         private List<ModrinthVersion> _versionPageAllVersions = new List<ModrinthVersion>(); // 当前资源全部版本(用于筛选重建)
         private bool _isLoading;
         private bool _isLoadingMore;
@@ -467,13 +471,19 @@ namespace CraftGate.ViewModels
             if (project.ProjectType == "modpack")
                 return Path.Combine(PathManager.LauncherDir, "Downloads", "Modpacks");
 
-            // 【按用户当前实例版本】(如26.3)决定安装目录——实例才是真正运行游戏的地方。
-            // 版本页筛选标签(26.1)只影响"显示哪些版本"，不是安装目标；mod自身的GameVersions更不能用来猜目录。
-            string wantedMc = !string.IsNullOrEmpty(_currentMcVersion) ? _currentMcVersion : "";
+            // 【按用户点击的版本项】决定安装目录：
+            // 优先用用户点击版本的MC版本+加载器(主模组/依赖统一)，
+            // 没有则用当前实例版本；绝不用依赖自己版本猜(那会把依赖装到1.20.1)。
+            // 优先级：用户在版本页点的筛选标签(26.2)> 点击版本项的MC版本 > 当前实例版本
+            string wantedMc = !string.IsNullOrEmpty(_versionPageFilter) ? _versionPageFilter
+                            : !string.IsNullOrEmpty(_downloadTargetMc) ? _downloadTargetMc
+                            : !string.IsNullOrEmpty(_currentMcVersion) ? _currentMcVersion : "";
+            string wantedLoader = !string.IsNullOrEmpty(_downloadTargetLoader) ? _downloadTargetLoader
+                                : "";
 
             string versionForDir = null;
             if (ConfigManager.Settings.EnableVersionIsolation)
-                versionForDir = FindDirForVersion(wantedMc, version);
+                versionForDir = FindDirForVersion(wantedMc, wantedLoader);
 
             // 找不到匹配版本目录 → 返回null，让调用方弹文件夹选择器让用户自己选
             if (string.IsNullOrEmpty(versionForDir)) return null;
@@ -493,21 +503,21 @@ namespace CraftGate.ViewModels
             return Path.Combine(gameDir, sub);
         }
 
-        private string FindDirForVersion(string wantedMc, ModrinthVersion version)
+        private string FindDirForVersion(string wantedMc, string wantedLoader)
         {
             var installed = GetAllInstalledDirs();
             if (installed.Count == 0) return null;
-            var loaders = version?.Loaders ?? new List<string>();
 
             // 【按用户选的MC版本找目录】wantedMc 如 "26.1"/"26.3"，用前缀匹配(26.1 匹配 26.1.2)
             Func<string, bool> verMatch = g => string.IsNullOrEmpty(wantedMc)
                 || string.Equals(g, wantedMc, StringComparison.OrdinalIgnoreCase)
                 || g.StartsWith(wantedMc + ".", StringComparison.OrdinalIgnoreCase);
+            Func<string, bool> loaderMatch = l => string.IsNullOrEmpty(wantedLoader)
+                || ModCompatibilityService.IsLoaderCompatible(l, wantedLoader);
 
             // 1) 用户选的MC版本 + 加载器都匹配的已装目录（优先，装到实例目录）
             var exact = installed.Where(i =>
-                verMatch(i.McVersion) && !string.IsNullOrEmpty(i.Loader) &&
-                (loaders.Count == 0 || loaders.Any(l => ModCompatibilityService.IsLoaderCompatible(i.Loader, l))))
+                verMatch(i.McVersion) && !string.IsNullOrEmpty(i.Loader) && loaderMatch(i.Loader))
                 .OrderByDescending(i => i.McVersion, Comparer<string>.Create(ModCompatibilityService.CompareVersion))
                 .ToList();
             if (exact.Count > 0) return exact.First().DirName;
@@ -677,6 +687,12 @@ namespace CraftGate.ViewModels
             if (version == null || _selectedProjectForDownload == null) { DbgLog("  参数为空,返回"); return; }
             DownloadConfirmationList.Clear();
             StatusText = "正在分析下载内容...";
+
+            // 【捕捉用户点击的版本项】从它声明的 game_versions/loaders 解析出本次下载目标，
+            // 主模组和所有依赖都按这个版本+加载器找已装目录。
+            _downloadTargetMc = version.GameVersions?.FirstOrDefault() ?? "";
+            _downloadTargetLoader = version.Loaders?.FirstOrDefault() ?? "";
+            DbgLog($"  用户选中版本目标: MC={_downloadTargetMc} loader={_downloadTargetLoader} ver={version.VersionNumber}");
 
             // 已安装则默认不勾选（隐藏勾选框、标记已下载）
             bool mainInstalled = _installedModNames.Contains(NormalizeModName(_selectedProjectForDownload.Title));
