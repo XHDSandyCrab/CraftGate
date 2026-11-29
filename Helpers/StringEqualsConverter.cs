@@ -9,7 +9,11 @@ namespace CraftGate.Helpers
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return string.Equals(value?.ToString(), parameter?.ToString(), StringComparison.OrdinalIgnoreCase);
+            bool equal = string.Equals(value?.ToString(), parameter?.ToString(), StringComparison.OrdinalIgnoreCase);
+            // 绑定到 Visibility 属性时返回枚举（否则bool转Visibility绑定会静默失败导致元素不隐藏）
+            if (targetType == typeof(System.Windows.Visibility))
+                return equal ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+            return equal;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

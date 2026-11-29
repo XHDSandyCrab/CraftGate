@@ -878,10 +878,17 @@
                                 </Style>
                             </Border.Style>
                             <Grid Margin="16,0">
-                                <CheckBox IsChecked="{Binding NewLaunchMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=command}"
-                                          Style="{StaticResource AppCheckBoxStyle}" HorizontalAlignment="Left" IsHitTestVisible="False"/>
-                                <TextBlock Text="启动命令" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="&#xE756;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20"
+                                           Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                <TextBlock Grid.Column="1" Text="启动命令" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <CheckBox Grid.Column="2" IsChecked="{Binding NewLaunchMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=command}"
+                                          Style="{StaticResource AppCheckBoxStyle}" HorizontalAlignment="Right" IsHitTestVisible="False"/>
                             </Grid>
                         </Border>
                         <Border Height="56" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
@@ -901,10 +908,17 @@
                                 </Style>
                             </Border.Style>
                             <Grid Margin="16,0">
-                                <CheckBox IsChecked="{Binding NewLaunchMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=world}"
-                                          Style="{StaticResource AppCheckBoxStyle}" HorizontalAlignment="Left" IsHitTestVisible="False"/>
-                                <TextBlock Text="世界模板" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="&#xE809;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20"
+                                           Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                <TextBlock Grid.Column="1" Text="世界模板" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <CheckBox Grid.Column="2" IsChecked="{Binding NewLaunchMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=world}"
+                                          Style="{StaticResource AppCheckBoxStyle}" HorizontalAlignment="Right" IsHitTestVisible="False"/>
                             </Grid>
                         </Border>
                     </StackPanel>
@@ -975,8 +989,36 @@
                                 <CheckBox Content="使用基础模板（自动填入常用启动参数，可修改）" IsChecked="{Binding NewLaunchUseBaseTemplate}"
                                           Style="{StaticResource AppCheckBoxStyle}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
                                 <TextBlock Text="完整启动命令" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                                <TextBox Text="{Binding NewLaunchCommand, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource AccentTextBoxStyle}"
-                                         AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" MaxHeight="300" VerticalScrollBarVisibility="Auto" FontSize="13" Padding="12"/>
+                                <!-- 命令编辑框：勾选"基础模板"时顶部出现只读绿色默认命令（不可删除），取消勾选才消失 -->
+                                <Border Background="#0A000000" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="10" MinHeight="180" MaxHeight="300">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <!-- 只读绿色默认命令 -->
+                                        <TextBlock Grid.Row="0" Text="{Binding DefaultLaunchCommandPrefix}" TextWrapping="Wrap"
+                                                   FontFamily="Consolas" FontSize="13" Foreground="{StaticResource AccentBrush}"
+                                                   Padding="12,10,12,0" IsHitTestVisible="False">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding NewLaunchUseBaseTemplate}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <!-- 可编辑部分：光标从左上开始 -->
+                                        <TextBox Grid.Row="1" Text="{Binding NewLaunchCommand, UpdateSourceTrigger=PropertyChanged}"
+                                                 Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}"
+                                                 AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontSize="13" FontFamily="Consolas"
+                                                 Padding="12,4,12,12" VerticalContentAlignment="Top" HorizontalContentAlignment="Left" TextAlignment="Left"
+                                                 CaretBrush="{StaticResource AccentBrush}" FlowDirection="LeftToRight"/>
+                                    </Grid>
+                                </Border>
                             </StackPanel>
                             <!-- 世界模板配置 -->
                             <StackPanel Visibility="{Binding NewLaunchMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=world}">

@@ -387,6 +387,8 @@ namespace CraftGate.ViewModels
         // 命令模式
         private string _newLaunchCommand = "";
         public string NewLaunchCommand { get => _newLaunchCommand; set => Set(ref _newLaunchCommand, value); }
+        // 勾选"基础模板"时显示在输入框顶部的绿色只读默认命令（不可删除，取消勾选才消失）
+        public string DefaultLaunchCommandPrefix => NewLaunchUseBaseTemplate ? "-Xmx4G -XX:+UseG1GC" : "";
         private bool _newLaunchUseBaseTemplate = true;
         public bool NewLaunchUseBaseTemplate
         {
@@ -395,9 +397,8 @@ namespace CraftGate.ViewModels
             {
                 if (Set(ref _newLaunchUseBaseTemplate, value))
                 {
-                    // 勾选"基础模板"：预填一段常用启动参数（用户可在框里继续改）
-                    if (value && string.IsNullOrWhiteSpace(NewLaunchCommand))
-                        NewLaunchCommand = "-Xmx4G -XX:+UseG1GC";
+                    // 前缀是只读的，不再往可编辑框里塞文字
+                    OnPropertyChanged(nameof(DefaultLaunchCommandPrefix));
                 }
             }
         }
@@ -634,7 +635,9 @@ namespace CraftGate.ViewModels
                     Id = "custom_" + Guid.NewGuid().ToString("N").Substring(0, 8),
                     Name = name,
                     Mode = NewLaunchMode,
-                    Command = NewLaunchCommand?.Trim() ?? "",
+                    Command = (NewLaunchMode == "command" && NewLaunchUseBaseTemplate
+                                ? DefaultLaunchCommandPrefix + " " : "")
+                              + (NewLaunchCommand?.Trim() ?? ""),
                     WorldSeed = NewWorldSeed?.Trim() ?? "",
                     GameMode = modeVal,
                     Difficulty = diffVal,
