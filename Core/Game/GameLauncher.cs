@@ -108,10 +108,11 @@ namespace CraftGate.Core.Game
                 string modsDir = Path.Combine(gameDir, "mods");
                 Directory.CreateDirectory(modsDir);
 
-                if (Directory.GetFiles(modsDir, "*CustomSkinLoader*.jar").Length > 0)
+                // 【清掉旧的15.x Universal】它有BootstrapLogger，在preLaunch阶段找log4j失败→
+                // 导致Sodium崩溃(NoClassDefFoundError: org/apache/logging/log4j/LogManager)。
+                foreach (var old in Directory.GetFiles(modsDir, "*CustomSkinLoader*.jar"))
                 {
-                    CslDiag("mods目录已有CSL jar，跳过下载");
-                    return;
+                    try { File.Delete(old); CslDiag("删除旧CSL: " + Path.GetFileName(old)); } catch { }
                 }
                 CslDiag($"开始下载CSL, version参数={version}, mcVersion={version.Split('-')[0]}");
 
@@ -125,18 +126,23 @@ namespace CraftGate.Core.Game
                 string json = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
                 var versions = JArray.Parse(json);
 
+                // 【避开15.x Universal】它用BootstrapLogger，在preLaunch找log4j失败会导致Sodium崩溃。
+                // 14.28-Universal 无bootstrap层，旧式注入，26.3上向后兼容。优先选它。
                 JObject bestVersion = null;
                 foreach (var ver in versions)
                 {
-                    var gameVersions = ver["game_versions"]?.ToObject<List<string>>();
+                    string vn = ver["version_number"]?.ToString() ?? "";
+                    if (vn.StartsWith("15.")) continue; // 跳过有bug的15.x
                     var loaders = ver["loaders"]?.ToObject<List<string>>();
-
-                    if (gameVersions != null && loaders != null && gameVersions.Contains(mcVersion) && (loaders.Contains("fabric") || loaders.Contains("forge")))
+                    if (vn.EndsWith("-Universal") && loaders != null && loaders.Contains("fabric"))
                     {
                         bestVersion = ver as JObject;
                         break;
                     }
                 }
+                // 兜底：任意14.x Universal
+                if (bestVersion == null)
+                    bestVersion = versions.FirstOrDefault(v => (v["version_number"]?.ToString() ?? "").StartsWith("14.")) as JObject;
 
                 CslDiag($"API返回{versions.Count}个版本, 匹配到: {bestVersion?["version_number"]?.ToString() ?? "无"}");
                 if (bestVersion == null && versions.Count > 0)
