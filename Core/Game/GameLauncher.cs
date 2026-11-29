@@ -109,14 +109,20 @@ namespace CraftGate.Core.Game
                 Directory.CreateDirectory(modsDir);
 
                 if (Directory.GetFiles(modsDir, "*CustomSkinLoader*.jar").Length > 0)
+                {
+                    CslDiag("mods目录已有CSL jar，跳过下载");
                     return;
+                }
+                CslDiag($"开始下载CSL, version参数={version}, mcVersion={version.Split('-')[0]}");
 
                 string mcVersion = version.Split('-')[0];
                 string apiUrl = "https://api.modrinth.com/v2/project/customskinloader/version";
                 var req = new HttpRequestMessage(HttpMethod.Get, apiUrl);
                 req.Headers.Add("User-Agent", "CraftGate/1.0 (contact@craftgate.com)");
 
-                string json = await _client.SendAsync(req).Result.Content.ReadAsStringAsync().ConfigureAwait(false);
+                // 【修复死锁】原来 await _client.SendAsync(req).Result 在UI上下文会死锁→CSL静默下载失败
+                var resp = await _client.SendAsync(req).ConfigureAwait(false);
+                string json = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
                 var versions = JArray.Parse(json);
 
                 JObject bestVersion = null;
@@ -132,6 +138,7 @@ namespace CraftGate.Core.Game
                     }
                 }
 
+                CslDiag($"API返回{versions.Count}个版本, 匹配到: {bestVersion?["version_number"]?.ToString() ?? "无"}");
                 if (bestVersion == null && versions.Count > 0)
                     bestVersion = versions[0] as JObject;
 
@@ -147,15 +154,23 @@ namespace CraftGate.Core.Game
 
                         var data = await _client.GetByteArrayAsync(url).ConfigureAwait(false);
                         File.WriteAllBytes(savePath, data);
+                        CslDiag($"CSL已下载: {filename} ({data.Length}字节) -> {savePath}");
                         logCallback("[皮肤] 内置换肤引擎配置完毕！");
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { CslDiag("下载CSL异常: " + ex.Message); }
+        }
+
+        private static void CslDiag(string msg)
+        {
+            try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_csl.log"),
+                $"{DateTime.Now:HH:mm:ss.fff} {msg}\n"); } catch { }
         }
 
         private static async Task InjectLocalSkinAsync(string gameDir, string username, string localSkinPath, string localCapePath, Action<string> logCallback)
         {
+            CslDiag($"InjectLocalSkin: gameDir={gameDir}, user={username}, skin={!string.IsNullOrEmpty(localSkinPath)}, cape={!string.IsNullOrEmpty(localCapePath)}");
             try
             {
                 // 【官方路径】CSL LocalSkin 在游戏根目录 CustomSkinLoader/LocalSkin/，
@@ -183,6 +198,7 @@ namespace CraftGate.Core.Game
                     string elytrasDir = Path.Combine(localSkinRoot, "elytras");
                     Directory.CreateDirectory(elytrasDir);
                     File.Copy(localCapePath, Path.Combine(elytrasDir, username + ".png"), true);
+                    CslDiag($"已写入 cape/elytra: {capeTarget}");
                     logCallback?.Invoke("[披风] 披风/鞘翅拼接图集已写入 CustomSkinLoader");
                 }
                 else if (File.Exists(capeTarget))
