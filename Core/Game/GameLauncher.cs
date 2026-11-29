@@ -416,6 +416,24 @@ namespace CraftGate.Core.Game
                             if (derived != null) fullPath = Path.Combine(PathManager.LibrariesDir, derived);
                         }
 
+                        // 【自愈】主库jar缺失也按json里的url现补下（如guava：MC本体不用但CSL等mod需要，
+                        // 官方启动器不会下它→本地没有→被跳过→mod报NoClassDefFoundError: com/google/common/collect/Lists）
+                        if (fullPath != null && !File.Exists(fullPath))
+                        {
+                            string artifactUrl = lib["downloads"]?["artifact"]?["url"]?.ToString();
+                            if (!string.IsNullOrEmpty(artifactUrl))
+                            {
+                                try
+                                {
+                                    Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
+                                    var bytes = _client.GetByteArrayAsync(artifactUrl).GetAwaiter().GetResult();
+                                    File.WriteAllBytes(fullPath, bytes);
+                                    logCallback($"[自愈] 补下缺失库: {libName}");
+                                }
+                                catch { }
+                            }
+                        }
+
                         if (fullPath != null && File.Exists(fullPath))
                         {
                             bool isNative = libName.Contains(":natives-windows") || fullPath.Contains("-natives-windows.jar")

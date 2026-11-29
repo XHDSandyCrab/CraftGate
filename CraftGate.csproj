@@ -232,6 +232,7 @@
     <Compile Include="Services\WorldTemplateService.cs" />
     <Compile Include="Services\ModCrashAutoFixService.cs" />
     <Compile Include="Services\CustomLaunchOptionsStore.cs" />
+    <Compile Include="Services\CrashKnowledgeBase.cs" />
     <Compile Include="ViewModels\AccountViewModel.cs" />
     <Compile Include="ViewModels\DownloadConfigViewModel.cs" />
     <Compile Include="ViewModels\DownloadDetailViewModel.cs" />

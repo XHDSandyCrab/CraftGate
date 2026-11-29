@@ -54,6 +54,31 @@ namespace CraftGate.Services
                 // 建 mod id → jar 路径映射（读 fabric.mod.json / mods.toml 太重，先用文件名模糊匹配）
                 var jars = Directory.Exists(modsDir) ? Directory.GetFiles(modsDir, "*.jar") : new string[0];
 
+                // ===== 知识库统一匹配（内置所有已知错误+修复方式）=====
+                var kbMatches = CrashKnowledgeBase.Match(all);
+                foreach (var hit in kbMatches)
+                {
+                    var rule = hit.Rule;
+                    CslDiagFix($"知识库命中: {rule.Name} → {rule.FixKind} {hit.Target}");
+                    if (rule.FixKind == "remove" && !string.IsNullOrEmpty(hit.Target))
+                    {
+                        var jar = FindJarById(jars, hit.Target);
+                        if (jar != null && !result.Actions.Any(a => a.ModId == hit.Target && a.Kind == "remove"))
+                            result.Actions.Add(new FixAction
+                            {
+                                Kind = "remove", ModId = hit.Target, ModName = hit.Target,
+                                Reason = rule.Advice, FilePath = jar
+                            });
+                    }
+                    // library 类型（guava/log4j缺失）由GameLauncher的classpath自愈处理在下次启动补齐。
+                    // 这里记录到Summary，让用户看到根因（而不是"未检测到"）。
+                    else if (rule.FixKind == "library")
+                    {
+                        CslDiagFix($"  库修复: {rule.Advice}");
+                        result.Summary = $"已识别：{rule.Name}。{rule.Advice}（下次启动会自动补齐）";
+                    }
+                }
+
                 // ===== 模式0（最高优先级）：Fabric 官方 Fix 行 =====
                 // "Fix: add [add:glitchcore 26.3.0.0.1 (...), add:terrablender 26.3.0.0.6 (...)], remove [...], replace [...]"
                 // 这是Fabric自己算出的依赖修复方案，直接解析，比猜中文正则可靠得多。

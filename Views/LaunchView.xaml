@@ -8,14 +8,14 @@
         <!-- 分类胶囊标签（同下载页样式：选中绿底、未选中灰底、hover 绿描边） -->
         <Style x:Key="TabCapsuleStyle" TargetType="RadioButton">
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Bg" Background="#1AFFFFFF" CornerRadius="16" Padding="16,7"
+                        <Border x:Name="Bg" Background="#1AFFFFFF" CornerRadius="14" Padding="10,6"
                                 BorderBrush="Transparent" BorderThickness="2"
                                 helpers:BorderTraceBehavior.Enabled="True">
-                            <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" FontWeight="SemiBold" />
+                            <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -47,12 +47,18 @@
 
                 <!-- 标题栏：左侧【运行日志 / 已安装模组】切换，右侧复制按钮 -->
                 <Grid Margin="0,0,0,12">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <RadioButton x:Name="TabLogs" Content="运行日志" GroupName="LeftPanelTab"
                                      IsChecked="True" Checked="TabLogs_Checked" Style="{StaticResource TabCapsuleStyle}"/>
-                        <RadioButton x:Name="TabMods" Content="已安装模组" GroupName="LeftPanelTab"
+                        <RadioButton x:Name="TabMods" Content="模组" GroupName="LeftPanelTab"
                                      Checked="TabMods_Checked" Style="{StaticResource TabCapsuleStyle}"/>
-                    </StackPanel>
+                        <RadioButton x:Name="TabShaders" Content="光影" GroupName="LeftPanelTab"
+                                     Checked="TabResource_Checked" Tag="shaders" Style="{StaticResource TabCapsuleStyle}"/>
+                        <RadioButton x:Name="TabDataPacks" Content="数据包" GroupName="LeftPanelTab"
+                                     Checked="TabResource_Checked" Tag="datapacks" Style="{StaticResource TabCapsuleStyle}"/>
+                        <RadioButton x:Name="TabResourcePacks" Content="资源包" GroupName="LeftPanelTab"
+                                     Checked="TabResource_Checked" Tag="resourcepacks" Style="{StaticResource TabCapsuleStyle}"/>
+                    </WrapPanel>
 
                     <Button x:Name="CopyLogBtn" HorizontalAlignment="Right" VerticalAlignment="Center" 
                             Background="Transparent" Cursor="Hand" 

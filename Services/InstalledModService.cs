@@ -20,6 +20,63 @@ namespace CraftGate.Services
     /// <summary>扫描游戏 mods 文件夹，读取 mod 元数据并用翻译服务显示中文名。</summary>
     public static class InstalledModService
     {
+        /// <summary>
+        /// 扫描资源类型：mods(模组) / shaders(光影) / resourcepacks(资源包) / datapacks(数据包)。
+        /// 光影/资源包/数据包是zip+mcmeta格式，模组是jar+fabric.mod.json。
+        /// </summary>
+        public static async Task<List<InstalledModInfo>> ScanCategoryAsync(string gameDir, string category)
+        {
+            string subDir;
+            string[] extensions;
+            switch (category)
+            {
+                case "shaders": subDir = "shaderpacks"; extensions = new[] { ".zip", ".jar" }; break;
+                case "resourcepacks": subDir = "resourcepacks"; extensions = new[] { ".zip", ".jar" }; break;
+                case "datapacks": subDir = "datapacks"; extensions = new[] { ".zip", ".jar" }; break;
+                default: return await ScanAsync(gameDir).ConfigureAwait(false);
+            }
+            var result = new List<InstalledModInfo>();
+            if (string.IsNullOrEmpty(gameDir)) return result;
+            string dir = Path.Combine(gameDir, subDir);
+            if (!Directory.Exists(dir)) return result;
+
+            foreach (string file in Directory.GetFiles(dir, "*.*")
+                .Where(f => extensions.Contains(Path.GetExtension(f).ToLowerInvariant())))
+            {
+                string display = Path.GetFileNameWithoutExtension(file);
+                string ver = "";
+                // 尝试读取 pack.mcmeta 的描述/版本
+                try
+                {
+                    using (var zip = ZipFile.OpenRead(file))
+                    {
+                        var mcmeta = zip.GetEntry("pack.mcmeta");
+                        if (mcmeta != null)
+                        {
+                            using (var reader = new StreamReader(mcmeta.Open()))
+                            {
+                                var json = JObject.Parse(reader.ReadToEnd());
+                                var desc = json["pack"]?["description"]?.ToString();
+                                if (!string.IsNullOrEmpty(desc)) display = desc;
+                                var fmt = json["pack"]?["pack_format"]?.ToString();
+                                if (!string.IsNullOrEmpty(fmt)) ver = "格式 " + fmt;
+                            }
+                        }
+                    }
+                }
+                catch { }
+                result.Add(new InstalledModInfo
+                {
+                    FileName = Path.GetFileName(file),
+                    EnglishName = Path.GetFileNameWithoutExtension(file),
+                    DisplayName = display,
+                    Version = ver,
+                    Loader = category == "shaders" ? "光影" : category == "resourcepacks" ? "资源包" : "数据包"
+                });
+            }
+            return result.OrderBy(m => m.DisplayName).ToList();
+        }
+
         /// <summary>扫描指定游戏目录下的 mods，返回已安装模组（中文名优先）。</summary>
         public static async Task<List<InstalledModInfo>> ScanAsync(string gameDir)
         {

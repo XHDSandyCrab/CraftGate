@@ -51,6 +51,36 @@ namespace CraftGate.Views
             await RefreshModsAsync();
         }
 
+        /// <summary>光影/数据包/资源包 tab：复用模组列表面板，按类型扫描</summary>
+        private async void TabResource_Checked(object sender, RoutedEventArgs e)
+        {
+            if (LogPanel == null || ModsPanel == null) return;
+            var rb = sender as RadioButton;
+            string category = rb?.Tag as string ?? "shaders";
+            LogPanel.Visibility = Visibility.Collapsed;
+            ModsPanel.Visibility = Visibility.Visible;
+            CopyLogBtn.Visibility = Visibility.Collapsed;
+            await RefreshResourcesAsync(category);
+        }
+
+        private async System.Threading.Tasks.Task RefreshResourcesAsync(string category)
+        {
+            if (ModsCountText == null || _vm == null) return;
+            string label = category == "shaders" ? "光影" : category == "resourcepacks" ? "资源包" : "数据包";
+            ModsCountText.Text = $"正在扫描{label}...";
+            try
+            {
+                string gameDir = PathManager.GetCurrentAccountGameDir(_vm.SelectedVersion);
+                var list = await InstalledModService.ScanCategoryAsync(gameDir, category);
+                ModsList.ItemsSource = list;
+                ModsCountText.Text = list.Count > 0 ? $"共 {list.Count} 个{label}" : $"未找到{label}（文件夹为空或不存在）";
+            }
+            catch (Exception ex)
+            {
+                ModsCountText.Text = "扫描失败: " + ex.Message;
+            }
+        }
+
         /// <summary>扫描当前账户+版本的模组列表（账户切换后由 MainWindow 调用）</summary>
         public async System.Threading.Tasks.Task RefreshModsAsync()
         {
