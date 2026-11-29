@@ -254,6 +254,10 @@
                     <TextBlock Text="模组与光影下载 (Modrinth)" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,16"/>
 
                     <Grid Grid.Row="1" Margin="0,0,0,16">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
@@ -267,8 +271,18 @@
                             <RadioButton Content="资源包" Style="{StaticResource CategoryTabStyle}" Command="{Binding FilterCommand}" CommandParameter="resourcepack"/>
                         </StackPanel>
 
+                        <!-- 【MC版本筛选】全部/26.3/26.2/... 用咱们风格胶囊 -->
+                        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,12,0,0" VerticalAlignment="Center">
+                            <RadioButton Content="全部" IsChecked="True" Style="{StaticResource CategoryTabStyle}" Command="{Binding VersionFilterCommand}" CommandParameter="" Margin="0,0,8,0"/>
+                            <RadioButton Content="26.3" Style="{StaticResource CategoryTabStyle}" Command="{Binding VersionFilterCommand}" CommandParameter="26.3" Margin="0,0,8,0"/>
+                            <RadioButton Content="26.2" Style="{StaticResource CategoryTabStyle}" Command="{Binding VersionFilterCommand}" CommandParameter="26.2" Margin="0,0,8,0"/>
+                            <RadioButton Content="26.1" Style="{StaticResource CategoryTabStyle}" Command="{Binding VersionFilterCommand}" CommandParameter="26.1" Margin="0,0,8,0"/>
+                            <RadioButton Content="1.21" Style="{StaticResource CategoryTabStyle}" Command="{Binding VersionFilterCommand}" CommandParameter="1.21" Margin="0,0,8,0"/>
+                            <RadioButton Content="1.20" Style="{StaticResource CategoryTabStyle}" Command="{Binding VersionFilterCommand}" CommandParameter="1.20"/>
+                        </StackPanel>
+
                         <!-- 胶囊搜索框 -->
-                        <Border Grid.Column="1" Margin="24,0,0,0" CornerRadius="20" Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+                        <Border Grid.Row="0" Grid.Column="1" Margin="24,0,0,0" CornerRadius="20" Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Style.Triggers>

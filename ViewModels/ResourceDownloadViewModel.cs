@@ -137,6 +137,7 @@ namespace CraftGate.ViewModels
         public ICommand SearchCommand { get; }
         public ICommand LoadMoreCommand { get; }
         public ICommand FilterCommand { get; }
+        public ICommand VersionFilterCommand { get; }
         public ICommand ShowVersionPageCommand { get; }
         public ICommand CloseVersionPageCommand { get; }
         public ICommand PrepareDownloadCommand { get; }
@@ -151,6 +152,22 @@ namespace CraftGate.ViewModels
             FilterCommand = new RelayCommand(type =>
             {
                 if (type != null) { _selectedType = type.ToString(); _ = SearchAsync(); }
+            });
+            // MC版本筛选：保留当前loader，只切换MC版本；"全部"用通配(搜索所有版本)
+            VersionFilterCommand = new RelayCommand(mcVer =>
+            {
+                string v = mcVer?.ToString() ?? "";
+                if (string.IsNullOrEmpty(v))
+                {
+                    _currentMcVersion = ""; // 全部：不过滤MC版本
+                    StatusText = "已切换筛选: 全部版本";
+                }
+                else
+                {
+                    _currentMcVersion = v; // 保留当前 _currentLoader
+                    StatusText = $"已切换筛选: MC {v}";
+                }
+                VisibilityService.RunWhenVisible(() => _ = SearchAsync());
             });
 
             ShowVersionPageCommand = new RelayCommand(param => _ = ShowVersionPageAsyncSafely(param as ModrinthProject));
@@ -682,30 +699,7 @@ namespace CraftGate.ViewModels
             var itemsToDownload = DownloadConfirmationList.Where(d => d.IsSelected).ToList();
             if (itemsToDownload.Count == 0) return;
 
-            // 【让用户选择保存文件夹】不再直接下载到自动算出的游戏目录。
-            // 弹文件夹选择框，用户选中的目录作为本次下载的根目录；各类型在其中建子文件夹。
-            string chosenBaseDir = null;
-            await Application.Current.Dispatcher.InvokeAsync(() =>
-            {
-                try
-                {
-                    var dlg = new System.Windows.Forms.FolderBrowserDialog
-                    {
-                        Description = "请选择模组/资源的保存文件夹（会在其中按类型建 mods、shaderpacks 等子文件夹）",
-                        ShowNewFolderButton = true
-                    };
-                    if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                        chosenBaseDir = dlg.SelectedPath;
-                }
-                catch (Exception ex) { DbgLog("文件夹选择失败: " + ex.Message); }
-            });
-            if (string.IsNullOrEmpty(chosenBaseDir))
-            {
-                DbgLog("用户取消文件夹选择，取消下载");
-                StatusText = "已取消下载";
-                return;
-            }
-            DbgLog("用户选择保存根目录: " + chosenBaseDir);
+            // 自动识别版本：按每个下载项的MC版本落到对应游戏目录，不弹文件夹选择框。
             int totalCount = itemsToDownload.Count;
             int successCount = 0;
 
@@ -737,14 +731,14 @@ namespace CraftGate.ViewModels
                     : mainVersion?.VersionNumber;
                 string gameDir = PathManager.GetCurrentAccountGameDir(versionForDir);
 
-                // 【用户选择的目录作为根】按类型建子文件夹
-                string targetDir = Path.Combine(chosenBaseDir, "mods");
-                if (project.ProjectType == "shader") targetDir = Path.Combine(chosenBaseDir, "shaderpacks");
-                else if (project.ProjectType == "datapack") targetDir = Path.Combine(chosenBaseDir, "datapacks");
-                else if (project.ProjectType == "resourcepack") targetDir = Path.Combine(chosenBaseDir, "resourcepacks");
+                // 自动识别版本：versionForDir已按该项的MC版本算出，落到对应游戏目录
+                string targetDir = Path.Combine(gameDir, "mods");
+                if (project.ProjectType == "shader") targetDir = Path.Combine(gameDir, "shaderpacks");
+                else if (project.ProjectType == "datapack") targetDir = Path.Combine(gameDir, "datapacks");
+                else if (project.ProjectType == "resourcepack") targetDir = Path.Combine(gameDir, "resourcepacks");
                 else if (project.ProjectType == "modpack")
                 {
-                    targetDir = Path.Combine(chosenBaseDir, "Modpacks");
+                    targetDir = Path.Combine(PathManager.LauncherDir, "Downloads", "Modpacks");
                 }
                 Directory.CreateDirectory(targetDir);
 
