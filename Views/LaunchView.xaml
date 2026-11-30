@@ -115,8 +115,8 @@
                                                            TextTrimming="CharacterEllipsis" ToolTip="{Binding EnglishName}"/>
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0">
-                                                <TextBlock Text="{Binding Loader}" FontSize="10" Foreground="{StaticResource AccentBrush}"/>
-                                                <TextBlock Text="{Binding Version}" FontSize="10" Foreground="{StaticResource TextMutedBrush}"/>
+                                                <TextBlock Text="{Binding Loader}" FontSize="10" Foreground="{StaticResource AccentBrush}" TextAlignment="Right"/>
+                                                <TextBlock Text="{Binding Version}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" TextAlignment="Right"/>
                                             </StackPanel>
                                             <!-- 启用勾选框：取消勾选把文件移入当前目录的.disabled文件夹 -->
                                             <CheckBox Grid.Column="2" IsChecked="{Binding IsEnabled}" Style="{StaticResource AppCheckBoxStyle}"
