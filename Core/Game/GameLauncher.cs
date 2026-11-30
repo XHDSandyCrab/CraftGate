@@ -480,13 +480,13 @@ namespace CraftGate.Core.Game
                 EnsureChineseLanguage(gameDirToUse);
                 logCallback($"[隔离] 当前账户存档目录: {gameDirToUse}");
 
-                // 【间隔更新游戏配置文件】按设置里的间隔判断是否执行（皮肤资源包配置 + 网络同步）
+                // 【间隔清理本地缓存】按设置里的间隔判断是否执行（版本列表/加载器分析/模组光影缓存）
                 try
                 {
                     if (ConfigUpdateService.ShouldRunNow())
-                        await ConfigUpdateService.RunAsync(gameDirToUse, version, logCallback).ConfigureAwait(false);
+                        ConfigUpdateService.ClearCaches(logCallback);
                 }
-                catch (Exception ex) { logCallback("[配置更新] 跳过（" + ex.Message + "）"); }
+                catch (Exception ex) { logCallback("[缓存更新] 跳过（" + ex.Message + "）"); }
 
                 string skinPath = AccountService.CurrentAccount.SkinPath;
                 string capePath = AccountService.CurrentAccount.CapePath;

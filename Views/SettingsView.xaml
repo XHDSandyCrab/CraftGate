@@ -431,24 +431,147 @@
                             </CheckBox.Template>
                         </CheckBox>
                     </Grid>
-                    <!-- 2.6 配置文件间隔更新 -->
+                    <!-- 2.6 缓存自动更新（左侧说明 + 右侧"立即更新"按钮 + 卡片式上拉菜单） -->
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="配置文件更新" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock Text="缓存自动更新" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
                             <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap">
-                                <Run Text="按间隔自动更新游戏配置（皮肤资源包配置 + 网络同步），当前："/>
+                                <Run Text="按间隔清理本地缓存（版本列表 / 加载器分析 / 模组光影），当前："/>
                                 <Run Text="{Binding ConfigUpdateStatusText, Mode=OneWay}" Foreground="{StaticResource AccentBrush}"/>
                             </TextBlock>
                         </StackPanel>
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding ConfigIntervalOptions}" SelectedItem="{Binding ConfigIntervalDisplay}"
-                                  Style="{StaticResource ThemeComboBoxStyle}" Width="150" Height="38"/>
+                        <!-- 右侧：立即更新按钮 + 下拉箭头（照抄"关于与更新"的组合） -->
+                        <Grid Grid.Column="1" Width="200" Height="48">
+                            <Button Content="立即更新" Command="{Binding RunConfigUpdateNowCommand}"
+                                    Height="48" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE72C;"/>
+                            <ToggleButton x:Name="ConfigMenuBtn" IsChecked="{Binding IsConfigMenuOpen}"
+                                          HorizontalAlignment="Right" Width="48" Background="Transparent" BorderThickness="0" Cursor="Hand">
+                                <ToggleButton.Style>
+                                    <Style TargetType="ToggleButton">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ToggleButton">
+                                                    <Grid Background="Transparent">
+                                                        <Border Width="1" Background="#33000000" HorizontalAlignment="Left" Margin="0,10,0,10"/>
+                                                        <Path x:Name="Icon" Data="M 0,5 L 5,0 L 10,5" Stroke="#0E2419" StrokeThickness="2"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,2"
+                                                              RenderTransformOrigin="0.5,0.5">
+                                                            <Path.RenderTransform><RotateTransform Angle="0"/></Path.RenderTransform>
+                                                        </Path>
+                                                    </Grid>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsChecked" Value="True">
+                                                            <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                                                <DoubleAnimation Storyboard.TargetName="Icon" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" To="180" Duration="0:0:0.2"/>
+                                                            </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                                            <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                                                                <DoubleAnimation Storyboard.TargetName="Icon" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" To="0" Duration="0:0:0.2"/>
+                                                            </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ToggleButton.Style>
+                            </ToggleButton>
+                            <!-- 卡片式上拉菜单（照抄图7） -->
+                            <Popup x:Name="ConfigMenuPopup" PlacementTarget="{Binding ElementName=ConfigMenuBtn}"
+                                   Placement="Top" HorizontalOffset="-96" VerticalOffset="-8" StaysOpen="False"
+                                   AllowsTransparency="True" IsOpen="{Binding IsConfigMenuOpen, Mode=TwoWay}" PopupAnimation="None">
+                                <Border Background="#1E2025" BorderBrush="{StaticResource CardBorderBrush}"
+                                        BorderThickness="1" CornerRadius="8" Width="260" Padding="6" RenderTransformOrigin="0.5,1">
+                                    <Border.RenderTransform><TranslateTransform Y="20"/></Border.RenderTransform>
+                                    <Border.Effect><DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.5" Color="Black"/></Border.Effect>
+                                    <Border.Triggers>
+                                        <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                            <BeginStoryboard><Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.2"/>
+                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="20" To="0" Duration="0:0:0.25">
+                                                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard></BeginStoryboard>
+                                        </EventTrigger>
+                                    </Border.Triggers>
+                                    <StackPanel>
+                                        <!-- 6档：关闭/每次启动/每天/每周/每月/自定义天数 -->
+                                        <Button Command="{Binding SetConfigIntervalCommand}" CommandParameter="关闭" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,4" Cursor="Hand">
+                                            <Button.Template><ControlTemplate TargetType="Button">
+                                                <Border x:Name="Mi" Background="Transparent" CornerRadius="6" Padding="10,8">
+                                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                                        <StackPanel Grid.Column="1"><TextBlock Text="关闭" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="不自动清理缓存" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                                <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Mi" Property="Background" Value="#2D3036"/></Trigger></ControlTemplate.Triggers>
+                                            </ControlTemplate></Button.Template>
+                                        </Button>
+                                        <Button Command="{Binding SetConfigIntervalCommand}" CommandParameter="每次启动" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,4" Cursor="Hand">
+                                            <Button.Template><ControlTemplate TargetType="Button">
+                                                <Border x:Name="Mi" Background="Transparent" CornerRadius="6" Padding="10,8">
+                                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="&#xE768;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                                        <StackPanel Grid.Column="1"><TextBlock Text="每次启动" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="每次启动游戏时清理" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                                <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Mi" Property="Background" Value="#2D3036"/></Trigger></ControlTemplate.Triggers>
+                                            </ControlTemplate></Button.Template>
+                                        </Button>
+                                        <Button Command="{Binding SetConfigIntervalCommand}" CommandParameter="每天" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,4" Cursor="Hand">
+                                            <Button.Template><ControlTemplate TargetType="Button">
+                                                <Border x:Name="Mi" Background="Transparent" CornerRadius="6" Padding="10,8">
+                                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="&#xE823;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                                        <StackPanel Grid.Column="1"><TextBlock Text="每天" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="每隔一天自动清理" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                                <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Mi" Property="Background" Value="#2D3036"/></Trigger></ControlTemplate.Triggers>
+                                            </ControlTemplate></Button.Template>
+                                        </Button>
+                                        <Button Command="{Binding SetConfigIntervalCommand}" CommandParameter="每周" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,4" Cursor="Hand">
+                                            <Button.Template><ControlTemplate TargetType="Button">
+                                                <Border x:Name="Mi" Background="Transparent" CornerRadius="6" Padding="10,8">
+                                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="&#xE9D5;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                                        <StackPanel Grid.Column="1"><TextBlock Text="每周" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="每隔7天自动清理" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                                <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Mi" Property="Background" Value="#2D3036"/></Trigger></ControlTemplate.Triggers>
+                                            </ControlTemplate></Button.Template>
+                                        </Button>
+                                        <Button Command="{Binding SetConfigIntervalCommand}" CommandParameter="每月" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,4" Cursor="Hand">
+                                            <Button.Template><ControlTemplate TargetType="Button">
+                                                <Border x:Name="Mi" Background="Transparent" CornerRadius="6" Padding="10,8">
+                                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="&#xE787;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                                        <StackPanel Grid.Column="1"><TextBlock Text="每月" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="每隔30天自动清理" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                                <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Mi" Property="Background" Value="#2D3036"/></Trigger></ControlTemplate.Triggers>
+                                            </ControlTemplate></Button.Template>
+                                        </Button>
+                                        <Button Command="{Binding SetConfigIntervalCommand}" CommandParameter="自定义天数" Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand">
+                                            <Button.Template><ControlTemplate TargetType="Button">
+                                                <Border x:Name="Mi" Background="Transparent" CornerRadius="6" Padding="10,8">
+                                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="&#xE9E9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                                        <StackPanel Grid.Column="1"><TextBlock Text="自定义天数" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="自己指定间隔天数" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                                <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Mi" Property="Background" Value="#2D3036"/></Trigger></ControlTemplate.Triggers>
+                                            </ControlTemplate></Button.Template>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
+                        </Grid>
                     </Grid>
                     <!-- 自定义天数（仅custom时显示） -->
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8" VerticalAlignment="Center">
                         <StackPanel.Style>
                             <Style TargetType="StackPanel">
                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -463,14 +586,6 @@
                         <TextBox Text="{Binding ConfigCustomDays, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource AccentTextBoxStyle}"
                                  Width="70" Height="34" Padding="8,0" VerticalContentAlignment="Center"/>
                     </StackPanel>
-                    <!-- 网络同步URL -->
-                    <StackPanel Margin="0,0,0,10">
-                        <TextBlock Text="配置文件来源 URL（可选，留空则只更新本地配置）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                        <TextBox Text="{Binding ConfigUpdateUrl, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource AccentTextBoxStyle}"
-                                 Height="36" Padding="10,0" VerticalContentAlignment="Center"/>
-                    </StackPanel>
-                    <Button Content="立即更新" Command="{Binding RunConfigUpdateNowCommand}" HorizontalAlignment="Left"
-                            Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE72C;" Padding="12,10" MinWidth="120"/>
                         </StackPanel>
                     </Border>
                     <!-- 应用 子卡片 -->

@@ -481,6 +481,10 @@ namespace CraftGate.ViewModels
         }
         public string ConfigUpdateStatusText => CraftGate.Services.ConfigUpdateService.DescribeInterval();
         public ICommand RunConfigUpdateNowCommand { get; }
+        private bool _isConfigMenuOpen;
+        public bool IsConfigMenuOpen { get => _isConfigMenuOpen; set => Set(ref _isConfigMenuOpen, value); }
+        public ICommand ToggleConfigMenuCommand { get; }
+        public ICommand SetConfigIntervalCommand { get; }
 
         public ICommand CheckUpdateCommand { get; }
         public ICommand ToggleUpdateMenuCommand { get; }
@@ -748,25 +752,14 @@ namespace CraftGate.ViewModels
             });
 
             // 【立即更新游戏配置文件】手动触发一次，用当前选中的版本+账户目录
-            RunConfigUpdateNowCommand = new RelayCommand(async _ =>
+            RunConfigUpdateNowCommand = new RelayCommand(_ =>
             {
                 try
                 {
-                    string version = VersionChoices?.FirstOrDefault(v => v.IsSelected)?.Version;
-                    if (string.IsNullOrEmpty(version)) version = ConfigManager.Settings.IsolationExitVersion;
-                    if (string.IsNullOrEmpty(version))
-                    {
-                        if (Application.Current.MainWindow is MainWindow mwNoVer)
-                            mwNoVer.ShowToast("配置更新", "请先选择一个游戏版本", isDownload: true);
-                        return;
-                    }
-                    string gameDir = CraftGate.Services.PathManager.GetCurrentAccountGameDir(version);
-                    Directory.CreateDirectory(gameDir);
-                    string logText = await CraftGate.Services.ConfigUpdateService.RunAsync(gameDir, version, null);
+                    string logText = CraftGate.Services.ConfigUpdateService.ClearCaches(null);
                     OnPropertyChanged(nameof(ConfigUpdateStatusText));
                     if (Application.Current.MainWindow is MainWindow mwDone)
-                        mwDone.ShowToastSuccess("游戏配置文件已更新");
-                    // 写日志
+                        mwDone.ShowToastSuccess("本地缓存已清理");
                     if (!string.IsNullOrEmpty(logText))
                         System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_configupdate.log"),
                             DateTime.Now + "\n" + logText + "\n\n");
@@ -774,8 +767,19 @@ namespace CraftGate.ViewModels
                 catch (Exception ex)
                 {
                     if (Application.Current.MainWindow is MainWindow mwErr)
-                        mwErr.ShowToast("配置更新失败", ex.Message, isDownload: true);
+                        mwErr.ShowToast("缓存清理失败", ex.Message, isDownload: true);
                 }
+            });
+
+            ToggleConfigMenuCommand = new RelayCommand(_ => IsConfigMenuOpen = !IsConfigMenuOpen);
+            SetConfigIntervalCommand = new RelayCommand(param =>
+            {
+                string v = param as string;
+                if (string.IsNullOrEmpty(v)) return;
+                ConfigIntervalDisplay = v;
+                IsConfigMenuOpen = false;
+                if (Application.Current.MainWindow is MainWindow mwCfg)
+                    mwCfg.ShowToastSuccess("缓存更新间隔：" + ConfigUpdateStatusText);
             });
 
             CheckUpdateCommand = new RelayCommand(async _ =>

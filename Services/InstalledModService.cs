@@ -31,6 +31,21 @@ namespace CraftGate.Services
     /// <summary>扫描游戏 mods 文件夹，读取 mod 元数据并用翻译服务显示中文名。</summary>
     public static class InstalledModService
     {
+        /// <summary>去掉Minecraft颜色代码（§a、§l、§1 等），否则显示为乱码</summary>
+        private static string StripColorCodes(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return s;
+            return System.Text.RegularExpressions.Regex.Replace(s, "§.", "");
+        }
+
+        /// <summary>从资源包文件名提取版本，如 Bliss_v2.1.2_xxx → 2.1.2，BSL_v10.1.8 → 10.1.8</summary>
+        private static string ExtractVersionFromFileName(string fileName)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(fileName,
+                @"[vV]?(\d+\.\d+(?:\.\d+)?)");
+            return m.Success ? m.Groups[1].Value : "";
+        }
+
         /// <summary>
         /// 解析 pack.mcmeta 的 description：新版MC用JSON组件(字符串/数组/对象{text,color})，
         /// 直接ToString()会把原始JSON打出来。这里递归提取所有text拼成纯文本。
@@ -122,7 +137,7 @@ namespace CraftGate.Services
                 {
                     if (!seen.Add(Path.GetFileName(file))) continue;
                     string display = Path.GetFileNameWithoutExtension(file);
-                    string ver = "";
+                    string ver = ExtractVersionFromFileName(Path.GetFileName(file)); // 光影/资源包：从文件名提取版本
                     try
                     {
                         using (var zip = ZipFile.OpenRead(file))
@@ -133,10 +148,11 @@ namespace CraftGate.Services
                                 using (var reader = new StreamReader(mcmeta.Open()))
                                 {
                                     var json = JObject.Parse(reader.ReadToEnd());
-                                    var desc = ParsePackDescription(json["pack"]?["description"]);
-                if (!string.IsNullOrEmpty(desc)) display = desc.Replace("\r", " ").Replace("\n", " ").Trim();
-                var fmt = json["pack"]?["pack_format"]?.ToString();
-                                    if (!string.IsNullOrEmpty(fmt)) ver = "格式 " + fmt;
+                                    var desc = StripColorCodes(ParsePackDescription(json["pack"]?["description"]));
+                                    if (!string.IsNullOrEmpty(desc)) display = desc.Replace("\r", " ").Replace("\n", " ").Trim();
+                                    // 有pack_format的资源包/数据包用格式号；光影没有mcmeta，保留文件名提取的版本
+                                    var fmt = json["pack"]?["pack_format"]?.ToString();
+                                    if (!string.IsNullOrEmpty(fmt) && category != "shaders") ver = "格式 " + fmt;
                                 }
                             }
                         }
@@ -148,7 +164,8 @@ namespace CraftGate.Services
                         EnglishName = Path.GetFileNameWithoutExtension(file),
                         DisplayName = display,
                         Version = ver,
-                        Loader = category == "shaders" ? "光影" : category == "resourcepacks" ? "资源包" : "数据包",
+                        // 光影显示Iris（Fabric/Forge用Iris/OptiFine加载光影），其他显示类别名
+                        Loader = category == "shaders" ? "Iris" : category == "resourcepacks" ? "资源包" : "数据包",
                         FullPath = file,
                         IsEnabled = enabled
                     });
@@ -163,7 +180,7 @@ namespace CraftGate.Services
                     try
                     {
                         var json = JObject.Parse(File.ReadAllText(mcmeta));
-                        var desc = ParsePackDescription(json["pack"]?["description"]);
+                        var desc = StripColorCodes(ParsePackDescription(json["pack"]?["description"]));
                         if (!string.IsNullOrEmpty(desc)) display = desc.Replace("\r", " ").Replace("\n", " ").Trim();
                         var fmt = json["pack"]?["pack_format"]?.ToString();
                         if (!string.IsNullOrEmpty(fmt)) ver = "格式 " + fmt;
