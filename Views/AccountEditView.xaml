@@ -647,9 +647,19 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- 选择披风（样式与"选择皮肤"一致：灰底容器 + 两栏切换） -->
+                    <!-- 选择披风：离线账户不显示按钮，只显示提示 -->
                     <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
                             CornerRadius="12" Padding="24" Margin="0,20,0,0">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Visible"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCurrentlyMicrosoft}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
                         <StackPanel>
                             <Grid Margin="0,0,0,14">
                                 <TextBlock Text="选择披风" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
@@ -816,6 +826,23 @@
                                 </ItemsControl>
                             </StackPanel>
                         </StackPanel>
+                    </Border>
+
+                    <!-- 离线账户：披风区域只显示这一行提示，不显示任何按钮 -->
+                    <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                            CornerRadius="12" Padding="24" Margin="0,20,0,0">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCurrentlyMicrosoft}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="离线账户不支持皮肤" FontSize="14" Foreground="{StaticResource TextMutedBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Padding="0,8"/>
                     </Border>
 
                     <!-- 选择鞘翅（双tab：内置 / 鞘翅网站，样式和披风一致） -->

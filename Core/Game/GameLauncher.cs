@@ -495,24 +495,10 @@ namespace CraftGate.Core.Game
 
                 if (hasCustomSkin || hasCustomCape)
                 {
-                    // 【关键决策】Fabric/Forge/NeoForge 实例一律用 CustomSkinLoader：
-                    // 原版资源包的 cape.png 根本不会被 MC 读取（披风是Mojang账户签名下发的），
-                    // 只有 CSL 这种 mod 才能给本地玩家加载披风/鞘翅。CSL 支持到 26.3。
-                    // 纯原版(无mod)才用资源包方案（只能换皮肤，披风无解）。
-                    bool hasModLoader = version.Contains("fabric") || version.Contains("forge") || version.Contains("neoforge");
-                    if (hasModLoader)
+                    // 【统一换肤包方案】所有支持资源包的版本(1.19.3+)一律用内置换肤资源包，
+                    // 不再下载 CustomSkinLoader 等换肤模组（用户要求）。含 fabric/forge 等 mod 实例。
+                    if (SkinResourcePackService.UseResourcePack(version))
                     {
-                        if (fastLaunch)
-                            logCallback("[极速] 跳过换肤引擎网络检查（使用本地缓存）");
-                        else
-                            await EnsureCustomSkinLoaderAsync(gameDirToUse, version, logCallback).ConfigureAwait(false);
-                        await InjectLocalSkinAsync(gameDirToUse, playerName, skinPath, capePath, logCallback).ConfigureAwait(false);
-                        // 清理可能残留的旧资源包(皮肤已由CSL接管，避免两份皮肤打架)
-                        SkinResourcePackService.DisablePack(gameDirToUse, logCallback);
-                    }
-                    else if (SkinResourcePackService.UseResourcePack(version))
-                    {
-                        // 1.19.3+ 纯原版：内置换肤资源包（只能换皮肤；披风原版不支持）
                         SkinResourcePackService.EnsurePack(gameDirToUse, version,
                             skinPath, capePath, logCallback);
                         CleanupLegacySkinConfig(gameDirToUse);
