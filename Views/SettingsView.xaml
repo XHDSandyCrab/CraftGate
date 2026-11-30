@@ -441,7 +441,7 @@
                             <TextBlock Text="配置文件更新" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
                             <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap">
                                 <Run Text="按间隔自动更新游戏配置（皮肤资源包配置 + 网络同步），当前："/>
-                                <Run Text="{Binding ConfigUpdateStatusText}" Foreground="{StaticResource AccentBrush}"/>
+                                <Run Text="{Binding ConfigUpdateStatusText, Mode=OneWay}" Foreground="{StaticResource AccentBrush}"/>
                             </TextBlock>
                         </StackPanel>
                         <ComboBox Grid.Column="1" ItemsSource="{Binding ConfigIntervalOptions}" SelectedItem="{Binding ConfigIntervalDisplay}"
