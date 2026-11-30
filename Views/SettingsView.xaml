@@ -446,8 +446,8 @@
                         </StackPanel>
                         <!-- 右侧：立即更新按钮 + 下拉箭头（照抄"关于与更新"的组合） -->
                         <Grid Grid.Column="1" Width="200" Height="48">
-                            <Button Content="立即更新" Command="{Binding RunConfigUpdateNowCommand}"
-                                    Height="48" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE72C;"/>
+                            <controls:MorphProgressButton Text="立即更新" Command="{Binding RunConfigUpdateNowCommand}"
+                                                          Height="48"/>
                             <ToggleButton x:Name="ConfigMenuBtn" IsChecked="{Binding IsConfigMenuOpen}"
                                           HorizontalAlignment="Right" Width="48" Background="Transparent" BorderThickness="0" Cursor="Hand">
                                 <ToggleButton.Style>
