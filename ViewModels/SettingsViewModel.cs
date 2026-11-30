@@ -430,6 +430,58 @@ namespace CraftGate.ViewModels
         public ICommand ConfirmLaunchNameCommand { get; }
         public ICommand CancelLaunchNameCommand { get; }
 
+        // ===== 游戏配置文件间隔更新 =====
+        public string[] ConfigIntervalOptions => new[] { "关闭", "每次启动", "每天", "每周", "每月", "自定义天数" };
+        private string _configIntervalDisplay = "关闭";
+        public string ConfigIntervalDisplay
+        {
+            get
+            {
+                // 从设置里读内部值映射成中文显示
+                switch (ConfigManager.Settings.ConfigUpdateInterval)
+                {
+                    case "startup": return "每次启动";
+                    case "daily": return "每天";
+                    case "weekly": return "每周";
+                    case "monthly": return "每月";
+                    case "custom": return "自定义天数";
+                    default: return "关闭";
+                }
+            }
+            set
+            {
+                if (value == _configIntervalDisplay) return;
+                _configIntervalDisplay = value;
+                string internalVal = "off";
+                switch (value)
+                {
+                    case "每次启动": internalVal = "startup"; break;
+                    case "每天": internalVal = "daily"; break;
+                    case "每周": internalVal = "weekly"; break;
+                    case "每月": internalVal = "monthly"; break;
+                    case "自定义天数": internalVal = "custom"; break;
+                }
+                ConfigManager.Settings.ConfigUpdateInterval = internalVal;
+                ConfigManager.Save();
+                OnPropertyChanged(nameof(ConfigIntervalDisplay));
+                OnPropertyChanged(nameof(ConfigShowCustomDays));
+                OnPropertyChanged(nameof(ConfigUpdateStatusText));
+            }
+        }
+        public bool ConfigShowCustomDays => ConfigManager.Settings.ConfigUpdateInterval == "custom";
+        public int ConfigCustomDays
+        {
+            get => ConfigManager.Settings.ConfigUpdateCustomDays;
+            set { ConfigManager.Settings.ConfigUpdateCustomDays = value < 1 ? 1 : value; ConfigManager.Save(); OnPropertyChanged(nameof(ConfigCustomDays)); OnPropertyChanged(nameof(ConfigUpdateStatusText)); }
+        }
+        public string ConfigUpdateUrl
+        {
+            get => ConfigManager.Settings.ConfigUpdateUrl;
+            set { ConfigManager.Settings.ConfigUpdateUrl = value; ConfigManager.Save(); OnPropertyChanged(nameof(ConfigUpdateUrl)); }
+        }
+        public string ConfigUpdateStatusText => CraftGate.Services.ConfigUpdateService.DescribeInterval();
+        public ICommand RunConfigUpdateNowCommand { get; }
+
         public ICommand CheckUpdateCommand { get; }
         public ICommand ToggleUpdateMenuCommand { get; }
         public ICommand SetUpdateModeCommand { get; }
@@ -693,6 +745,37 @@ namespace CraftGate.ViewModels
                 string label = UpdateStatusText;
                 if (Application.Current.MainWindow is MainWindow mwMode)
                     mwMode.ShowToastSuccess("更新模式：" + label);
+            });
+
+            // 【立即更新游戏配置文件】手动触发一次，用当前选中的版本+账户目录
+            RunConfigUpdateNowCommand = new RelayCommand(async _ =>
+            {
+                try
+                {
+                    string version = VersionChoices?.FirstOrDefault(v => v.IsSelected)?.Version;
+                    if (string.IsNullOrEmpty(version)) version = ConfigManager.Settings.IsolationExitVersion;
+                    if (string.IsNullOrEmpty(version))
+                    {
+                        if (Application.Current.MainWindow is MainWindow mwNoVer)
+                            mwNoVer.ShowToast("配置更新", "请先选择一个游戏版本", isDownload: true);
+                        return;
+                    }
+                    string gameDir = CraftGate.Services.PathManager.GetCurrentAccountGameDir(version);
+                    Directory.CreateDirectory(gameDir);
+                    string logText = await CraftGate.Services.ConfigUpdateService.RunAsync(gameDir, version, null);
+                    OnPropertyChanged(nameof(ConfigUpdateStatusText));
+                    if (Application.Current.MainWindow is MainWindow mwDone)
+                        mwDone.ShowToastSuccess("游戏配置文件已更新");
+                    // 写日志
+                    if (!string.IsNullOrEmpty(logText))
+                        System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_configupdate.log"),
+                            DateTime.Now + "\n" + logText + "\n\n");
+                }
+                catch (Exception ex)
+                {
+                    if (Application.Current.MainWindow is MainWindow mwErr)
+                        mwErr.ShowToast("配置更新失败", ex.Message, isDownload: true);
+                }
             });
 
             CheckUpdateCommand = new RelayCommand(async _ =>

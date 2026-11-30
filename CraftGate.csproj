@@ -186,6 +186,7 @@
     <Compile Include="Helpers\EqualityConverter.cs" />
     <Compile Include="Helpers\StringEqualsConverter.cs" />
     <Compile Include="Helpers\ModernFolderDialog.cs" />
+    <Compile Include="Services\ConfigUpdateService.cs" />
     <Compile Include="Views\AboutView.xaml.cs">
       <DependentUpon>AboutView.xaml</DependentUpon>
     </Compile>

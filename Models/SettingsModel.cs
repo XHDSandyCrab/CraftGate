@@ -62,5 +62,15 @@ namespace CraftGate.Models
         public string DefaultLaunchOptionId { get; set; } = "normal";
         // 用户自定义启动项（设置页"新增启动项"创建，持久化）
         public List<CustomLaunchOption> CustomLaunchOptions { get; set; } = new List<CustomLaunchOption>();
+
+        // ===== 游戏配置文件间隔更新 =====
+        // 间隔档位：off=关闭 / startup=每次启动 / daily=每天 / weekly=每周 / monthly=每月 / custom=自定义天数
+        public string ConfigUpdateInterval { get; set; } = "off";
+        // 自定义间隔天数（ConfigUpdateInterval=custom 时生效）
+        public int ConfigUpdateCustomDays { get; set; } = 7;
+        // 从网络同步配置文件：源URL（可选，留空则只更新本地皮肤资源包配置）
+        public string ConfigUpdateUrl { get; set; } = "";
+        // 上次执行更新的时间（ISO字符串，空=从未）
+        public string ConfigUpdateLastRun { get; set; } = "";
     }
 }
