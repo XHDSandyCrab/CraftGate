@@ -89,6 +89,12 @@ namespace CraftGate.ViewModels
             {
                 if (Set(ref _selectedVersion, value))
                 {
+                    // 【记住版本】保存选中项，下次启动恢复（只在有效版本时保存）
+                    if (!string.IsNullOrEmpty(value) && value != "无可用版本")
+                    {
+                        ConfigManager.Settings.LastSelectedVersion = value;
+                        ConfigManager.Save();
+                    }
                     _ = RefreshAccountAsync();
                 }
             }
@@ -97,7 +103,15 @@ namespace CraftGate.ViewModels
         public LaunchOption SelectedLaunchOption
         {
             get => _selectedLaunchOption;
-            set => Set(ref _selectedLaunchOption, value);
+            set
+            {
+                if (Set(ref _selectedLaunchOption, value) && value != null)
+                {
+                    // 【记住启动项】保存选中项Id，下次启动恢复
+                    ConfigManager.Settings.DefaultLaunchOptionId = value.Id;
+                    ConfigManager.Save();
+                }
+            }
         }
 
         public ObservableCollection<string> AvailableVersions { get; } = new ObservableCollection<string>();
@@ -236,7 +250,11 @@ namespace CraftGate.ViewModels
                     using (var fs = new FileStream(capePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
                     {
                         var dec = BitmapDecoder.Create(fs, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
-                        var cf = new FormatConvertedBitmap(dec.Frames[0], PixelFormats.Bgra32, null, 0);
+                        var frame = dec.Frames[0];
+                        // 【高清预览】和皮肤一样把披风放大20倍(64x32→1280x640)，NearestNeighbor保持像素风，
+                        // 否则原始64x32贴在3D披风上会很糊。
+                        var scaled = SkinService.ScaleBitmapNearestNeighbor(frame, 20);
+                        var cf = new FormatConvertedBitmap(scaled, PixelFormats.Bgra32, null, 0);
                         cf.Freeze();
                         CapeImage = cf;
                     }
@@ -276,7 +294,12 @@ namespace CraftGate.ViewModels
             }
             if (AvailableVersions.Count > 0)
             {
-                if (!AvailableVersions.Contains(SelectedVersion)) SelectedVersion = AvailableVersions[0];
+                // 【恢复上次版本】优先用记住的版本（若仍存在），否则用当前/第一个
+                string last = ConfigManager.Settings.LastSelectedVersion;
+                string toSelect = !string.IsNullOrEmpty(last) && AvailableVersions.Contains(last)
+                    ? last
+                    : (AvailableVersions.Contains(SelectedVersion) ? SelectedVersion : AvailableVersions[0]);
+                if (SelectedVersion != toSelect) SelectedVersion = toSelect;
                 AddLog($"[版本] 已扫描到本地版本: {string.Join(", ", AvailableVersions)}");
             }
             else

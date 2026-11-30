@@ -59,7 +59,10 @@ namespace CraftGate.Models
         // 每个启动项是否在启动页显示（Id → 是否勾选显示）。没记录的项默认显示。
         public Dictionary<string, bool> LaunchOptionStates { get; set; } = new Dictionary<string, bool>();
         // 默认启动项 Id（启动游戏默认用哪个模式），空则用 "normal"
+        // 同时用于记住上次关闭时选的启动项
         public string DefaultLaunchOptionId { get; set; } = "normal";
+        // 上次关闭时选中的游戏版本（下次启动自动恢复）
+        public string LastSelectedVersion { get; set; } = "";
         // 用户自定义启动项（设置页"新增启动项"创建，持久化）
         public List<CustomLaunchOption> CustomLaunchOptions { get; set; } = new List<CustomLaunchOption>();
 
