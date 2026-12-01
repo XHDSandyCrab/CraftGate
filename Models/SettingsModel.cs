@@ -17,6 +17,9 @@ namespace CraftGate.Models
         public string GameMode { get; set; } = "survival"; // survival/creative/adventure/spectator
         public string Difficulty { get; set; } = "normal"; // peaceful/easy/normal/hard
         public string Biome { get; set; } = "";             // 群系（minecraft:plains 等，空=默认）
+        // 世界类型：noise(默认) / flat(超平坦) / large_biomes(巨型生物群系) / single(单一生物群系) / debug(调试模式)
+        public string WorldType { get; set; } = "noise";
+        public bool BonusChest { get; set; } = false;       // 奖励箱
         public bool Hardcore { get; set; } = false;
         public bool GenerateStructures { get; set; } = true;
     }

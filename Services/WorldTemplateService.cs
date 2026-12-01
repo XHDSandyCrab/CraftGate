@@ -114,6 +114,90 @@ namespace CraftGate.Services
             }
         }
 
+        /// <summary>
+        /// 写入世界类型/群系/奖励箱/生成结构到 world_gen_settings.dat。
+        /// worldType: noise / flat / large_biomes / single / debug。
+        /// single 时把 overworld 的 biome_source 改成 minecraft:fixed + biome。
+        /// </summary>
+        private static void ApplyWorldGenSettings(string worldPath, string worldType, string biome, bool bonusChest, bool generateStructures)
+        {
+            try
+            {
+                string genPath = Path.Combine(worldPath, "data", "minecraft", "world_gen_settings.dat");
+                if (!File.Exists(genPath))
+                    genPath = Path.Combine(worldPath, "data", "world_gen_settings.dat");
+                if (!File.Exists(genPath)) return;
+
+                var genFile = new NbtFile();
+                genFile.LoadFromFile(genPath);
+                var root = genFile.RootTag;
+                if (root == null) return;
+
+                root.Remove("bonus_chest");
+                root.Add(new NbtByte("bonus_chest", (byte)(bonusChest ? 1 : 0)));
+                root.Remove("generate_structures");
+                root.Add(new NbtByte("generate_structures", (byte)(generateStructures ? 1 : 0)));
+
+                var dims = root.Get<NbtCompound>("dimensions");
+                var overworld = dims?.Get<NbtCompound>("minecraft:overworld");
+                var generator = overworld?.Get<NbtCompound>("generator");
+                if (generator != null)
+                {
+                    string type = worldType ?? "noise";
+                    if (type == "flat" || type == "debug")
+                    {
+                        // 超平坦 / 调试：直接改 generator.type
+                        var typeTag = generator.Get<NbtString>("type");
+                        if (typeTag != null) typeTag.Value = type == "flat" ? "minecraft:flat" : "minecraft:debug";
+                    }
+                    else
+                    {
+                        // noise 系列：改 settings.biome_source
+                        var settings = generator.Get<NbtCompound>("settings");
+                        if (settings != null)
+                        {
+                            var biomeSource = settings.Get<NbtCompound>("biome_source");
+                            if (biomeSource == null) { biomeSource = new NbtCompound("biome_source"); settings.Add(biomeSource); }
+                            if (type == "large_biomes")
+                            {
+                                var preset = biomeSource.Get<NbtString>("preset");
+                                if (preset != null) preset.Value = "minecraft:large_biomes";
+                                else biomeSource.Add(new NbtString("preset", "minecraft:large_biomes"));
+                                var bt = biomeSource.Get<NbtString>("type");
+                                if (bt != null) bt.Value = "minecraft:multi_noise";
+                            }
+                            else if (type == "single" && !string.IsNullOrWhiteSpace(biome))
+                            {
+                                // 单一生物群系：type=minecraft:fixed, biome=<群系ID>
+                                biomeSource.Remove("preset");
+                                var bt = biomeSource.Get<NbtString>("type");
+                                if (bt != null) bt.Value = "minecraft:fixed";
+                                else biomeSource.Add(new NbtString("type", "minecraft:fixed"));
+                                biomeSource.Remove("biome");
+                                biomeSource.Add(new NbtString("biome", biome.StartsWith("minecraft:") ? biome : "minecraft:" + biome));
+                            }
+                            else
+                            {
+                                // 默认：原版多噪声群系
+                                var preset = biomeSource.Get<NbtString>("preset");
+                                if (preset != null) preset.Value = "minecraft:overworld";
+                                var bt = biomeSource.Get<NbtString>("type");
+                                if (bt != null) bt.Value = "minecraft:multi_noise";
+                            }
+                        }
+                    }
+                }
+                genFile.SaveToFile(genPath, NbtCompression.GZip);
+                try { System.IO.File.AppendAllText(Path.Combine(Path.GetTempPath(), "CraftGate_world.log"),
+                    $"{DateTime.Now:HH:mm:ss} 世界设置: type={worldType}, biome={biome}, bonus={bonusChest}, structures={generateStructures}\n"); } catch { }
+            }
+            catch (Exception ex)
+            {
+                try { System.IO.File.AppendAllText(Path.Combine(Path.GetTempPath(), "CraftGate_world.log"),
+                    $"{DateTime.Now:HH:mm:ss} 世界设置写入失败: {ex.Message}\n"); } catch { }
+            }
+        }
+
         /// <summary>字节级强制写 world_gen_settings.dat 的 seed（NBT TAG_Long: [type=04][len=2][name=seed][value=8字节大端]）</summary>
         private static void ForceSetSeedBytes(string path, long seed)
         {
@@ -420,7 +504,8 @@ namespace CraftGate.Services
             }
         }
 
-        public static string CreateQuickPlayWorld(string version, string savesDir, string worldName, string userSeed, int gameType, bool hardcore, string generator)
+        public static string CreateQuickPlayWorld(string version, string savesDir, string worldName, string userSeed, int gameType, bool hardcore,
+            string generator, string worldType = "noise", string biome = "", bool bonusChest = false, bool generateStructures = true)
         {
             try
             {
@@ -532,6 +617,8 @@ namespace CraftGate.Services
                 ForceSetGameType(newLevelDat, gameType);
                 // 新版MC：把随机seed写进 world_gen_settings.dat
                 ApplySeedToWorldGenSettings(newWorldPath, finalSeed, version);
+                // 【世界生成设置】世界类型/群系/奖励箱/生成结构（单一生物群系时biome生效）
+                ApplyWorldGenSettings(newWorldPath, worldType, biome, bonusChest, generateStructures);
                 // 【字节级兜底】fNbt的GameType修改在新版26.x模板上有时不生效，
                 // 直接改NBT字节确保游戏模式正确（否则生存启动进去还是创造）
                 ForceSetGameType(newLevelDat, gameType);

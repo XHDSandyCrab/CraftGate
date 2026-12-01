@@ -419,12 +419,42 @@ namespace CraftGate.ViewModels
         public bool NewWorldHardcore { get => _newWorldHardcore; set => Set(ref _newWorldHardcore, value); }
         private bool _newWorldStructures = true;
         public bool NewWorldStructures { get => _newWorldStructures; set => Set(ref _newWorldStructures, value); }
+        private string _newWorldType = "默认";
+        public string NewWorldType
+        {
+            get => _newWorldType;
+            set { Set(ref _newWorldType, value); OnPropertyChanged(nameof(IsSingleBiome)); }
+        }
+        private bool _newWorldBonusChest;
+        public bool NewWorldBonusChest { get => _newWorldBonusChest; set => Set(ref _newWorldBonusChest, value); }
         // 命名弹窗（复用皮肤命名样式）
         private bool _isLaunchNameModalOpen;
         public bool IsLaunchNameModalOpen { get => _isLaunchNameModalOpen; set => Set(ref _isLaunchNameModalOpen, value); }
         // 世界模板下拉选项（中文显示，创建时映射成内部值）
         public string[] GameModeOptions => new[] { "生存", "创造", "冒险", "旁观" };
         public string[] DifficultyOptions => new[] { "和平", "简单", "普通", "困难" };
+        public string[] WorldTypeOptions => new[] { "默认", "超平坦", "巨型生物群系", "单一生物群系（自定义）", "调试模式" };
+        // 群系中文名→内部ID（MC minecraft:xxx）
+        public static readonly System.Collections.Generic.Dictionary<string, string> BiomeMap =
+            new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "平原", "minecraft:plains" }, { "森林", "minecraft:forest" }, { "热带草原", "minecraft:savanna" },
+                { "沙漠", "minecraft:desert" }, { "针叶林", "minecraft:taiga" }, { "雪原", "minecraft:snowy_plains" },
+                { "沼泽", "minecraft:swamp" }, { "丛林", "minecraft:jungle" }, { "恶地", "minecraft:badlands" },
+                { "红树沼泽", "minecraft:mangrove_swamp" }, { "樱花林", "minecraft:cherry_grove" }, { "蘑菇岛", "minecraft:mushroom_fields" },
+                { "裸岩山峰", "minecraft:stony_peaks" }, { "积雪山峰", "minecraft:snowy_peaks" }, { "风蚀恶地", "minecraft:eroded_badlands" },
+                { "末地", "minecraft:the_end" }, { "末地高地", "minecraft:end_highlands" }, { "末地荒地", "minecraft:end_barrens" },
+                { "末地内陆", "minecraft:midlands" }, { "末地小型岛屿", "minecraft:small_end_islands" },
+                { "暖水海洋", "minecraft:warm_ocean" }, { "温水海洋", "minecraft:lukewarm_ocean" }, { "海洋", "minecraft:ocean" },
+                { "冷水海洋", "minecraft:cold_ocean" }, { "冻洋", "minecraft:frozen_ocean" }, { "深海", "minecraft:deep_ocean" },
+                { "河流", "minecraft:river" }, { "海滩", "minecraft:beach" }, { "石岸", "minecraft:stony_shore" },
+                { "草甸", "minecraft:meadow" }, { "桦木森林", "minecraft:birch_forest" }, { "黑森林", "minecraft:dark_forest" },
+                { "苍白之园", "minecraft:pale_garden" }, { "绯红森林", "minecraft:crimson_forest" }, { "诡异森林", "minecraft:warped_forest" },
+                { "灵魂沙峡谷", "minecraft:soul_sand_valley" }, { "玄武岩三角洲", "minecraft:basalt_deltas" }
+            };
+        public string[] BiomeOptions => new[] { "" }.Concat(BiomeMap.Keys).ToArray();
+        // 只有选了"单一生物群系（自定义）"才激活群系列表
+        public bool IsSingleBiome => NewWorldType == "单一生物群系（自定义）";
         private string _newLaunchName = "我的启动项";
         public string NewLaunchName { get => _newLaunchName; set => Set(ref _newLaunchName, value); }
         public ICommand ConfirmLaunchNameCommand { get; }
@@ -664,7 +694,7 @@ namespace CraftGate.ViewModels
                 NewLaunchCommand = "";
                 NewLaunchUseBaseTemplate = true;
                 NewWorldSeed = ""; NewWorldGameMode = "生存"; NewWorldDifficulty = "普通";
-                NewWorldBiome = ""; NewWorldHardcore = false; NewWorldStructures = true;
+                NewWorldBiome = ""; NewWorldType = "默认"; NewWorldBonusChest = false; NewWorldHardcore = false; NewWorldStructures = true;
                 IsAddLaunchPageOpen = true;
             });
             CloseAddLaunchPageCommand = new RelayCommand(_ => { IsAddLaunchPageOpen = false; IsLaunchNameModalOpen = false; });
@@ -703,6 +733,13 @@ namespace CraftGate.ViewModels
                                : NewWorldGameMode == "旁观" ? "spectator" : "survival";
                 string diffVal = NewWorldDifficulty == "和平" ? "peaceful" : NewWorldDifficulty == "简单" ? "easy"
                                : NewWorldDifficulty == "困难" ? "hard" : "normal";
+                // 世界类型中文→内部值
+                string worldTypeVal = NewWorldType == "超平坦" ? "flat" : NewWorldType == "巨型生物群系" ? "large_biomes"
+                                    : NewWorldType == "单一生物群系（自定义）" ? "single" : NewWorldType == "调试模式" ? "debug" : "noise";
+                // 群系中文→minecraft:ID
+                string biomeVal = "";
+                if (!string.IsNullOrWhiteSpace(NewWorldBiome))
+                    biomeVal = BiomeMap.TryGetValue(NewWorldBiome.Trim(), out var id) ? id : NewWorldBiome.Trim();
                 var opt = new CraftGate.Models.CustomLaunchOption
                 {
                     Id = "custom_" + Guid.NewGuid().ToString("N").Substring(0, 8),
@@ -714,7 +751,9 @@ namespace CraftGate.ViewModels
                     WorldSeed = NewWorldSeed?.Trim() ?? "",
                     GameMode = modeVal,
                     Difficulty = diffVal,
-                    Biome = NewWorldBiome?.Trim() ?? "",
+                    Biome = biomeVal,
+                    WorldType = worldTypeVal,
+                    BonusChest = NewWorldBonusChest,
                     Hardcore = NewWorldHardcore,
                     GenerateStructures = NewWorldStructures
                 };

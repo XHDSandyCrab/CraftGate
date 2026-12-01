@@ -427,14 +427,19 @@ namespace CraftGate.ViewModels
 
                 // 自定义世界模板：读取seed/模式/困难度/群系配置
                 int gameType = 0; bool hardcore = false; string userSeed = "";
+                string worldType = "noise", biome = ""; bool bonusChest = false, genStructures = true;
                 if (customCfg != null && customCfg.Mode == "world")
                 {
                     userSeed = customCfg.WorldSeed ?? "";
                     hardcore = customCfg.Hardcore;
+                    worldType = string.IsNullOrEmpty(customCfg.WorldType) ? "noise" : customCfg.WorldType;
+                    biome = customCfg.Biome ?? "";
+                    bonusChest = customCfg.BonusChest;
+                    genStructures = customCfg.GenerateStructures;
                     gameType = customCfg.GameMode == "creative" ? 1
                              : customCfg.GameMode == "adventure" ? 2
                              : customCfg.GameMode == "spectator" ? 3 : 0;
-                    AddLog($"[世界] 自定义模板: 模式={customCfg.GameMode}, 难度={customCfg.Difficulty}, 群系={customCfg.Biome}, 种子={userSeed}");
+                    AddLog($"[世界] 自定义模板: 模式={customCfg.GameMode}, 难度={customCfg.Difficulty}, 世界类型={worldType}, 群系={biome}, 种子={userSeed}");
                 }
 
                 string result = WorldTemplateService.CreateQuickPlayWorld(
@@ -444,7 +449,11 @@ namespace CraftGate.ViewModels
                     userSeed: userSeed,
                     gameType: gameType,
                     hardcore: hardcore,
-                    generator: "minecraft:noise"
+                    generator: "minecraft:noise",
+                    worldType: worldType,
+                    biome: biome,
+                    bonusChest: bonusChest,
+                    generateStructures: genStructures
                 );
 
                 if (result != null)

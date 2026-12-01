@@ -241,16 +241,16 @@
                                     </StackPanel>
                                 </Border>
                             </Grid>
-                            <!-- 第2排：群系 / 种子 -->
+                            <!-- 第2排：世界类型 / 种子 -->
                             <Grid Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <!-- 群系卡 -->
+                                <!-- 世界类型卡 -->
                                 <Border Grid.Column="0" Background="#141820" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
                                         Padding="14" Margin="0,0,6,0" helpers:BorderTraceBehavior.Enabled="True">
                                     <StackPanel>
-                                        <TextBlock Text="群系（留空默认）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
-                                        <TextBox Text="{Binding NewWorldBiome, UpdateSourceTrigger=PropertyChanged}"
-                                                 Style="{StaticResource PlainTextBoxStyle}" Height="36" Padding="10,6"/>
+                                        <TextBlock Text="世界类型" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                        <ComboBox ItemsSource="{Binding WorldTypeOptions}" SelectedItem="{Binding NewWorldType}"
+                                                  Style="{StaticResource CfgComboBoxStyle}" Height="36"/>
                                     </StackPanel>
                                 </Border>
                                 <!-- 种子卡 -->
@@ -261,6 +261,51 @@
                                         <TextBox Text="{Binding NewWorldSeed, UpdateSourceTrigger=PropertyChanged}"
                                                  Style="{StaticResource PlainTextBoxStyle}" Height="36" Padding="10,6"/>
                                     </StackPanel>
+                                </Border>
+                            </Grid>
+                            <!-- 第3排：群系（仅单一生物群系激活）/ 奖励箱 -->
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <!-- 群系卡：选"单一生物群系（自定义）"才可点 -->
+                                <Border Grid.Column="0" Background="#141820" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
+                                        Padding="14" Margin="0,0,6,0" helpers:BorderTraceBehavior.Enabled="True">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Opacity" Value="1"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSingleBiome}" Value="False"><Setter Property="Opacity" Value="0.45"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel>
+                                        <TextBlock Text="群系" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                        <ComboBox ItemsSource="{Binding BiomeOptions}" SelectedItem="{Binding NewWorldBiome}"
+                                                  IsEnabled="{Binding IsSingleBiome}" Style="{StaticResource CfgComboBoxStyle}" Height="36"/>
+                                    </StackPanel>
+                                </Border>
+                                <!-- 奖励箱卡 -->
+                                <Border Grid.Column="1" Background="#141820" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
+                                        Padding="14" Margin="6,0,0,0" Cursor="Hand" helpers:BorderTraceBehavior.Enabled="True"
+                                        MouseLeftButtonUp="BonusChest_MouseLeftButtonUp">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding NewWorldBonusChest}" Value="True">
+                                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                    <Setter Property="Background" Value="#203DDC84"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="奖励箱" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="出生点附带一个补给箱" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" IsChecked="{Binding NewWorldBonusChest}" Style="{StaticResource AppCheckBoxStyle}"
+                                                  HorizontalAlignment="Right" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                    </Grid>
                                 </Border>
                             </Grid>
                             <!-- 极限模式 / 生成建筑：勾选卡片（效果2） -->

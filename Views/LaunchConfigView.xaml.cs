@@ -31,5 +31,8 @@ namespace CraftGate.Views
 
         private void Structures_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
             => _vm.NewWorldStructures = !_vm.NewWorldStructures;
+
+        private void BonusChest_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+            => _vm.NewWorldBonusChest = !_vm.NewWorldBonusChest;
     }
 }
