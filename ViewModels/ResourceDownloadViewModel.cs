@@ -521,10 +521,15 @@ namespace CraftGate.ViewModels
 
             string gameDir = PathManager.GetCurrentAccountGameDir(versionForDir);
 
-            // 【按用户下载时选的分类】决定子目录——不按Modrinth的project_type。
-            // 例：Terralith在Modrinth注册为mod，但用户从"数据包"tab下载，就应放datapacks/。
-            // _selectedType 是搜索/下载时用户选的tab(mod/shader/datapack/resourcepack/modpack)。
-            string type = string.IsNullOrEmpty(_selectedType) ? project.ProjectType : _selectedType;
+            // 【决定子目录】2026-12-04修复：资源自身类型优先，tab兜底。
+            // 之前一律按_selectedType(tab)，导致JJThunder这种"Modrinth注册为datapack"
+            // 的资源若从mod tab搜到，被当成mod放进mods/→游戏里没反应。
+            // 规则：资源自身是 datapack/shader/resourcepack/modpack 这类明确类型 → 用它；
+            //       自身是 mod(通用)时 → 听tab的(Terralith从数据包tab下载就放datapacks/)。
+            string own = NormalizeType(project.ProjectType);
+            string tab = NormalizeType(_selectedType);
+            bool ownSpecific = own == "datapack" || own == "shader" || own == "resourcepack" || own == "modpack";
+            string type = ownSpecific ? own : (string.IsNullOrEmpty(tab) ? "mod" : tab);
             string sub = "mods";
             if (type == "shader") sub = "shaderpacks";
             else if (type == "datapack") sub = "datapacks";
@@ -653,6 +658,19 @@ namespace CraftGate.ViewModels
             if (string.IsNullOrEmpty(filter)) return true;
             if (string.Equals(gameVersion, filter, StringComparison.OrdinalIgnoreCase)) return true;
             return gameVersion.StartsWith(filter + ".", StringComparison.OrdinalIgnoreCase);
+        }
+
+        // 类型规范化：Modrinth的project_type可能是"shader"/"resourcepack"/"datapack"/"mod"/"modpack"
+        private static string NormalizeType(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return "";
+            string s = raw.Trim().ToLowerInvariant();
+            if (s.Contains("shader")) return "shader";
+            if (s.Contains("datapack") || s == "data_pack") return "datapack";
+            if (s.Contains("resourcepack") || s == "resource_pack") return "resourcepack";
+            if (s.Contains("modpack")) return "modpack";
+            if (s.Contains("mod")) return "mod";
+            return s;
         }
 
         private Version ParseVersion(string version)
