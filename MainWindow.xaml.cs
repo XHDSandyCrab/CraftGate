@@ -596,23 +596,28 @@ namespace CraftGate
                 {
                     // 阶段2：缩回到新图标
                     var shrinkH = new DoubleAnimation(48, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease };
-                    var shrinkMargin = new ThicknessAnimation(new Thickness(0, pNew.Y, 0, 0), TimeSpan.FromMilliseconds(220)) { EasingFunction = ease };
-                    shrinkMargin.Completed += (s2, e2) => _navAnimating = false;
+                    var shrinkTop = new DoubleAnimation(pNew.Y, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease };
+                    shrinkTop.Completed += (s2, e2) => _navAnimating = false;
                     NavIndicator.BeginAnimation(Border.HeightProperty, shrinkH);
-                    NavIndicator.BeginAnimation(FrameworkElement.MarginProperty, shrinkMargin);
+                    NavIndicator.BeginAnimation(Canvas.TopProperty, shrinkTop);
+                    NavIndicator.BeginAnimation(Canvas.LeftProperty,
+                        new DoubleAnimation(pNew.X, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
                 };
                 NavIndicator.BeginAnimation(Border.HeightProperty, growH);
-                NavIndicator.BeginAnimation(FrameworkElement.MarginProperty,
-                    new ThicknessAnimation(new Thickness(0, spanTop, 0, 0), TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
+                NavIndicator.BeginAnimation(Canvas.TopProperty,
+                    new DoubleAnimation(spanTop, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
+                NavIndicator.BeginAnimation(Canvas.LeftProperty,
+                    new DoubleAnimation(pOld.X, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
             }
         }
 
-        /// <summary>计算某个导航按钮相对于 NavItemsPanel 的位置。</summary>
+        /// <summary>计算某个导航按钮相对于 NavIndicatorCanvas 的位置。</summary>
         private Point NavPos(RadioButton rb)
         {
             try
             {
-                var pt = rb.TransformToVisual(NavItemsPanel).Transform(new Point(0, 0));
+                // 相对Canvas定位（Canvas和StackPanel都在Grid里Center对齐）
+                var pt = rb.TransformToVisual(NavIndicatorCanvas).Transform(new Point(0, 0));
                 return pt;
             }
             catch { return new Point(0, 0); }
@@ -639,8 +644,8 @@ namespace CraftGate
             NavIndicator.BeginAnimation(Border.HeightProperty, new DoubleAnimation(h, dur) { EasingFunction = ease });
             NavIndicator.BeginAnimation(Border.CornerRadiusProperty,
                 new CornerRadiusAnimation(new CornerRadius(radius), dur) { EasingFunction = ease });
-            NavIndicator.BeginAnimation(FrameworkElement.MarginProperty,
-                new ThicknessAnimation(new Thickness(0, p.Y, 0, 0), dur) { EasingFunction = ease });
+            NavIndicator.BeginAnimation(Canvas.TopProperty, new DoubleAnimation(p.Y, dur) { EasingFunction = ease });
+            NavIndicator.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(p.X, dur) { EasingFunction = ease });
         }
 
         private void ShowPage(string tag)

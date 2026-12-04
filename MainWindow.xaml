@@ -57,12 +57,15 @@
 
                         <!-- 折叠/展开导航：NavIndicator 是滑动高亮框（折叠时圆形，展开时圆角5px矩形） -->
                         <Grid Grid.Row="1" Margin="0,20,0,0">
-                            <StackPanel x:Name="NavItemsPanel" HorizontalAlignment="Center">
-                                <!-- 滑动高亮框：绝对定位在图标背后，Z序在按钮之下 -->
+                            <!-- 滑动高亮框：放在独立Canvas里绝对定位（不能放StackPanel里，否则会占一个槽位导致错位） -->
+                            <Canvas x:Name="NavIndicatorCanvas" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Top"
+                                    Width="160" Height="340" Panel.ZIndex="0">
                                 <Border x:Name="NavIndicator" Height="48" Width="48" CornerRadius="24"
-                                        Background="#1F3DDC84" HorizontalAlignment="Left" VerticalAlignment="Top"
-                                        IsHitTestVisible="False" Margin="0,0,0,0"/>
+                                        Background="#1F3DDC84" Canvas.Left="0" Canvas.Top="0"
+                                        IsHitTestVisible="False"/>
+                            </Canvas>
 
+                            <StackPanel x:Name="NavItemsPanel" HorizontalAlignment="Center" Panel.ZIndex="1">
                                 <RadioButton x:Name="NavLaunch" GroupName="Nav" Style="{StaticResource NavButtonStyle2}" Tag="launch" IsChecked="True" Checked="Nav_Checked">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE768;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Width="24" TextAlignment="Center" VerticalAlignment="Center"/>
