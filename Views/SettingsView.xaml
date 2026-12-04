@@ -1136,7 +1136,7 @@
                                    VerticalAlignment="Center"/>
                     </StackPanel>
                     <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="22" Margin="0,0,0,24">
-                        <Run Text="确定要删除启动项「"/><Run Text="{Binding DeleteLaunchConfirmText}" Foreground="{StaticResource AccentBrush}" FontWeight="Bold"/><Run Text="」吗？"/>
+                        <Run Text="确定要删除启动项「"/><Run Text="{Binding DeleteLaunchConfirmText, Mode=OneWay}" Foreground="{StaticResource AccentBrush}" FontWeight="Bold"/><Run Text="」吗？"/>
                         <LineBreak/><Run Text="删除后无法恢复。"/>
                     </TextBlock>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
