@@ -59,8 +59,10 @@ namespace CraftGate.Services
             var result = new UpdateResult();
             try
             {
-                // GitHub API 必须带 User-Agent，否则 403；缓存 1 天避免频繁请求
-                string json = await HttpService.GetStringCachedAsync(ReleaseApi, 1);
+                // 2026-12-04修复：检查更新必须实时请求，不能用缓存。
+                // 之前缓存1天导致：Release刚发布后用户点检查更新，读到的还是昨天"无新版本"的旧缓存，
+                // 明明有v0.0.2.2却显示"已是最新版本v0.0.2.1"。用户主动检查=期望最新结果。
+                string json = await HttpService.GetStringAsync(ReleaseApi);
                 if (string.IsNullOrWhiteSpace(json))
                 {
                     result.Error = "无法连接更新服务器";
