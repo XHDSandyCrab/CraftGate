@@ -471,15 +471,15 @@ namespace CraftGate.ViewModels
             if (project.ProjectType == "modpack")
                 return Path.Combine(PathManager.LauncherDir, "Downloads", "Modpacks");
 
-            // 【按用户点击的版本项】决定安装目录：
-            // 优先用用户点击版本的MC版本+加载器(主模组/依赖统一)，
-            // 没有则用当前实例版本；绝不用依赖自己版本猜(那会把依赖装到1.20.1)。
-            // 优先级：用户在版本页点的筛选标签(26.2)> 点击版本项的MC版本 > 当前实例版本
-            string wantedMc = !string.IsNullOrEmpty(_versionPageFilter) ? _versionPageFilter
-                            : !string.IsNullOrEmpty(_downloadTargetMc) ? _downloadTargetMc
-                            : !string.IsNullOrEmpty(_currentMcVersion) ? _currentMcVersion : "";
-            string wantedLoader = !string.IsNullOrEmpty(_downloadTargetLoader) ? _downloadTargetLoader
-                                : "";
+            // 【安装目录锁定当前实例】2026-12-04修复：
+            // 之前优先用"用户点击版本的MC版本"(如26.1.2)，但当前实例是26.1，
+            // 前缀匹配失败后弹文件夹选择器，用户误选26.1目录→装进不兼容的模组→Fabric崩溃。
+            // 主模组和依赖统一装到"当前正在查看的实例"，不再按各自game_version乱找目录。
+            string wantedMc = !string.IsNullOrEmpty(_currentMcVersion) ? _currentMcVersion
+                            : !string.IsNullOrEmpty(_versionPageFilter) ? _versionPageFilter
+                            : !string.IsNullOrEmpty(_downloadTargetMc) ? _downloadTargetMc : "";
+            string wantedLoader = !string.IsNullOrEmpty(_currentLoader) ? _currentLoader
+                                : !string.IsNullOrEmpty(_downloadTargetLoader) ? _downloadTargetLoader : "";
 
             string versionForDir = null;
             if (ConfigManager.Settings.EnableVersionIsolation)
@@ -693,6 +693,22 @@ namespace CraftGate.ViewModels
             _downloadTargetMc = version.GameVersions?.FirstOrDefault() ?? "";
             _downloadTargetLoader = version.Loaders?.FirstOrDefault() ?? "";
             DbgLog($"  用户选中版本目标: MC={_downloadTargetMc} loader={_downloadTargetLoader} ver={version.VersionNumber}");
+
+            // 【兼容性硬校验】2026-12-04：点击的版本若不支持当前实例MC版本，明确警告并阻止，
+            // 避免把26.1.2的模组误装进26.1实例导致Fabric启动崩溃。
+            // 注意：game_versions 里只要精确包含当前实例版本才算兼容（26.1.2 ≠ 26.1）。
+            if (!string.IsNullOrEmpty(_currentMcVersion) && version.GameVersions != null && version.GameVersions.Count > 0)
+            {
+                bool supportsCurrent = version.GameVersions.Any(gv =>
+                    string.Equals(gv, _currentMcVersion, StringComparison.OrdinalIgnoreCase));
+                if (!supportsCurrent)
+                {
+                    string versions = string.Join(", ", version.GameVersions.Take(8));
+                    StatusText = $"⚠ 该版本 ({version.VersionNumber}) 不支持当前实例 MC {_currentMcVersion}（它支持: {versions}）。请切换实例或选择兼容版本，强行安装会导致启动崩溃。";
+                    DbgLog($"  [阻止] 版本不支持当前实例: {version.VersionNumber} 支持[{versions}] 当前={_currentMcVersion}");
+                    return; // 不加入下载列表，阻止误装
+                }
+            }
 
             // 已安装则默认不勾选（隐藏勾选框、标记已下载）
             bool mainInstalled = _installedModNames.Contains(NormalizeModName(_selectedProjectForDownload.Title));
