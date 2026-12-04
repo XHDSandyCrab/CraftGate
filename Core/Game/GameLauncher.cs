@@ -7,6 +7,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using CraftGate.Services;
 using Newtonsoft.Json.Linq;
@@ -647,12 +648,61 @@ namespace CraftGate.Core.Game
                 string capturedModsDir = modsDir;
                 string capturedModsDisabled = modsDirDisabled;
 
+                // 【监控游戏内手动新建世界】natives/ 下出现 mcworld-<数字> = MC 正在创建世界。
+                // 记下这次启动期间出现过 mcworld，退出后给 saves/ 里新增的世界自动应用资源包。
+                string capturedSavesDir = Path.Combine(gameDirToUse, "saves");
+                string capturedNativesDir = nativesDir;
+                string capturedVersion = version;
+                bool sawMcWorld = false;
+
                 _ = Task.Run(() =>
                 {
+                    // 后台轮询：游戏运行期间盯着 natives/ 的 mcworld-xxx
+                    var watchCts = new System.Threading.CancellationTokenSource();
+                    var watcher = Task.Run(() =>
+                    {
+                        while (!watchCts.IsCancellationRequested)
+                        {
+                            try
+                            {
+                                if (Directory.Exists(capturedNativesDir) &&
+                                    Directory.GetDirectories(capturedNativesDir, "mcworld-*").Length > 0)
+                                    sawMcWorld = true;
+                            }
+                            catch { }
+                            Thread.Sleep(800);
+                        }
+                    });
+
                     try { process.WaitForExit(); }
                     catch { }
                     finally
                     {
+                        watchCts.Cancel();
+                        try { watcher.Wait(1500); } catch { }
+
+                        // 游戏退出后处理：存档已落盘，安全写 options.txt
+                        if (sawMcWorld)
+                        {
+                            try
+                            {
+                                // 找这次新增的世界：saves/ 下 level.dat 的文件夹里修改时间最新的
+                                string[] candidates = Directory.Exists(capturedSavesDir)
+                                    ? Directory.GetDirectories(capturedSavesDir)
+                                        .Where(d => File.Exists(Path.Combine(d, "level.dat")))
+                                        .OrderByDescending(d => File.GetLastWriteTime(Path.Combine(d, "level.dat")))
+                                        .ToArray()
+                                    : new string[0];
+                                if (candidates.Length > 0)
+                                {
+                                    int n = CraftGate.Services.AutoResourcePackService.ApplyToWorld(
+                                        candidates[0], capturedVersion, msg => logCallback(msg));
+                                    if (n > 0) logCallback($"[资源包] 新建世界已自动应用 {n} 个资源包");
+                                }
+                            }
+                            catch (Exception exRp) { logCallback("[资源包] 新建世界检测失败: " + exRp.Message); }
+                        }
+
                         if (capturedModsMoved && Directory.Exists(capturedModsDisabled))
                         {
                             try

@@ -214,6 +214,7 @@
     <Compile Include="Services\MicrosoftLoginService.cs" />
     <Compile Include="Services\ConfigManager.cs" />
     <Compile Include="Services\InstanceMetaService.cs" />
+    <Compile Include="Services\AutoResourcePackService.cs" />
     <Compile Include="Services\ConfigService.cs" />
     <Compile Include="Services\DownloadManager.cs" />
     <Compile Include="Services\HttpService.cs" />

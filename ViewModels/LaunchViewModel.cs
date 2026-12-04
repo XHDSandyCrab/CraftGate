@@ -458,6 +458,16 @@ namespace CraftGate.ViewModels
 
                 if (result != null)
                 {
+                    // 【自动应用资源包】新世界生成后，把启动页勾选启用且版本兼容的资源包复制进去并强制启用
+                    try
+                    {
+                        string newWorldPath = Path.Combine(savesDir, newWorldName);
+                        int rpCount = CraftGate.Services.AutoResourcePackService.ApplyToWorld(
+                            newWorldPath, SelectedVersion, msg => AddLog(msg));
+                        if (rpCount > 0) AddLog($"[资源包] 已为新世界自动应用 {rpCount} 个资源包");
+                    }
+                    catch (Exception exRp) { AddLog($"[资源包] 自动应用异常: {exRp.Message}"); }
+
                     if (SupportsQuickPlay(SelectedVersion))
                     {
                         additionalArgs = $"--quickPlaySingleplayer \"{newWorldName}\"";
