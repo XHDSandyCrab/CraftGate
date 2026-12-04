@@ -186,6 +186,8 @@
     <Compile Include="Helpers\EqualityConverter.cs" />
     <Compile Include="Helpers\StringEqualsConverter.cs" />
     <Compile Include="Helpers\ModernFolderDialog.cs" />
+    <Compile Include="Helpers\CornerRadiusAnimation.cs" />
+    <Compile Include="Helpers\GridLengthAnimation.cs" />
     <Compile Include="Services\ConfigUpdateService.cs" />
     <Compile Include="Views\AboutView.xaml.cs">
       <DependentUpon>AboutView.xaml</DependentUpon>
@@ -214,7 +216,6 @@
     <Compile Include="Services\MicrosoftLoginService.cs" />
     <Compile Include="Services\ConfigManager.cs" />
     <Compile Include="Services\InstanceMetaService.cs" />
-    <Compile Include="Services\AutoResourcePackService.cs" />
     <Compile Include="Services\ConfigService.cs" />
     <Compile Include="Services\DownloadManager.cs" />
     <Compile Include="Services\HttpService.cs" />

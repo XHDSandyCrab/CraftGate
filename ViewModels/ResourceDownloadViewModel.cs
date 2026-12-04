@@ -491,11 +491,11 @@ namespace CraftGate.ViewModels
             if (project.ProjectType == "modpack")
                 return Path.Combine(PathManager.LauncherDir, "Downloads", "Modpacks");
 
-            // 【资源包统一下载到 .CG/ResourcePacks/】2026-12-04：
-            // 资源包不按实例分散，统一放启动器数据目录，新建存档时由AutoResourcePackService自动应用。
+            // 【资源包统一下载到 .CG/datapacks】2026-12-04：
+            // 资源包不按实例分散，统一放启动器数据目录（和扫描路径一致）。
             string ownTypeForRoot = NormalizeType(project.ProjectType);
             if (ownTypeForRoot == "resourcepack" && string.IsNullOrEmpty(_downloadFolderOverride))
-                return CraftGate.Services.AutoResourcePackService.RootDir;
+                return Path.Combine(PathManager.LauncherDir, "datapacks");
 
             // 【保存到文件夹】用户手动指定了根目录 → 直接用它 + 类型子目录
             if (!string.IsNullOrEmpty(_downloadFolderOverride))

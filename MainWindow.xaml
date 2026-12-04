@@ -32,7 +32,7 @@
         <Border x:Name="RootBorder" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition x:Name="NavColumn" Width="200"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
@@ -55,44 +55,63 @@
                             </StackPanel>
                         </Grid>
 
-                        <StackPanel Grid.Row="1" Margin="0,20,0,0" HorizontalAlignment="Center">
-                            <RadioButton x:Name="NavLaunch" GroupName="Nav" Style="{StaticResource NavButtonStyle}" Tag="launch" IsChecked="True" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE768;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/>
-                                    <TextBlock Text="启动" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton GroupName="Nav" Style="{StaticResource NavButtonStyle}" Tag="download" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/>
-                                    <TextBlock Text="下载" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton GroupName="Nav" Style="{StaticResource NavButtonStyle}" Tag="resource" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE8B7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/>
-                                    <TextBlock Text="资源" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton GroupName="Nav" Style="{StaticResource NavButtonStyle}" Tag="account" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE77B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/>
-                                    <TextBlock Text="账户" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton GroupName="Nav" Style="{StaticResource NavButtonStyle}" Tag="settings" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/>
-                                    <TextBlock Text="设置" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton GroupName="Nav" Style="{StaticResource NavButtonStyle}" Tag="about" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE897;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/>
-                                    <TextBlock Text="关于" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                        </StackPanel>
+                        <!-- 折叠/展开导航：NavIndicator 是滑动高亮框（折叠时圆形，展开时圆角5px矩形） -->
+                        <Grid Grid.Row="1" Margin="0,20,0,0">
+                            <StackPanel x:Name="NavItemsPanel" HorizontalAlignment="Center">
+                                <!-- 滑动高亮框：绝对定位在图标背后，Z序在按钮之下 -->
+                                <Border x:Name="NavIndicator" Height="48" Width="48" CornerRadius="24"
+                                        Background="#1F3DDC84" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                        IsHitTestVisible="False" Margin="0,0,0,0"/>
+
+                                <RadioButton x:Name="NavLaunch" GroupName="Nav" Style="{StaticResource NavButtonStyle2}" Tag="launch" IsChecked="True" Checked="Nav_Checked">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE768;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Width="24" TextAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="NavTextLaunch" Text="启动" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="NavDownload" GroupName="Nav" Style="{StaticResource NavButtonStyle2}" Tag="download" Checked="Nav_Checked">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Width="24" TextAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="NavTextDownload" Text="下载" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="NavResource" GroupName="Nav" Style="{StaticResource NavButtonStyle2}" Tag="resource" Checked="Nav_Checked">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE8B7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Width="24" TextAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="NavTextResource" Text="资源" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="NavAccount" GroupName="Nav" Style="{StaticResource NavButtonStyle2}" Tag="account" Checked="Nav_Checked">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE77B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Width="24" TextAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="NavTextAccount" Text="账户" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="NavSettings" GroupName="Nav" Style="{StaticResource NavButtonStyle2}" Tag="settings" Checked="Nav_Checked">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Width="24" TextAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="NavTextSettings" Text="设置" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="NavAbout" GroupName="Nav" Style="{StaticResource NavButtonStyle2}" Tag="about" Checked="Nav_Checked">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE897;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Width="24" TextAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="NavTextAbout" Text="关于" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1"/>
+                                    </StackPanel>
+                                </RadioButton>
+                            </StackPanel>
+
+                            <!-- 展开/折叠按钮：底部居中，箭头翻转 -->
+                            <Button x:Name="NavExpandBtn" Click="NavExpandBtn_Click" Cursor="Hand"
+                                    Width="48" Height="40" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                    Margin="0,20,0,0" Background="Transparent" BorderThickness="0"
+                                    ToolTip="展开/折叠导航栏">
+                                <TextBlock x:Name="NavExpandIcon" Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock.RenderTransform><RotateTransform x:Name="NavExpandRotate" Angle="0"/></TextBlock.RenderTransform>
+                                </TextBlock>
+                            </Button>
+                        </Grid>
                     </Grid>
                 </Border>
 

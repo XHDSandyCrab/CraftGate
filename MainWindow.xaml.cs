@@ -35,6 +35,12 @@ namespace CraftGate
         private double _morphToastWidth = 340;
         private double _morphToastHeight = 72;
 
+        // 导航栏折叠/展开 + 滑动指示器（2026-12-04）
+        private bool _navExpanded = true;          // 当前是否展开（显示文字）
+        private string _navCurrentTag = "launch";  // 当前选中项
+        private bool _navAnimating;                // 折叠态切换动画进行中
+        private bool _navIndicatorReady;           // 指示器是否已定位过
+
         // 背景材质相关：是否处于图片背景模式
         private bool _isImageMode;
         private Brush _originalCardBrush;
@@ -51,6 +57,13 @@ namespace CraftGate
             Loaded += async (_, __) =>
             {
                 ShowPage("launch");
+                // 导航栏高亮框首次定位（此时布局已完成，ActualWidth有效）
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    _navIndicatorReady = true;
+                    var first = FindNavRadio(_navCurrentTag);
+                    if (first != null) PositionNavIndicator(first, false);
+                }), System.Windows.Threading.DispatcherPriority.Loaded);
                 // 初始化 skinview3d 渲染引擎（隐藏 WebView2，供披风/鞘翅卡片生成快照）
                 _ = CraftGate.Services.SkinViewRenderService.InitAsync(SkinViewWebView);
                 // 更新模式：Auto/NotifyOnly/ForceOnly/Paused；手动检查始终可用。
@@ -502,7 +515,132 @@ namespace CraftGate
             {
                 DownloadCenter.Visibility = Visibility.Collapsed;
             }
-            if (sender is RadioButton rb && rb.Tag is string tag) ShowPage(tag);
+            if (sender is RadioButton rb && rb.Tag is string tag)
+            {
+                AnimateNavIndicator(tag);
+                ShowPage(tag);
+            }
+        }
+
+        /// <summary>展开/折叠按钮：切换导航宽度、文字显隐、高亮框圆角。</summary>
+        private void NavExpandBtn_Click(object sender, RoutedEventArgs e)
+        {
+            _navExpanded = !_navExpanded;
+            double easeDur = 320;
+            var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
+
+            // 1) 导航栏宽度：折叠=72，展开=200
+            NavColumn.BeginAnimation(System.Windows.Controls.ColumnDefinition.WidthProperty,
+                new GridLengthAnimation(_navExpanded ? 200 : 72, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
+
+            // 2) 文字淡入淡出
+            double textOpacity = _navExpanded ? 1 : 0;
+            foreach (var tb in new[] { NavTextLaunch, NavTextDownload, NavTextResource, NavTextAccount, NavTextSettings, NavTextAbout })
+                tb.BeginAnimation(UIElement.OpacityProperty,
+                    new DoubleAnimation(textOpacity, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
+
+            // 3) 箭头翻转（展开=朝左收起，折叠=朝右展开）
+            NavExpandRotate.BeginAnimation(RotateTransform.AngleProperty,
+                new DoubleAnimation(_navExpanded ? 180 : 0, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
+
+            // 4) 高亮框：圆角在圆形↔5px之间缓动，宽度囊括图标+文字或只图标
+            var target = FindNavRadio(_navCurrentTag);
+            if (target != null)
+                PositionNavIndicator(target, true);
+        }
+
+        /// <summary>滑动高亮框动画。折叠态：先延伸囊括经过的图标再缩回；展开态：直接移动。</summary>
+        private void AnimateNavIndicator(string newTag)
+        {
+            if (NavIndicator == null || NavItemsPanel == null) return;
+            var target = FindNavRadio(newTag);
+            if (target == null) return;
+
+            // 首次加载：直接定位，不做动画
+            if (!_navIndicatorReady)
+            {
+                _navIndicatorReady = true;
+                _navCurrentTag = newTag;
+                PositionNavIndicator(target, false);
+                return;
+            }
+            if (newTag == _navCurrentTag) return;
+            if (_navAnimating) return;
+            string oldTag = _navCurrentTag;
+            _navCurrentTag = newTag;
+
+            if (_navExpanded)
+            {
+                // 展开态：高亮框直接移动到新位置（缓入缓出）
+                PositionNavIndicator(target, true);
+            }
+            else
+            {
+                // 折叠态：阶段1 延伸囊括 old→new 之间所有图标；阶段2 缩回到 new
+                _navAnimating = true;
+                var oldRadio = FindNavRadio(oldTag);
+                if (oldRadio == null) { _navAnimating = false; PositionNavIndicator(target, true); return; }
+
+                Point pOld = NavPos(oldRadio);
+                Point pNew = NavPos(target);
+                double spanTop = Math.Min(pOld.Y, pNew.Y);
+                double spanBottom = Math.Max(pOld.Y, pNew.Y) + target.ActualHeight;
+                double spanHeight = spanBottom - spanTop;
+
+                var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
+
+                // 阶段1：延伸（高度增长到囊括区间，圆角保持圆形一半）
+                var growH = new DoubleAnimation(spanHeight, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease };
+                var growY = new DoubleAnimation(spanTop, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease };
+                growH.Completed += (s1, e1) =>
+                {
+                    // 阶段2：缩回到新图标
+                    var shrinkH = new DoubleAnimation(48, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease };
+                    var shrinkMargin = new ThicknessAnimation(new Thickness(0, pNew.Y, 0, 0), TimeSpan.FromMilliseconds(220)) { EasingFunction = ease };
+                    shrinkMargin.Completed += (s2, e2) => _navAnimating = false;
+                    NavIndicator.BeginAnimation(Border.HeightProperty, shrinkH);
+                    NavIndicator.BeginAnimation(FrameworkElement.MarginProperty, shrinkMargin);
+                };
+                NavIndicator.BeginAnimation(Border.HeightProperty, growH);
+                NavIndicator.BeginAnimation(FrameworkElement.MarginProperty,
+                    new ThicknessAnimation(new Thickness(0, spanTop, 0, 0), TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
+            }
+        }
+
+        /// <summary>计算某个导航按钮相对于 NavItemsPanel 的位置。</summary>
+        private Point NavPos(RadioButton rb)
+        {
+            try
+            {
+                var pt = rb.TransformToVisual(NavItemsPanel).Transform(new Point(0, 0));
+                return pt;
+            }
+            catch { return new Point(0, 0); }
+        }
+
+        private RadioButton FindNavRadio(string tag)
+        {
+            foreach (var child in NavItemsPanel.Children)
+                if (child is RadioButton r && r.Tag is string t && t == tag) return r;
+            return null;
+        }
+
+        /// <summary>把高亮框直接定位到目标按钮（可带动画）。</summary>
+        private void PositionNavIndicator(RadioButton target, bool animate)
+        {
+            Point p = NavPos(target);
+            double w = _navExpanded ? Math.Max(48, target.ActualWidth - 8) : 48;
+            double h = target.ActualHeight > 0 ? target.ActualHeight : 48;
+            double radius = _navExpanded ? 5 : h / 2;
+            var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
+            var dur = TimeSpan.FromMilliseconds(animate ? 280 : 0);
+
+            NavIndicator.BeginAnimation(FrameworkElement.WidthProperty, new DoubleAnimation(w, dur) { EasingFunction = ease });
+            NavIndicator.BeginAnimation(Border.HeightProperty, new DoubleAnimation(h, dur) { EasingFunction = ease });
+            NavIndicator.BeginAnimation(Border.CornerRadiusProperty,
+                new CornerRadiusAnimation(new CornerRadius(radius), dur) { EasingFunction = ease });
+            NavIndicator.BeginAnimation(FrameworkElement.MarginProperty,
+                new ThicknessAnimation(new Thickness(0, p.Y, 0, 0), dur) { EasingFunction = ease });
         }
 
         private void ShowPage(string tag)
