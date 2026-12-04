@@ -608,13 +608,18 @@
                                                         <ColumnDefinition Width="*"/>
                                                     </Grid.ColumnDefinitions>
 
-                                                    <!-- 已安装则不显示勾选框 -->
+                                                    <!-- 已安装则不显示勾选框；主模组强制勾选并置灰（不能取消） -->
                                                     <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,16,0">
                                                         <CheckBox.Style>
                                                             <Style TargetType="CheckBox" BasedOn="{StaticResource ModernCheckBoxStyle}">
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding IsInstalled}" Value="True">
                                                                         <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding IsMainMod}" Value="True">
+                                                                        <Setter Property="IsChecked" Value="True"/>
+                                                                        <Setter Property="IsEnabled" Value="False"/>
+                                                                        <Setter Property="Opacity" Value="0.75"/>
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
@@ -668,7 +673,7 @@
                                                             </StackPanel>
                                                             <TextBlock Text="{Binding VersionInfo.VersionNumber, StringFormat='版本: {0}'}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                                                             <TextBlock Text="{Binding TargetPath, StringFormat='保存到: {0}', TargetNullValue='未匹配到版本 · 下载时请选择文件夹'}" FontSize="10" Foreground="{StaticResource AccentBrush}"
-                                                                       Margin="0,3,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding TargetPath}"/>
+                                                                       Margin="0,3,0,0" TextWrapping="Wrap" ToolTip="{Binding TargetPath}"/>
                                                         </StackPanel>
                                                     </Grid>
                                                 </Grid>
@@ -685,12 +690,14 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
-                                <Button Command="{Binding ToggleAllDependenciesCommand}" Background="#1AFFFFFF" Cursor="Hand" Padding="12,6" HorizontalAlignment="Left" Style="{StaticResource HoverIconButtonStyle}" Tag="&#xE73E;">
-                                    <TextBlock Text="全选 / 反选" FontSize="12"/>
+                                <Button Command="{Binding CloseDependencyPopupCommand}" Background="#1AFFFFFF" Cursor="Hand" Padding="16,6" HorizontalAlignment="Left" Style="{StaticResource HoverIconButtonStyle}" Tag="&#xE711;">
+                                    <TextBlock Text="取消" FontSize="12"/>
                                 </Button>
 
-                                <Button Grid.Column="1" Content="取消" Command="{Binding CloseDependencyPopupCommand}" Width="80" Height="36" Margin="0,0,12,0" 
-                                        Style="{StaticResource HoverIconButtonStyle}" Tag="&#xE711;"/>
+                                <Button Grid.Column="1" Command="{Binding SaveToFolderCommand}" Width="120" Height="36" Margin="0,0,12,0"
+                                        Style="{StaticResource HoverIconButtonStyle}" Tag="&#xE8B7;" ToolTip="选择保存文件夹">
+                                    <TextBlock Text="保存到文件夹" FontSize="12"/>
+                                </Button>
 
                                 <Button Grid.Column="2" Content="确认并下载" Command="{Binding ConfirmDependenciesCommand}" Width="120" Height="36" 
                                         Background="{StaticResource AccentBrush}" Foreground="#0E2419" FontWeight="Bold" 

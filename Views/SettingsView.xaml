@@ -1118,5 +1118,41 @@
             </Border>
         </Grid>
 
+        <!-- 删除启动项确认弹窗（自定义美化，替代系统MessageBox） -->
+        <Grid Background="#B3000000" Visibility="{Binding IsDeleteLaunchConfirmVisible, Converter={StaticResource BoolToVis}}">
+            <Border Width="380" Padding="28" Background="#1E222A" CornerRadius="16"
+                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="30" ShadowDepth="6" Opacity="0.5" Color="Black"/>
+                </Border.Effect>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <Border Width="36" Height="36" CornerRadius="10" Background="#33E89B3D" Margin="0,0,12,0">
+                            <TextBlock Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
+                                       Foreground="#E89B3D" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="删除启动项" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="22" Margin="0,0,0,24">
+                        <Run Text="确定要删除启动项「"/><Run Text="{Binding DeleteLaunchConfirmText}" Foreground="{StaticResource AccentBrush}" FontWeight="Bold"/><Run Text="」吗？"/>
+                        <LineBreak/><Run Text="删除后无法恢复。"/>
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="取消" Command="{Binding CancelDeleteLaunchCommand}" Width="88" Height="36" Margin="0,0,12,0"
+                                Style="{StaticResource HoverIconButtonStyle}" Tag="&#xE711;"/>
+                        <Button Content="删除" Command="{Binding ConfirmDeleteLaunchCommand}" Width="88" Height="36"
+                                Background="#C0392B" Foreground="White" FontWeight="Bold"
+                                Style="{StaticResource HoverIconButtonStyle}" Tag="&#xE74D;">
+                            <Button.Resources>
+                                <Style TargetType="TextBlock"><Setter Property="Foreground" Value="White"/></Style>
+                            </Button.Resources>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
     </Grid>
 </UserControl>

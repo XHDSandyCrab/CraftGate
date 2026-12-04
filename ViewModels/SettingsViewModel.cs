@@ -368,6 +368,13 @@ namespace CraftGate.ViewModels
             = new System.Collections.ObjectModel.ObservableCollection<LaunchManageItem>();
         public ICommand SetDefaultLaunchOptionCommand { get; }
         public ICommand DeleteLaunchOptionCommand { get; }
+        // 删除启动项确认弹窗（自定义美化弹窗，替代丑陋的系统MessageBox）
+        private bool _isDeleteLaunchConfirmVisible;
+        public bool IsDeleteLaunchConfirmVisible { get => _isDeleteLaunchConfirmVisible; set => Set(ref _isDeleteLaunchConfirmVisible, value); }
+        private LaunchManageItem _pendingDeleteLaunchItem;
+        public string DeleteLaunchConfirmText { get => _pendingDeleteLaunchItem?.Name ?? ""; }
+        public ICommand ConfirmDeleteLaunchCommand { get; }
+        public ICommand CancelDeleteLaunchCommand { get; }
 
         // ===== 新增启动项页面 =====
         private bool _isAddLaunchPageOpen;
@@ -657,19 +664,28 @@ namespace CraftGate.ViewModels
                 foreach (var m in LaunchManageItems) m.IsDefault = (m.Id == item.Id);
             });
 
-            // 删除启动项（内置项垃圾桶置灰，此命令一般只对自定义项生效，预留）
+            // 删除启动项：先打开自定义确认弹窗（不再用丑陋的系统MessageBox）
             DeleteLaunchOptionCommand = new RelayCommand(param =>
             {
                 var item = param as LaunchManageItem;
                 if (item == null || !item.CanDelete) return;
-                // 删除前弹确认框，避免误删
-                var result = System.Windows.MessageBox.Show(
-                    $"确定要删除启动项「{item.Name}」吗？\n删除后无法恢复。",
-                    "删除启动项",
-                    System.Windows.MessageBoxButton.YesNo,
-                    System.Windows.MessageBoxImage.Warning,
-                    System.Windows.MessageBoxResult.No);
-                if (result != System.Windows.MessageBoxResult.Yes) return;
+                _pendingDeleteLaunchItem = item;
+                OnPropertyChanged(nameof(DeleteLaunchConfirmText));
+                IsDeleteLaunchConfirmVisible = true;
+            });
+
+            CancelDeleteLaunchCommand = new RelayCommand(_ =>
+            {
+                IsDeleteLaunchConfirmVisible = false;
+                _pendingDeleteLaunchItem = null;
+            });
+
+            ConfirmDeleteLaunchCommand = new RelayCommand(_ =>
+            {
+                var item = _pendingDeleteLaunchItem;
+                IsDeleteLaunchConfirmVisible = false;
+                _pendingDeleteLaunchItem = null;
+                if (item == null || !LaunchManageItems.Contains(item)) return;
                 LaunchManageItems.Remove(item);
                 var states = ConfigManager.Settings.LaunchOptionStates;
                 if (states.ContainsKey(item.Id)) states.Remove(item.Id);

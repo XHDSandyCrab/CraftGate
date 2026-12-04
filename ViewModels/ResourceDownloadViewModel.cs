@@ -44,6 +44,8 @@ namespace CraftGate.ViewModels
         // 主模组和依赖都按这个版本+加载器找已装目录，不按各自版本猜。
         private string _downloadTargetMc = "";
         private string _downloadTargetLoader = "";
+        // 【保存到文件夹】用户手动指定的保存根目录（覆盖自动匹配），空=自动
+        private string _downloadFolderOverride = "";
         private List<ModrinthVersion> _versionPageAllVersions = new List<ModrinthVersion>(); // 当前资源全部版本(用于筛选重建)
         private bool _isLoading;
         private bool _isLoadingMore;
@@ -151,6 +153,7 @@ namespace CraftGate.ViewModels
         public ICommand ConfirmDependenciesCommand { get; }
         public ICommand CloseDependencyPopupCommand { get; }
         public ICommand ToggleAllDependenciesCommand { get; }
+        public ICommand SaveToFolderCommand { get; }
 
         public ResourceDownloadViewModel()
         {
@@ -173,7 +176,24 @@ namespace CraftGate.ViewModels
             CloseVersionPageCommand = new RelayCommand(_ => IsVersionSelectVisible = false);
             PrepareDownloadCommand = new RelayCommand(async param => await RunSafely(() => PrepareDownloadAsync(param as ModrinthVersion)));
             ConfirmDependenciesCommand = new RelayCommand(async _ => await RunSafely(ExecuteDownloadAsync));
-            CloseDependencyPopupCommand = new RelayCommand(_ => IsDependencyPopupVisible = false);
+            CloseDependencyPopupCommand = new RelayCommand(_ =>
+            {
+                IsDependencyPopupVisible = false;
+                _downloadFolderOverride = ""; // 关闭时清空手动指定，下次重新自动匹配
+            });
+
+            // 【保存到文件夹】弹 Win11 风格文件夹选择器，覆盖本次下载的保存根目录
+            SaveToFolderCommand = new RelayCommand(_ =>
+            {
+                string picked = CraftGate.Helpers.ModernFolderDialog.ShowDialog(
+                    "选择保存文件夹（下载的模组将存到这里）", PathManager.GameDir);
+                if (string.IsNullOrEmpty(picked)) return;
+                _downloadFolderOverride = picked;
+                // 刷新确认列表里显示的路径
+                foreach (var item in DownloadConfirmationList)
+                    item.TargetPath = GetTargetDir(item.ProjectInfo, item.VersionInfo);
+                StatusText = $"保存位置已改为: {picked}";
+            });
 
             ToggleAllDependenciesCommand = new RelayCommand(_ =>
             {
@@ -470,6 +490,17 @@ namespace CraftGate.ViewModels
         {
             if (project.ProjectType == "modpack")
                 return Path.Combine(PathManager.LauncherDir, "Downloads", "Modpacks");
+
+            // 【保存到文件夹】用户手动指定了根目录 → 直接用它 + 类型子目录
+            if (!string.IsNullOrEmpty(_downloadFolderOverride))
+            {
+                string typeOverride = string.IsNullOrEmpty(_selectedType) ? project.ProjectType : _selectedType;
+                string subOverride = "mods";
+                if (typeOverride == "shader") subOverride = "shaderpacks";
+                else if (typeOverride == "datapack") subOverride = "datapacks";
+                else if (typeOverride == "resourcepack") subOverride = "resourcepacks";
+                return Path.Combine(_downloadFolderOverride, subOverride);
+            }
 
             // 【安装目录锁定当前实例】2026-12-04修复：
             // 之前优先用"用户点击版本的MC版本"(如26.1.2)，但当前实例是26.1，
