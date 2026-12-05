@@ -18,6 +18,8 @@
                      MaterialDesignCheckBox 样式在下面 CheckBox.xaml 里，无需 Defaults 即可用。 -->
                 <materialDesign:BundledTheme BaseTheme="Dark" PrimaryColor="Green" SecondaryColor="LightGreen"/>
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.CheckBox.xaml"/>
+                <!-- 图标资源（2026-12-05）：22个矢量化图标，颜色走 DynamicResource IconBrush -->
+                <ResourceDictionary Source="pack://application:,,,/CraftGate;component/Themes/IconResources.xaml"/>
                 <!-- 项目自身样式放最后，确保覆盖 -->
                 <ResourceDictionary Source="pack://application:,,,/CraftGate;component/Themes/GlobalStyles.xaml"/>
             </ResourceDictionary.MergedDictionaries>

@@ -16,17 +16,19 @@ namespace CraftGate.ViewModels
         public string Name { get; }
         public string Value { get; }
         public string IconCode { get; }   // 效果1悬浮图标（Segoe 图标码，每个材质不同）
+        public string IconKey { get; }    // 2026-12-05：新矢量图标资源名（IconResources.xaml）
         private bool _isSelected;
         public bool IsSelected
         {
             get => _isSelected;
             set => Set(ref _isSelected, value);
         }
-        public MaterialOption(string name, string value, string iconCode)
+        public MaterialOption(string name, string value, string iconCode, string iconKey)
         {
             Name = name;
             Value = value;
             IconCode = iconCode;
+            IconKey = iconKey;
         }
     }
 
@@ -80,6 +82,7 @@ namespace CraftGate.ViewModels
     public class SettingsViewModel : ViewModelBase
     {
         private bool _useMirror;
+        private bool _useAccentColor;
         private int _downloadThreads;
         private int _maxMemoryMB;
         private bool _enableVersionIsolation;
@@ -90,11 +93,11 @@ namespace CraftGate.ViewModels
         // 背景材质选项
         public IReadOnlyList<MaterialOption> MaterialOptions { get; } = new[]
         {
-            new MaterialOption("原始", "None",     "\uE71D"),  // 对比/原始
-            new MaterialOption("云母", "Mica",     "\uE7C4"),  // 云母层
-            new MaterialOption("亚克力", "Acrylic", "\uE7B3"),  // 透明层
-            new MaterialOption("毛玻璃", "MicaAlt", "\uE7EF"),  // 毛玻璃
-            new MaterialOption("图片", "Image",     "\uE91B"),  // 图片
+            new MaterialOption("原始", "None",     "\uE71D", "原始"),
+            new MaterialOption("云母", "Mica",     "\uE7C4", "云母"),
+            new MaterialOption("亚克力", "Acrylic", "\uE7B3", "亚克力"),
+            new MaterialOption("毛玻璃", "MicaAlt", "\uE7EF", "毛玻璃"),
+            new MaterialOption("图片", "Image",     "\uE91B", "图片"),
         };
 
         public string BackgroundImagePath => _backgroundImagePath;
@@ -126,6 +129,38 @@ namespace CraftGate.ViewModels
         {
             get => _useMirror;
             set { if (Set(ref _useMirror, value)) SaveSettings(); }
+        }
+
+        /// <summary>图标强调色：关闭=图标白/选中绿；开启=图标主题绿/选中深绿。全局 DynamicResource 即时生效。</summary>
+        public bool UseAccentColor
+        {
+            get => _useAccentColor;
+            set
+            {
+                if (Set(ref _useAccentColor, value))
+                {
+                    ApplyIconColors();
+                    SaveSettings();
+                }
+            }
+        }
+
+        /// <summary>把图标画刷切到对应颜色（IconResources.xaml 里的 DynamicResource）。</summary>
+        public static void ApplyIconColors()
+        {
+            try
+            {
+                bool accent = ConfigManager.Settings.UseAccentColor;
+                var res = Application.Current?.Resources;
+                if (res == null) return;
+                var normal = res["IconBrush"] as SolidColorBrush;
+                var selected = res["IconSelectedBrush"] as SolidColorBrush;
+                if (normal != null)
+                    normal.Color = accent ? Color.FromRgb(0x3D, 0xDC, 0x84) : Colors.White;             // 主题绿 / 白
+                if (selected != null)
+                    selected.Color = accent ? Color.FromRgb(0x1B, 0x7A, 0x43) : Color.FromRgb(0x3D, 0xDC, 0x84); // 深绿 / 主题绿
+            }
+            catch { }
         }
 
         public int DownloadThreads
@@ -644,6 +679,8 @@ namespace CraftGate.ViewModels
         {
             var s = ConfigManager.Settings;
             _useMirror = s.UseMirror;
+            _useAccentColor = s.UseAccentColor;
+            ApplyIconColors(); // 按设置刷新图标画刷（白/绿、选中绿/深绿）
             _downloadThreads = s.DownloadThreads;
             _maxMemoryMB = s.MaxMemoryMB;
             _enableVersionIsolation = s.EnableVersionIsolation;

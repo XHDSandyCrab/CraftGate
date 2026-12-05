@@ -612,9 +612,11 @@ namespace CraftGate
                     new ThicknessAnimation(new Thickness(textMargin, 0, 0, 0), TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
             }
 
-            // 3) 箭头翻转（展开=朝上收起180°，折叠=朝下展开0°）
-            NavExpandRotate.BeginAnimation(RotateTransform.AngleProperty,
-                new DoubleAnimation(_navExpanded ? 180 : 0, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
+            // 3) 展开/收起图标切换（2026-12-05换成新矢量图标；展开态显示"收起"图标，折叠态显示"展开"图标）
+            if (NavExpandIconImg != null)
+                NavExpandIconImg.Source = _navExpanded
+                    ? (System.Windows.Media.ImageSource)TryFindResource("Icon收起")
+                    : (System.Windows.Media.ImageSource)TryFindResource("Icon展开");
 
             // 4) 高亮框+悬浮框：圆角在圆形↔5px之间缓动，宽度囊括图标+文字或只图标
             var target = FindNavRadio(_navCurrentTag);

@@ -35,6 +35,9 @@ namespace CraftGate.Models
         public string JavaPath { get; set; } = "";
         public bool IsDarkMode { get; set; } = true;
 
+        // 2026-12-05：图标强调色。关闭=图标白色/选中绿色；开启=图标主题绿/选中深绿
+        public bool UseAccentColor { get; set; } = false;
+
         // 窗口背景材质：None / Mica / Acrylic / MicaAlt / Image
         public string BackgroundMaterial { get; set; } = "None";
         // 自定义图片背景的文件路径（仅 BackgroundMaterial=Image 时使用）

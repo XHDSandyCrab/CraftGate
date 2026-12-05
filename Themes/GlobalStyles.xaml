@@ -59,6 +59,15 @@
         <Setter Property="TextElement.Foreground" Value="{StaticResource TextSecondaryBrush}"/>
     </Style>
 
+    <!-- 导航图标：未选中用IconBrush版，选中自动切到IconSelectedBrush版（深绿/主题绿由设置决定） -->
+    <Style x:Key="NavIconStyle" TargetType="Image">
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
+    </Style>
+
     <!-- 折叠导航按钮：选中背景由 MainWindow 的 NavIndicator 统一绘制，这里只留 hover -->
     <Style x:Key="NavButtonStyle2" TargetType="RadioButton">
         <Setter Property="Width" Value="160"/>

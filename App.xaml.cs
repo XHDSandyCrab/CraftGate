@@ -39,6 +39,7 @@ namespace CraftGate
 
             PathManager.EnsureDirectoriesCreated();
             ConfigManager.Load();     // 👈 加载设置
+            CraftGate.ViewModels.SettingsViewModel.ApplyIconColors(); // 图标颜色按"启用强调色"设置生效
             // 自定义启动项从独立JSON文件加载（用户可直接编辑/备份）
             try
             {

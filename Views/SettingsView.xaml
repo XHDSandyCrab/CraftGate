@@ -4,6 +4,9 @@
              xmlns:controls="clr-namespace:CraftGate.Controls"
              xmlns:helpers="clr-namespace:CraftGate.Helpers">
     <UserControl.Resources>
+        <!-- 图标名→DrawingImage（材质选项等数据绑定图标用） -->
+        <helpers:IconKeyConverter x:Key="IconKeyConv"/>
+        <helpers:IconKeyConverter x:Key="IconKeySelectedConv" Selected="True"/>
         <!-- 主题化下拉框：深色圆角绿边，避免系统白色 -->
         <Style x:Key="ThemeComboBoxStyle" TargetType="ComboBox">
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
@@ -82,11 +85,10 @@
                                     <TextBlock Text="{TemplateBinding Content}" FontSize="15" FontWeight="Bold"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Grid>
-                                <!-- 效果1：中间图标浮现（每个材质不同，绑定 IconCode） -->
-                                <TextBlock x:Name="HoverIcon" Text="{Binding IconCode}"
-                                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="30"
-                                           Foreground="{StaticResource AccentBrush}" Opacity="0"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                <!-- 效果1：中间图标浮现（2026-12-05换成新矢量图标，IconKey→DrawingImage） -->
+                                <Image x:Name="HoverIcon" Source="{Binding IconKey, Converter={StaticResource IconKeyConv}}"
+                                       Width="34" Height="34" Opacity="0"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -597,6 +599,14 @@
                                    Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <TextBlock Text="应用" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
                     </StackPanel>
+                    <!-- 6.5 图标强调色（2026-12-05）：关=图标白/选中绿，开=图标主题绿/选中深绿 -->
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="图标强调色" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="开启后图标使用主题绿色，选中项变为深绿色；关闭则图标为白色、选中项为绿色" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+                        <CheckBox IsChecked="{Binding UseAccentColor, Mode=TwoWay}" Style="{StaticResource AppCheckBoxStyle}"
+                                  Content="启用强调色" VerticalAlignment="Center"/>
+                    </StackPanel>
+
                     <!-- 7. 窗口背景材质 -->
                     <StackPanel Margin="0,0,0,16">
                         <TextBlock Text="窗口背景" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
