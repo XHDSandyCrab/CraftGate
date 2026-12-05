@@ -63,6 +63,12 @@ namespace CraftGate
                     _navIndicatorReady = true;
                     var first = FindNavRadio(_navCurrentTag);
                     if (first != null) PositionNavIndicator(first, false);
+                    // 悬浮框事件：和选中框同尺寸/圆角，灰色半透明
+                    foreach (var rb in FindNavRadios())
+                    {
+                        rb.MouseEnter += NavItem_MouseEnter;
+                        rb.MouseLeave += NavItem_MouseLeave;
+                    }
                 }), System.Windows.Threading.DispatcherPriority.Loaded);
                 // 初始化 skinview3d 渲染引擎（隐藏 WebView2，供披风/鞘翅卡片生成快照）
                 _ = CraftGate.Services.SkinViewRenderService.InitAsync(SkinViewWebView);
@@ -161,22 +167,32 @@ namespace CraftGate
             // 非"原始"材质需要让内容区透明，否则不透明背景会完全盖住材质/图片
             bool translucent = material != "None";
             _isImageMode = material == "Image";
-            SetContentTransparency(translucent, _isImageMode);
+
+            // 【毛玻璃源】无论什么材质，都加载壁纸到模糊层（导航栏/卡片毛玻璃用）；
+            // 原图铺满层(ImageBackground)只在 Image 模式显示。
+            LoadBlurWallpaper(ConfigManager.Settings.BackgroundImagePath);
 
             // 图片背景走 WPF 层，与 DWM 系统材质互斥
             if (material == "Image")
             {
                 ImageBackground.Visibility = Visibility.Visible;
                 LoadBackgroundImage(ConfigManager.Settings.BackgroundImagePath);
+                SetContentTransparency(translucent, _isImageMode);
 
                 // 关掉系统材质，避免叠加
                 WindowMaterialHelper.Apply(this, WindowMaterialHelper.DWMSBT_NONE);
                 return true;
             }
 
-            // 非图片：隐藏图片层
+            // 图片模式：隐藏模糊层（原图铺满做背景，不需要模糊副本盖住）
+            // 非图片：隐藏图片层（模糊层保留，供导航栏/卡片毛玻璃）
+            if (_isImageMode)
+            {
+                BlurBackground.Visibility = Visibility.Collapsed;
+            }
             ImageBackground.Visibility = Visibility.Collapsed;
             ImageBackground.Background = null;
+            SetContentTransparency(translucent, _isImageMode);
 
             int backdrop;
             switch (material)
@@ -215,21 +231,24 @@ namespace CraftGate
         /// </summary>
         private void SetContentTransparency(bool translucent, bool imageMode = false)
         {
-            // 侧边栏：系统材质时完全透明让材质透出；
-            // 图片模式半透明磨砂（约 77%，与卡片一致）；原始时完全不透明
-            LeftNavBorder.Background = (translucent && !imageMode)
-                ? Brushes.Transparent
-                : new SolidColorBrush(Color.FromArgb(imageMode ? (byte)0xC4 : (byte)0xFF, 0x1A, 0x1C, 0x21));
+            // 侧边栏：【始终毛玻璃】有壁纸(模糊层可见)时半透明磨砂透出模糊壁纸；
+            // 无壁纸时用系统材质透出/原始纯色兜底。与窗口材质无关。
+            bool hasWallpaper = BlurBackground.Visibility == Visibility.Visible;
+            LeftNavBorder.Background = hasWallpaper
+                ? new SolidColorBrush(Color.FromArgb((byte)0xB8, 0x1A, 0x1C, 0x21)) // 毛玻璃：透出模糊壁纸
+                : (translucent ? Brushes.Transparent
+                               : new SolidColorBrush(Color.FromArgb(0xFF, 0x1A, 0x1C, 0x21)));
 
-            // 主内容区：系统材质时完全透明；图片模式半透明磨砂；原始时不透明
+            // 主内容区：保持原逻辑（系统材质透明/图片模式半透明/原始不透明）
             RightContentBorder.Background = imageMode
                 ? new SolidColorBrush(Color.FromArgb(0xC4, 0x15, 0x16, 0x1A)) // 图片模式 ~77%
                 : translucent
                     ? Brushes.Transparent
                     : new SolidColorBrush(Color.FromArgb(0xFF, 0x15, 0x16, 0x1A));
 
-            // 卡片框：图片模式换成半透明磨砂，其余模式恢复原样
-            ApplyCardTransparency(imageMode);
+            // 【2026-12-05】只有导航栏是毛玻璃，其它区域（卡片/主内容）保持原来的样子。
+            // 若之前调用过ApplyCardTransparency改过资源，这里恢复原画刷，避免残留半透明。
+            ApplyCardTransparency(false);
         }
 
         /// <summary>
@@ -288,6 +307,40 @@ namespace CraftGate
             catch
             {
                 ImageBackground.Background = null;
+            }
+        }
+
+        /// <summary>
+        /// 加载毛玻璃模糊源：壁纸的模糊副本，供导航栏/卡片透出。与窗口材质无关，只要设了壁纸就生效。
+        /// </summary>
+        private void LoadBlurWallpaper(string path)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(path) || !File.Exists(path))
+                {
+                    BlurBackground.Background = null;
+                    BlurBackground.Visibility = Visibility.Collapsed;
+                    return;
+                }
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.UriSource = new Uri(path, UriKind.Absolute);
+                bitmap.EndInit();
+                BlurBackground.Background = new ImageBrush
+                {
+                    ImageSource = bitmap,
+                    Stretch = Stretch.UniformToFill,
+                    AlignmentX = AlignmentX.Center,
+                    AlignmentY = AlignmentY.Center
+                };
+                BlurBackground.Visibility = Visibility.Visible;
+            }
+            catch
+            {
+                BlurBackground.Background = null;
+                BlurBackground.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -531,7 +584,8 @@ namespace CraftGate
 
             // 1) 导航栏宽度：折叠=72，展开=200
             NavColumn.BeginAnimation(System.Windows.Controls.ColumnDefinition.WidthProperty,
-                new GridLengthAnimation(_navExpanded ? 200 : 72, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
+                // 折叠宽度贴合图标框（48）+左右各6px边距=60；展开200容纳文字
+                new GridLengthAnimation(_navExpanded ? 200 : 60, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
 
             // 2) 文字淡入淡出
             double textOpacity = _navExpanded ? 1 : 0;
@@ -539,14 +593,26 @@ namespace CraftGate
                 tb.BeginAnimation(UIElement.OpacityProperty,
                     new DoubleAnimation(textOpacity, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
 
-            // 3) 箭头翻转（展开=朝左收起，折叠=朝右展开）
+            // 3) 箭头翻转（展开=朝上收起180°，折叠=朝下展开0°）
             NavExpandRotate.BeginAnimation(RotateTransform.AngleProperty,
                 new DoubleAnimation(_navExpanded ? 180 : 0, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
 
-            // 4) 高亮框：圆角在圆形↔5px之间缓动，宽度囊括图标+文字或只图标
+            // 4) 高亮框+悬浮框：圆角在圆形↔5px之间缓动，宽度囊括图标+文字或只图标
             var target = FindNavRadio(_navCurrentTag);
             if (target != null)
+            {
                 PositionNavIndicator(target, true);
+                // 悬浮框同步尺寸/圆角（隐藏时也更新，下次悬浮直接正确）
+                Point p = NavPos(target);
+                double w = _navExpanded ? Math.Max(48, target.ActualWidth - 8) : 48;
+                double h = target.ActualHeight > 0 ? target.ActualHeight : 48;
+                double radius = _navExpanded ? 5 : h / 2;
+                NavHoverIndicator.BeginAnimation(FrameworkElement.WidthProperty, new DoubleAnimation(w, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
+                NavHoverIndicator.BeginAnimation(Border.HeightProperty, new DoubleAnimation(h, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
+                NavHoverIndicator.BeginAnimation(Border.CornerRadiusProperty, new CornerRadiusAnimation(new CornerRadius(radius), TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
+                NavHoverIndicator.BeginAnimation(Canvas.TopProperty, new DoubleAnimation(p.Y, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
+                NavHoverIndicator.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(p.X, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
+            }
         }
 
         /// <summary>滑动高亮框动画。折叠态：先延伸囊括经过的图标再缩回；展开态：直接移动。</summary>
@@ -628,6 +694,40 @@ namespace CraftGate
             foreach (var child in NavItemsPanel.Children)
                 if (child is RadioButton r && r.Tag is string t && t == tag) return r;
             return null;
+        }
+
+        private System.Collections.Generic.List<RadioButton> FindNavRadios()
+        {
+            var list = new System.Collections.Generic.List<RadioButton>();
+            foreach (var child in NavItemsPanel.Children)
+                if (child is RadioButton r) list.Add(r);
+            return list;
+        }
+
+        /// <summary>悬浮框：尺寸/圆角和选中框一致，淡入。</summary>
+        private void NavItem_MouseEnter(object sender, MouseEventArgs e)
+        {
+            if (!(sender is RadioButton rb)) return;
+            Point p = NavPos(rb);
+            double w = _navExpanded ? Math.Max(48, rb.ActualWidth - 8) : 48;
+            double h = rb.ActualHeight > 0 ? rb.ActualHeight : 48;
+            double radius = _navExpanded ? 5 : h / 2;
+            var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
+            var dur = TimeSpan.FromMilliseconds(200);
+
+            NavHoverIndicator.BeginAnimation(FrameworkElement.WidthProperty, new DoubleAnimation(w, dur) { EasingFunction = ease });
+            NavHoverIndicator.BeginAnimation(Border.HeightProperty, new DoubleAnimation(h, dur) { EasingFunction = ease });
+            NavHoverIndicator.BeginAnimation(Border.CornerRadiusProperty,
+                new CornerRadiusAnimation(new CornerRadius(radius), dur) { EasingFunction = ease });
+            NavHoverIndicator.BeginAnimation(Canvas.TopProperty, new DoubleAnimation(p.Y, dur) { EasingFunction = ease });
+            NavHoverIndicator.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(p.X, dur) { EasingFunction = ease });
+            NavHoverIndicator.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, dur) { EasingFunction = ease });
+        }
+
+        private void NavItem_MouseLeave(object sender, MouseEventArgs e)
+        {
+            NavHoverIndicator.BeginAnimation(UIElement.OpacityProperty,
+                new DoubleAnimation(0, TimeSpan.FromMilliseconds(200)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } });
         }
 
         /// <summary>把高亮框直接定位到目标按钮（可带动画）。</summary>

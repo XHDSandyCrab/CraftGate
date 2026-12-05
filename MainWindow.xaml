@@ -29,6 +29,13 @@
         <!-- 自定义图片背景层：仅当背景材质选"图片"时显示，铺满整个窗口 -->
         <Border x:Name="ImageBackground" Visibility="Collapsed" IsHitTestVisible="False"/>
 
+        <!-- 毛玻璃模糊背景层：壁纸的模糊副本，供导航栏/卡片透出。始终存在（有壁纸时），与窗口材质无关 -->
+        <Border x:Name="BlurBackground" Visibility="Collapsed" IsHitTestVisible="False">
+            <Border.Effect>
+                <BlurEffect Radius="24"/>
+            </Border.Effect>
+        </Border>
+
         <Border x:Name="RootBorder" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -60,6 +67,11 @@
                             <!-- 滑动高亮框：放在独立Canvas里绝对定位（不能放StackPanel里，否则会占一个槽位导致错位） -->
                             <Canvas x:Name="NavIndicatorCanvas" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Top"
                                     Width="160" Height="340" Panel.ZIndex="0">
+                                <!-- 悬浮高亮（灰色半透明）：尺寸/圆角始终与选中框一致 -->
+                                <Border x:Name="NavHoverIndicator" Height="48" Width="48" CornerRadius="24"
+                                        Background="#14FFFFFF" Canvas.Left="0" Canvas.Top="0" Opacity="0"
+                                        IsHitTestVisible="False"/>
+                                <!-- 选中高亮（绿色） -->
                                 <Border x:Name="NavIndicator" Height="48" Width="48" CornerRadius="24"
                                         Background="#1F3DDC84" Canvas.Left="0" Canvas.Top="0"
                                         IsHitTestVisible="False"/>
@@ -104,14 +116,14 @@
                                 </RadioButton>
                             </StackPanel>
 
-                            <!-- 展开/折叠按钮：底部居中，箭头翻转 -->
+                            <!-- 展开/折叠按钮：底部居中，双箭头 chevron，翻转动画 -->
                             <Button x:Name="NavExpandBtn" Click="NavExpandBtn_Click" Cursor="Hand"
                                     Width="48" Height="40" HorizontalAlignment="Center" VerticalAlignment="Bottom"
-                                    Margin="0,20,0,0" Background="Transparent" BorderThickness="0"
-                                    ToolTip="展开/折叠导航栏">
-                                <TextBlock x:Name="NavExpandIcon" Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                           FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <TextBlock.RenderTransform><RotateTransform x:Name="NavExpandRotate" Angle="0"/></TextBlock.RenderTransform>
+                                    Margin="0,0,0,16" Style="{StaticResource NavExpandButtonStyle}">
+                                <TextBlock x:Name="NavExpandIcon" Text="&#xE971;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           FontSize="14" Foreground="{StaticResource TextSecondaryBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock.RenderTransform><RotateTransform x:Name="NavExpandRotate" Angle="180"/></TextBlock.RenderTransform>
                                 </TextBlock>
                             </Button>
                         </Grid>
