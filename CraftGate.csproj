@@ -200,11 +200,13 @@
     <Compile Include="Helpers\ScrollViewerHelper.cs" />
     <Compile Include="Helpers\WindowChromeHelper.cs" />
     <Compile Include="Helpers\StaggerPanel.cs" />
+    <Compile Include="Helpers\BoolToOnOffConverter.cs" />
     <Compile Include="Helpers\BorderTraceBehavior.cs" />
     <Compile Include="Core\Game\SkinResourcePackService.cs" />
 
     <Compile Include="Helpers\WindowMaterialHelper.cs" />
     <Compile Include="Models\AccountModels.cs" />
+    <Compile Include="Models\DataPackItem.cs" />
     <Compile Include="Models\DownloadModels.cs" />
     <Compile Include="Models\LaunchOption.cs" />
     <Compile Include="Models\LaunchOptionCatalog.cs" />

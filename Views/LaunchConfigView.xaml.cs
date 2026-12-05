@@ -34,5 +34,23 @@ namespace CraftGate.Views
 
         private void BonusChest_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
             => _vm.NewWorldBonusChest = !_vm.NewWorldBonusChest;
+
+        // 数据包双栏：双击移动
+        private void AvailablePack_DoubleClick(object sender, MouseButtonEventArgs e)
+            => _vm.AddDataPackCommand.Execute(null);
+
+        private void ChosenPack_DoubleClick(object sender, MouseButtonEventArgs e)
+            => _vm.RemoveDataPackCommand.Execute(null);
+
+        private void OpenPackFolder_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                string folder = System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData), ".minecraft");
+                if (System.IO.Directory.Exists(folder))
+                    System.Diagnostics.Process.Start("explorer.exe", folder);
+            }
+            catch { }
+        }
     }
 }

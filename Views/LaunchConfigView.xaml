@@ -5,6 +5,7 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <helpers:StringEqualsConverter x:Key="StrEq"/>
+        <helpers:BoolToOnOffConverter x:Key="BoolToOnOff"/>
 
         <!-- 主题化下拉框（照抄启动选版本的绿边深色风格） -->
         <Style x:Key="CfgComboBoxStyle" TargetType="ComboBox">
@@ -126,6 +127,93 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- 效果1按钮（自定义矢量图标版）：描边闪现+模糊+图标浮现，Tag=图标key -->
+        <Style x:Key="Fx1ImageButtonStyle" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="10" BorderThickness="2"
+                                ClipToBounds="True" BorderBrush="Transparent">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid x:Name="ContentArea">
+                                    <Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                                <Image x:Name="HoverIconImg" Source="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource IconKeyConv}}"
+                                       Width="24" Height="24" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="ContentArea" Storyboard.TargetProperty="(UIElement.Effect).(BlurEffect.Radius)" To="6" Duration="0:0:0.2"/>
+                                    <DoubleAnimation Storyboard.TargetName="HoverIconImg" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/>
+                                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="ContentArea" Storyboard.TargetProperty="(UIElement.Effect).(BlurEffect.Radius)" To="0" Duration="0:0:0.2"/>
+                                    <DoubleAnimation Storyboard.TargetName="HoverIconImg" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===== 原版创建世界界面样式（2026-12-05）===== -->
+        <!-- 顶部药丸tab：选中绿底，未选中深灰 -->
+        <Style x:Key="WorldTabStyle" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="B" Background="#2D3036" CornerRadius="18" Padding="22,9" BorderThickness="2" BorderBrush="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="#0E2419"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="False">
+                                <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 原版按钮式选项（游戏模式/难度/开关）：灰色条，点击弹选项 -->
+        <Style x:Key="McOptionButtonStyle" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="#2D3036" CornerRadius="6" BorderThickness="2" BorderBrush="Transparent"
+                                Padding="12,10" helpers:BorderTraceBehavior.Enabled="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <!-- 独立一页：像账户编辑页那样，整页替换设置页，不重叠 -->
@@ -217,158 +305,222 @@
                             </Border>
                         </StackPanel>
 
-                        <!-- 世界模板配置（仅world显示）：两排，每排两个字段卡片 -->
+                        <!-- ===== 原版创建世界界面（3tab）===== -->
                         <StackPanel Visibility="{Binding NewLaunchMode, Converter={StaticResource StrEq}, ConverterParameter=world}">
-                            <!-- 第1排：游戏模式 / 难度 -->
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <!-- 游戏模式卡 -->
-                                <Border Grid.Column="0" Background="#141820" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
-                                        Padding="14" Margin="0,0,6,0" helpers:BorderTraceBehavior.Enabled="True">
-                                    <StackPanel>
-                                        <TextBlock Text="游戏模式" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
-                                        <ComboBox ItemsSource="{Binding GameModeOptions}" SelectedItem="{Binding NewWorldGameMode}"
-                                                  Style="{StaticResource CfgComboBoxStyle}" Height="36"/>
-                                    </StackPanel>
+                            <!-- 顶部药丸tab：游戏 / 世界 / 更多 -->
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,28">
+                                <RadioButton GroupName="WorldTab" Content="游戏" Style="{StaticResource WorldTabStyle}" Margin="0,0,10,0"
+                                             IsChecked="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=game, Mode=OneWay}"
+                                             Command="{Binding SetWorldTabCommand}" CommandParameter="game"/>
+                                <RadioButton GroupName="WorldTab" Content="世界" Style="{StaticResource WorldTabStyle}" Margin="0,0,10,0"
+                                             IsChecked="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=world, Mode=OneWay}"
+                                             Command="{Binding SetWorldTabCommand}" CommandParameter="world"/>
+                                <RadioButton GroupName="WorldTab" Content="更多" Style="{StaticResource WorldTabStyle}"
+                                             IsChecked="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=more, Mode=OneWay}"
+                                             Command="{Binding SetWorldTabCommand}" CommandParameter="more"/>
+                            </StackPanel>
+
+                            <!-- ===== 游戏 tab ===== -->
+                            <StackPanel Visibility="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=game}">
+                                <TextBlock Text="世界名称" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                <Border Background="#0A000000" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="8" Margin="0,0,0,20">
+                                    <TextBox Text="{Binding NewLaunchName, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource PlainTextBoxStyle}" Height="42" Padding="12,0" FontSize="15"/>
                                 </Border>
-                                <!-- 难度卡 -->
-                                <Border Grid.Column="1" Background="#141820" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
-                                        Padding="14" Margin="6,0,0,0" helpers:BorderTraceBehavior.Enabled="True">
-                                    <StackPanel>
-                                        <TextBlock Text="难度" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
-                                        <ComboBox ItemsSource="{Binding DifficultyOptions}" SelectedItem="{Binding NewWorldDifficulty}"
-                                                  Style="{StaticResource CfgComboBoxStyle}" Height="36"/>
-                                    </StackPanel>
+                                <Button Content="{Binding NewWorldGameMode, StringFormat=游戏模式：\{0\}}" Style="{StaticResource McOptionButtonStyle}" Margin="0,0,0,12"
+                                        Command="{Binding CycleGameModeCommand}"/>
+                                <Button Content="{Binding NewWorldDifficulty, StringFormat=难度：\{0\}}" Style="{StaticResource McOptionButtonStyle}" Margin="0,0,0,12"
+                                        Command="{Binding CycleDifficultyCommand}"/>
+                                <Button Content="{Binding NewWorldAllowCommands, Converter={StaticResource BoolToOnOff}, StringFormat=允许命令：\{0\}}" Style="{StaticResource McOptionButtonStyle}"
+                                        Command="{Binding ToggleAllowCommandsCommand}"/>
+                            </StackPanel>
+
+                            <!-- ===== 世界 tab ===== -->
+                            <StackPanel Visibility="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=world}">
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Button Grid.Column="0" Content="{Binding NewWorldType, StringFormat=世界类型：\{0\}}" Style="{StaticResource McOptionButtonStyle}" Margin="0,0,6,0"
+                                            Command="{Binding CycleWorldTypeCommand}"/>
+                                    <Button Grid.Column="1" Content="自定义群系" Style="{StaticResource McOptionButtonStyle}" Margin="6,0,0,0"
+                                            Command="{Binding OpenBiomePickerCommand}" IsEnabled="{Binding IsSingleBiome}"/>
+                                </Grid>
+                                <TextBlock Text="世界生成器的种子" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                <Border Background="#0A000000" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="8" Margin="0,0,0,20">
+                                    <TextBox Text="{Binding NewWorldSeed, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource PlainTextBoxStyle}" Height="42" Padding="12,0" FontSize="14"/>
                                 </Border>
-                            </Grid>
-                            <!-- 第2排：世界类型 / 种子 -->
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <!-- 世界类型卡 -->
-                                <Border Grid.Column="0" Background="#141820" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
-                                        Padding="14" Margin="0,0,6,0" helpers:BorderTraceBehavior.Enabled="True">
-                                    <StackPanel>
-                                        <TextBlock Text="世界类型" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
-                                        <ComboBox ItemsSource="{Binding WorldTypeOptions}" SelectedItem="{Binding NewWorldType}"
-                                                  Style="{StaticResource CfgComboBoxStyle}" Height="36"/>
-                                    </StackPanel>
-                                </Border>
-                                <!-- 种子卡 -->
-                                <Border Grid.Column="1" Background="#141820" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
-                                        Padding="14" Margin="6,0,0,0" helpers:BorderTraceBehavior.Enabled="True">
-                                    <StackPanel>
-                                        <TextBlock Text="种子（留空随机）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
-                                        <TextBox Text="{Binding NewWorldSeed, UpdateSourceTrigger=PropertyChanged}"
-                                                 Style="{StaticResource PlainTextBoxStyle}" Height="36" Padding="10,6"/>
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-                            <!-- 第3排：群系（仅单一生物群系激活）/ 奖励箱 -->
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <!-- 群系卡：选"单一生物群系（自定义）"才可点 -->
-                                <Border Grid.Column="0" Background="#141820" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
-                                        Padding="14" Margin="0,0,6,0" helpers:BorderTraceBehavior.Enabled="True">
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Setter Property="Opacity" Value="1"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsSingleBiome}" Value="False"><Setter Property="Opacity" Value="0.45"/></DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                    <StackPanel>
-                                        <TextBlock Text="群系" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
-                                        <ComboBox ItemsSource="{Binding BiomeOptions}" SelectedItem="{Binding NewWorldBiome}"
-                                                  IsEnabled="{Binding IsSingleBiome}" Style="{StaticResource CfgComboBoxStyle}" Height="36"/>
-                                    </StackPanel>
-                                </Border>
-                                <!-- 奖励箱卡 -->
-                                <Border Grid.Column="1" Background="#141820" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
-                                        Padding="14" Margin="6,0,0,0" Cursor="Hand" helpers:BorderTraceBehavior.Enabled="True"
-                                        MouseLeftButtonUp="BonusChest_MouseLeftButtonUp">
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding NewWorldBonusChest}" Value="True">
-                                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                    <Setter Property="Background" Value="#203DDC84"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                        <StackPanel>
-                                            <TextBlock Text="奖励箱" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                            <TextBlock Text="出生点附带一个补给箱" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0"/>
-                                        </StackPanel>
-                                        <CheckBox Grid.Column="1" IsChecked="{Binding NewWorldBonusChest}" Style="{StaticResource AppCheckBoxStyle}"
-                                                  HorizontalAlignment="Right" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                                    </Grid>
-                                </Border>
-                            </Grid>
-                            <!-- 极限模式 / 生成建筑：勾选卡片（效果2） -->
-                            <Border Background="#141820" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
-                                    Padding="14" Margin="0,0,0,10" Cursor="Hand" helpers:BorderTraceBehavior.Enabled="True"
-                                    MouseLeftButtonUp="Hardcore_MouseLeftButtonUp">
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding NewWorldHardcore}" Value="True">
-                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                <Setter Property="Background" Value="#203DDC84"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="生成结构" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="{Binding NewWorldStructures, Converter={StaticResource BoolToOnOff}}" Style="{StaticResource McOptionButtonStyle}"
+                                            Width="80" Command="{Binding ToggleStructuresCommand}"/>
+                                </Grid>
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <StackPanel>
-                                        <TextBlock Text="极限模式" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                        <TextBlock Text="仅一条命，死亡后世界转为旁观者" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                    <CheckBox Grid.Column="1" IsChecked="{Binding NewWorldHardcore}" Style="{StaticResource AppCheckBoxStyle}"
-                                              HorizontalAlignment="Right" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                    <TextBlock Text="奖励箱" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="{Binding NewWorldBonusChest, Converter={StaticResource BoolToOnOff}}" Style="{StaticResource McOptionButtonStyle}"
+                                            Width="80" Command="{Binding ToggleBonusChestCommand}"/>
                                 </Grid>
-                            </Border>
-                            <Border Background="#141820" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
-                                    Padding="14" Margin="0,0,0,10" Cursor="Hand" helpers:BorderTraceBehavior.Enabled="True"
-                                    MouseLeftButtonUp="Structures_MouseLeftButtonUp">
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding NewWorldStructures}" Value="True">
-                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                <Setter Property="Background" Value="#203DDC84"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                                <Grid>
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <StackPanel>
-                                        <TextBlock Text="生成建筑" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                        <TextBlock Text="生成村庄、要塞等自然建筑" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                    <CheckBox Grid.Column="1" IsChecked="{Binding NewWorldStructures}" Style="{StaticResource AppCheckBoxStyle}"
-                                              HorizontalAlignment="Right" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                                </Grid>
-                            </Border>
+                            </StackPanel>
+
+                            <!-- ===== 更多 tab ===== -->
+                            <StackPanel Visibility="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=more}">
+                                <Button Content="游戏规则" Style="{StaticResource McOptionButtonStyle}" Margin="0,0,0,12" Command="{Binding OpenGameRulesCommand}"/>
+                                <Button Content="{Binding NewWorldExperimental, Converter={StaticResource BoolToOnOff}, StringFormat=实验性内容：\{0\}}" Style="{StaticResource McOptionButtonStyle}" Margin="0,0,0,12"
+                                        Command="{Binding ToggleExperimentalCommand}"/>
+                                <Button Content="数据包" Style="{StaticResource McOptionButtonStyle}" Command="{Binding OpenDataPackPickerCommand}"/>
+                            </StackPanel>
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- 底部：保存（效果1）+ 取消（效果1） -->
-                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
-                    <Button Content="取消" Tag="&#xE711;" Command="{Binding CloseLaunchConfigPageCommand}" Width="120" Height="44" Margin="0,0,12,0"
-                            Background="#2D3036" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" FontSize="14"
-                            Style="{StaticResource Fx1ButtonStyle}"/>
-                    <Button Content="保存" Tag="&#xE73E;" Command="{Binding SaveNewLaunchOptionCommand}" Width="140" Height="44"
-                            Background="{StaticResource AccentBrush}" Foreground="#15161A" FontWeight="Bold" FontSize="14"
-                            Style="{StaticResource Fx1ButtonStyle}"/>
+                <!-- 底部：取消 + 确定（效果1，自定义矢量图标） -->
+                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
+                    <Button Content="取消" Tag="取消" Command="{Binding CloseLaunchConfigPageCommand}" Width="140" Height="48" Margin="0,0,16,0"
+                            Background="#2D3036" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" FontSize="15"
+                            Style="{StaticResource Fx1ImageButtonStyle}"/>
+                    <Button Content="确定" Tag="保存" Command="{Binding SaveNewLaunchOptionCommand}" Width="140" Height="48"
+                            Background="{StaticResource AccentBrush}" Foreground="#0E2419" FontWeight="Bold" FontSize="15"
+                            Style="{StaticResource Fx1ImageButtonStyle}"/>
                 </StackPanel>
             </Grid>
         </Border>
+
+        <!-- ===== 生物群系选择弹窗（原版风格：搜索框+列表+勾选）===== -->
+        <Grid Grid.RowSpan="3" Background="#CC000000" Visibility="{Binding IsBiomePickerOpen, Converter={StaticResource BoolToVis}}" Panel.ZIndex="100">
+            <Border Width="520" Height="520" MaxHeight="520" Background="#1E222A" CornerRadius="14"
+                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Padding="24"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="6" Opacity="0.5" Color="Black"/></Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="自定义单一生物群系" FontSize="18" FontWeight="Bold"
+                               Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                    <Border Grid.Row="1" Background="#0A000000" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="8" Margin="0,0,0,12">
+                        <TextBox Text="{Binding BiomeSearch, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource PlainTextBoxStyle}"
+                                 Height="40" Padding="12,0" FontSize="14"/>
+                    </Border>
+                    <Border Grid.Row="2" Background="#0A000000" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="4">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding FilteredBiomes}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Content="{Binding}" Command="{Binding DataContext.SelectBiomeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" HorizontalContentAlignment="Left" Cursor="Hand"
+                                                Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}"
+                                                FontSize="14" Padding="10,6" Margin="0,0,0,2">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="B" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#2D3036"/></Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+                        <Button Content="取消" Tag="取消" Command="{Binding CloseBiomePickerCommand}" Width="140" Height="44" Margin="0,0,12,0"
+                                Background="#2D3036" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" FontSize="14"
+                                Style="{StaticResource Fx1ImageButtonStyle}"/>
+                        <Button Content="确定" Tag="保存" Command="{Binding CloseBiomePickerCommand}" Width="140" Height="44"
+                                Background="{StaticResource AccentBrush}" Foreground="#0E2419" FontWeight="Bold" FontSize="14"
+                                Style="{StaticResource Fx1ImageButtonStyle}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ===== 数据包选择弹窗（原版：左可用 / 右已选 双栏）===== -->
+        <Grid Grid.RowSpan="3" Background="#CC000000" Visibility="{Binding IsDataPackPickerOpen, Converter={StaticResource BoolToVis}}" Panel.ZIndex="101">
+            <Border Width="720" Height="520" Background="#1E222A" CornerRadius="14"
+                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Padding="24"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="6" Opacity="0.5" Color="Black"/></Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,4">
+                        <TextBlock Text="选择数据包" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="将文件拖放到这个窗口内来添加包" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <Border Grid.Row="1" Background="#0A000000" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="8" Margin="0,10,0,12">
+                        <TextBox Text="{Binding DataPackSearch, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource PlainTextBoxStyle}"
+                                 Height="38" Padding="12,0" FontSize="13"/>
+                    </Border>
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <!-- 左：可用 -->
+                        <Border Grid.Column="0" Background="#0A000000" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="6">
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                <TextBlock Text="可用" FontSize="14" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" Margin="0,4,0,8"/>
+                                <ListBox Grid.Row="1" ItemsSource="{Binding AvailableDataPacks}" SelectedItem="{Binding SelectedAvailablePack}"
+                                         Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}"
+                                         MouseDoubleClick="AvailablePack_DoubleClick">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="6,4">
+                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </Border>
+                        <!-- 中间箭头 -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0">
+                            <Button Content="▶" Command="{Binding AddDataPackCommand}" Width="36" Height="36" Margin="0,0,0,10"
+                                    Background="#2D3036" Foreground="{StaticResource AccentBrush}" FontSize="14" Cursor="Hand"/>
+                            <Button Content="◀" Command="{Binding RemoveDataPackCommand}" Width="36" Height="36"
+                                    Background="#2D3036" Foreground="{StaticResource AccentBrush}" FontSize="14" Cursor="Hand"/>
+                        </StackPanel>
+                        <!-- 右：已选 -->
+                        <Border Grid.Column="2" Background="#0A000000" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="6">
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                <TextBlock Text="已选" FontSize="14" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" Margin="0,4,0,8"/>
+                                <ListBox Grid.Row="1" ItemsSource="{Binding SelectedDataPacks}" SelectedItem="{Binding SelectedChosenPack}"
+                                         Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}"
+                                         MouseDoubleClick="ChosenPack_DoubleClick">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="6,4">
+                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+                        <Button Content="打开包文件夹" Tag="根目录" Width="160" Height="44" Margin="0,0,12,0"
+                                Background="#2D3036" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" FontSize="14"
+                                Style="{StaticResource Fx1ImageButtonStyle}" Click="OpenPackFolder_Click"/>
+                        <Button Content="完成" Tag="保存" Command="{Binding CloseDataPackPickerCommand}" Width="140" Height="44"
+                                Background="{StaticResource AccentBrush}" Foreground="#0E2419" FontWeight="Bold" FontSize="14"
+                                Style="{StaticResource Fx1ImageButtonStyle}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </UserControl>

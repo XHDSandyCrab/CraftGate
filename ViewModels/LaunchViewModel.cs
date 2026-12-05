@@ -428,6 +428,7 @@ namespace CraftGate.ViewModels
                 // 自定义世界模板：读取seed/模式/困难度/群系配置
                 int gameType = 0; bool hardcore = false; string userSeed = "";
                 string worldType = "noise", biome = ""; bool bonusChest = false, genStructures = true;
+                bool allowCommands = false; string dataPacks = "";
                 if (customCfg != null && customCfg.Mode == "world")
                 {
                     userSeed = customCfg.WorldSeed ?? "";
@@ -436,6 +437,8 @@ namespace CraftGate.ViewModels
                     biome = customCfg.Biome ?? "";
                     bonusChest = customCfg.BonusChest;
                     genStructures = customCfg.GenerateStructures;
+                    allowCommands = customCfg.AllowCommands;
+                    dataPacks = customCfg.DataPacks ?? "";
                     gameType = customCfg.GameMode == "creative" ? 1
                              : customCfg.GameMode == "adventure" ? 2
                              : customCfg.GameMode == "spectator" ? 3 : 0;
@@ -453,7 +456,9 @@ namespace CraftGate.ViewModels
                     worldType: worldType,
                     biome: biome,
                     bonusChest: bonusChest,
-                    generateStructures: genStructures
+                    generateStructures: genStructures,
+                    allowCommands: allowCommands,
+                    dataPacks: dataPacks
                 );
 
                 if (result != null)

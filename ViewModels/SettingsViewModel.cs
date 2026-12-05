@@ -9,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using CraftGate.Services;
+using CraftGate.Models;
 
 namespace CraftGate.ViewModels
 {
@@ -482,6 +483,23 @@ namespace CraftGate.ViewModels
         public ICommand SaveNewLaunchOptionCommand { get; }
         public ICommand SetNewLaunchModeCommand { get; }
         public ICommand OpenLaunchConfigCommand { get; }
+        // 原版创建世界界面命令
+        public ICommand SetWorldTabCommand { get; }
+        public ICommand OpenDataPackPickerCommand { get; }
+        public ICommand CloseDataPackPickerCommand { get; }
+        public ICommand OpenBiomePickerCommand { get; }
+        public ICommand CloseBiomePickerCommand { get; }
+        public ICommand AddDataPackCommand { get; }
+        public ICommand RemoveDataPackCommand { get; }
+        public ICommand SelectBiomeCommand { get; }
+        public ICommand CycleGameModeCommand { get; }
+        public ICommand CycleDifficultyCommand { get; }
+        public ICommand CycleWorldTypeCommand { get; }
+        public ICommand ToggleAllowCommandsCommand { get; }
+        public ICommand ToggleStructuresCommand { get; }
+        public ICommand ToggleBonusChestCommand { get; }
+        public ICommand ToggleExperimentalCommand { get; }
+        public ICommand OpenGameRulesCommand { get; }
 
         // 通知MainWindow切换到独立配置页 / 返回设置页（像账户编辑页那样）
         public event Action ConfigPageRequested;
@@ -529,6 +547,34 @@ namespace CraftGate.ViewModels
         }
         private bool _newWorldBonusChest;
         public bool NewWorldBonusChest { get => _newWorldBonusChest; set => Set(ref _newWorldBonusChest, value); }
+
+        // ===== 原版创建世界界面（2026-12-05）=====
+        private string _newWorldTab = "game"; // game / world / more
+        public string NewWorldTab { get => _newWorldTab; set => Set(ref _newWorldTab, value); }
+        private bool _newWorldAllowCommands; // 允许命令
+        public bool NewWorldAllowCommands { get => _newWorldAllowCommands; set => Set(ref _newWorldAllowCommands, value); }
+        private bool _newWorldExperimental; // 实验性内容
+        public bool NewWorldExperimental { get => _newWorldExperimental; set => Set(ref _newWorldExperimental, value); }
+        // 数据包双栏选择
+        private bool _isDataPackPickerOpen;
+        public bool IsDataPackPickerOpen { get => _isDataPackPickerOpen; set => Set(ref _isDataPackPickerOpen, value); }
+        private bool _isBiomePickerOpen;
+        public bool IsBiomePickerOpen { get => _isBiomePickerOpen; set => Set(ref _isBiomePickerOpen, value); }
+        // 可用数据包（示例+用户下载的，这里先用内置示例）
+        public System.Collections.ObjectModel.ObservableCollection<DataPackItem> AvailableDataPacks { get; } = new System.Collections.ObjectModel.ObservableCollection<DataPackItem>();
+        public System.Collections.ObjectModel.ObservableCollection<DataPackItem> SelectedDataPacks { get; } = new System.Collections.ObjectModel.ObservableCollection<DataPackItem>();
+        private DataPackItem _selectedAvailablePack;
+        public DataPackItem SelectedAvailablePack { get => _selectedAvailablePack; set => Set(ref _selectedAvailablePack, value); }
+        private DataPackItem _selectedChosenPack;
+        public DataPackItem SelectedChosenPack { get => _selectedChosenPack; set => Set(ref _selectedChosenPack, value); }
+        private string _dataPackSearch = "";
+        public string DataPackSearch { get => _dataPackSearch; set => Set(ref _dataPackSearch, value); }
+        // 生物群系选择
+        private string _biomeSearch = "";
+        public string BiomeSearch { get => _biomeSearch; set { if (Set(ref _biomeSearch, value)) OnPropertyChanged(nameof(FilteredBiomes)); } }
+        public string[] FilteredBiomes => string.IsNullOrWhiteSpace(BiomeSearch)
+            ? BiomeMap.Keys.ToArray()
+            : BiomeMap.Keys.Where(k => k.Contains(BiomeSearch)).ToArray();
         // 命名弹窗（复用皮肤命名样式）
         private bool _isLaunchNameModalOpen;
         public bool IsLaunchNameModalOpen { get => _isLaunchNameModalOpen; set => Set(ref _isLaunchNameModalOpen, value); }
@@ -808,6 +854,14 @@ namespace CraftGate.ViewModels
                 NewLaunchUseBaseTemplate = true;
                 NewWorldSeed = ""; NewWorldGameMode = "生存"; NewWorldDifficulty = "普通";
                 NewWorldBiome = ""; NewWorldType = "默认"; NewWorldBonusChest = false; NewWorldHardcore = false; NewWorldStructures = true;
+                NewWorldTab = "game"; NewWorldAllowCommands = false; NewWorldExperimental = false;
+                // 数据包：默认包在"已选"，示例包在"可用"
+                AvailableDataPacks.Clear();
+                AvailableDataPacks.Add(new DataPackItem { Name = "minecart_improvements", Description = "改进了矿车的运动（功能）" });
+                AvailableDataPacks.Add(new DataPackItem { Name = "redstone_experiments", Description = "实验性红石更改（功能）" });
+                AvailableDataPacks.Add(new DataPackItem { Name = "trade_rebalance", Description = "新版村民交易（功能）" });
+                SelectedDataPacks.Clear();
+                SelectedDataPacks.Add(new DataPackItem { Name = "默认", Description = "Minecraft的默认数据包（内置）", IconKey = "原始" });
                 IsAddLaunchPageOpen = true;
             });
             CloseAddLaunchPageCommand = new RelayCommand(_ => { IsAddLaunchPageOpen = false; IsLaunchNameModalOpen = false; });
@@ -829,6 +883,56 @@ namespace CraftGate.ViewModels
             {
                 string mode = param as string;
                 if (!string.IsNullOrEmpty(mode)) NewLaunchMode = mode;
+            });
+
+            // ===== 原版创建世界界面命令 =====
+            SetWorldTabCommand = new RelayCommand(param => { if (param is string t) NewWorldTab = t; });
+            OpenDataPackPickerCommand = new RelayCommand(_ => IsDataPackPickerOpen = true);
+            CloseDataPackPickerCommand = new RelayCommand(_ => IsDataPackPickerOpen = false);
+            OpenBiomePickerCommand = new RelayCommand(_ => IsBiomePickerOpen = true);
+            CloseBiomePickerCommand = new RelayCommand(_ => IsBiomePickerOpen = false);
+            AddDataPackCommand = new RelayCommand(_ =>
+            {
+                if (SelectedAvailablePack == null) return;
+                if (!SelectedDataPacks.Contains(SelectedAvailablePack))
+                    SelectedDataPacks.Add(SelectedAvailablePack);
+                AvailableDataPacks.Remove(SelectedAvailablePack);
+                SelectedAvailablePack = null;
+            });
+            RemoveDataPackCommand = new RelayCommand(_ =>
+            {
+                if (SelectedChosenPack == null) return;
+                if (!AvailableDataPacks.Contains(SelectedChosenPack))
+                    AvailableDataPacks.Add(SelectedChosenPack);
+                SelectedDataPacks.Remove(SelectedChosenPack);
+                SelectedChosenPack = null;
+            });
+            SelectBiomeCommand = new RelayCommand(param =>
+            {
+                if (param is string biome) { NewWorldBiome = biome; IsBiomePickerOpen = false; }
+            });
+            CycleGameModeCommand = new RelayCommand(_ =>
+            {
+                var a = GameModeOptions; int i = Array.IndexOf(a, NewWorldGameMode);
+                NewWorldGameMode = a[(i + 1) % a.Length];
+            });
+            CycleDifficultyCommand = new RelayCommand(_ =>
+            {
+                var a = DifficultyOptions; int i = Array.IndexOf(a, NewWorldDifficulty);
+                NewWorldDifficulty = a[(i + 1) % a.Length];
+            });
+            CycleWorldTypeCommand = new RelayCommand(_ =>
+            {
+                var a = WorldTypeOptions; int i = Array.IndexOf(a, NewWorldType);
+                NewWorldType = a[(i + 1) % a.Length];
+            });
+            ToggleAllowCommandsCommand = new RelayCommand(_ => NewWorldAllowCommands = !NewWorldAllowCommands);
+            ToggleStructuresCommand = new RelayCommand(_ => NewWorldStructures = !NewWorldStructures);
+            ToggleBonusChestCommand = new RelayCommand(_ => NewWorldBonusChest = !NewWorldBonusChest);
+            ToggleExperimentalCommand = new RelayCommand(_ => NewWorldExperimental = !NewWorldExperimental);
+            OpenGameRulesCommand = new RelayCommand(_ =>
+            {
+                if (Application.Current.MainWindow is MainWindow mw) mw.ShowToastError("游戏规则将在创建后的世界中通过 /gamerule 调整");
             });
             // 创建按钮（效果1）：直接创建，不再二次弹窗
             SaveNewLaunchOptionCommand = new RelayCommand(_ =>
@@ -868,7 +972,10 @@ namespace CraftGate.ViewModels
                     WorldType = worldTypeVal,
                     BonusChest = NewWorldBonusChest,
                     Hardcore = NewWorldHardcore,
-                    GenerateStructures = NewWorldStructures
+                    GenerateStructures = NewWorldStructures,
+                    AllowCommands = NewWorldAllowCommands,
+                    Experimental = NewWorldExperimental,
+                    DataPacks = string.Join(",", SelectedDataPacks.Select(p => p.Name))
                 };
                 var customs = ConfigManager.Settings.CustomLaunchOptions;
                 if (customs == null) { customs = new List<CraftGate.Models.CustomLaunchOption>(); ConfigManager.Settings.CustomLaunchOptions = customs; }

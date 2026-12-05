@@ -22,6 +22,10 @@ namespace CraftGate.Models
         public bool BonusChest { get; set; } = false;       // 奖励箱
         public bool Hardcore { get; set; } = false;
         public bool GenerateStructures { get; set; } = true;
+        // 原版创建世界新增选项
+        public bool AllowCommands { get; set; } = false;   // 允许命令
+        public bool Experimental { get; set; } = false;    // 实验性内容
+        public string DataPacks { get; set; } = "";        // 选中的数据包名（逗号分隔）
     }
 
     public class SettingsModel
