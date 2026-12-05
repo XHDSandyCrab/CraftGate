@@ -170,26 +170,46 @@ namespace CraftGate
             bool translucent = material != "None";
             _isImageMode = material == "Image";
 
-            // 【2026-12-05】模糊壁纸铺满当背景：不再依赖DWM系统材质模糊（亚克力云母没效果），
-            // 直接把桌面壁纸(BackgroundImagePath)的模糊副本铺满窗口，所有材质共用这一层。
-            LoadBlurWallpaper(ConfigManager.Settings.BackgroundImagePath);
+            // 【2026-12-05 17:15 回归】壁纸模糊层不再铺满窗口——选亚克力等材质时不该出现壁纸图片，
+            // 恢复之前的样式：图片材质才显示清晰壁纸，其它材质走 DWM 系统材质。
+            BlurBackground.Visibility = Visibility.Collapsed;
 
-            // 图片材质：清晰壁纸盖在模糊层上面；其它材质：只显示模糊层
+            // 图片背景走 WPF 层，与 DWM 系统材质互斥
             if (material == "Image")
             {
                 ImageBackground.Visibility = Visibility.Visible;
                 LoadBackgroundImage(ConfigManager.Settings.BackgroundImagePath);
+                SetContentTransparency(translucent, _isImageMode);
+                WindowMaterialHelper.Apply(this, WindowMaterialHelper.DWMSBT_NONE);
+                return true;
             }
-            else
-            {
-                ImageBackground.Visibility = Visibility.Collapsed;
-                ImageBackground.Background = null;
-            }
+
+            ImageBackground.Visibility = Visibility.Collapsed;
+            ImageBackground.Background = null;
             SetContentTransparency(translucent, _isImageMode);
 
-            // 关掉DWM系统材质：避免灰白亚克力盖住模糊壁纸
-            WindowMaterialHelper.Apply(this, WindowMaterialHelper.DWMSBT_NONE);
-            return true;
+            int backdrop;
+            switch (material)
+            {
+                case "Mica": backdrop = WindowMaterialHelper.DWMSBT_MICA; break;
+                case "Acrylic": backdrop = WindowMaterialHelper.DWMSBT_ACRYLIC; break;
+                case "MicaAlt": backdrop = WindowMaterialHelper.DWMSBT_MICA_ALT; break;
+                case "None":
+                default: backdrop = WindowMaterialHelper.DWMSBT_NONE; break;
+            }
+            if (backdrop == WindowMaterialHelper.DWMSBT_NONE)
+            {
+                bool ok = WindowMaterialHelper.Apply(this, backdrop);
+                if (!ok && !silent) ShowToastUnsupported("系统不支持设置窗口背景材质");
+                return ok;
+            }
+            bool applied = WindowMaterialHelper.Apply(this, backdrop);
+            if (!applied && !silent)
+            {
+                ShowToastUnsupported("当前系统不支持该背景材质（需 Windows 11 22H2 及以上）");
+                WindowMaterialHelper.Apply(this, WindowMaterialHelper.DWMSBT_NONE);
+            }
+            return applied;
         }
 
         /// <summary>
@@ -205,7 +225,7 @@ namespace CraftGate
             // 无壁纸时用系统材质透出/原始纯色兜底。与窗口材质无关。
             bool hasWallpaper = BlurBackground.Visibility == Visibility.Visible;
             LeftNavBorder.Background = hasWallpaper
-                ? new SolidColorBrush(Color.FromArgb((byte)0xE6, 0x14, 0x15, 0x19)) // 2026-12-05调暗：88%深色遮罩，壁纸只微微透出
+                ? new SolidColorBrush(Color.FromArgb((byte)0xE6, 0x14, 0x15, 0x19)) // 有壁纸时深遮罩（当前不再出现）
                 : (translucent ? Brushes.Transparent
                                : new SolidColorBrush(Color.FromArgb(0xFF, 0x1A, 0x1C, 0x21)));
 
@@ -577,6 +597,39 @@ namespace CraftGate
         }
 
         /// <summary>侧栏缩放每一帧：CubicEase缓入缓出，同步更新栏宽/按钮宽/文字/高亮框。</summary>
+        /// <summary>
+        /// 【2026-12-05 17:15】自动对正：切换/缩放动画结束后，用缓动把高亮框移到当前图标的精确位置。
+        /// 之前"歪"的根因：NavResizeTick每帧Canvas.SetLeft设值，但切换页面时AnimateNavIndicator的
+        /// BeginAnimation优先级更高，两者打架；结束后框宽卡在展开态大值→横向椭圆。此方法是兜底对正。
+        /// </summary>
+        private void AlignNavIndicator()
+        {
+            var target = FindNavRadio(_navCurrentTag);
+            if (target == null) return;
+            // 等布局彻底稳定后，按最终尺寸精确对正
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                Point p = NavPos(target);
+                double h = target.ActualHeight > 0 ? target.ActualHeight : 48;
+                double w = _navExpanded ? Math.Max(48, target.ActualWidth - 8) : 48;
+                double radius = _navExpanded ? 5 : h / 2;
+                double left = p.X + (btnWidth() - w) / 2; // 在按钮内居中
+                var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
+                var dur = TimeSpan.FromMilliseconds(180);
+                NavIndicator.BeginAnimation(FrameworkElement.WidthProperty, new DoubleAnimation(w, dur) { EasingFunction = ease });
+                NavIndicator.BeginAnimation(Border.CornerRadiusProperty, new CornerRadiusAnimation(new CornerRadius(radius), dur) { EasingFunction = ease });
+                NavIndicator.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(left, dur) { EasingFunction = ease });
+                NavIndicator.BeginAnimation(Canvas.TopProperty, new DoubleAnimation(p.Y, dur) { EasingFunction = ease });
+                NavHoverIndicator.BeginAnimation(FrameworkElement.WidthProperty, new DoubleAnimation(w, dur) { EasingFunction = ease });
+                NavHoverIndicator.BeginAnimation(Border.CornerRadiusProperty, new CornerRadiusAnimation(new CornerRadius(radius), dur) { EasingFunction = ease });
+                NavHoverIndicator.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(left, dur) { EasingFunction = ease });
+                NavHoverIndicator.BeginAnimation(Canvas.TopProperty, new DoubleAnimation(p.Y, dur) { EasingFunction = ease });
+            }), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+
+        /// <summary>当前动画状态下导航按钮的宽度（折叠48↔展开160）。</summary>
+        private double btnWidth() => _navExpanded ? 160 : 48;
+
         private void NavResizeTick(object sender, EventArgs e)
         {
             _navResizeProgress += 16.0 / 320.0; // 320ms
@@ -612,18 +665,23 @@ namespace CraftGate
                 double radius = h / 2 + (5 - h / 2) * t;
                 NavIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
                 NavIndicator.BeginAnimation(Border.CornerRadiusProperty, null);
+                double left = pp.X + (btnW - w) / 2; // 框在按钮内居中，避免歪
                 NavIndicator.Width = w;
                 NavIndicator.CornerRadius = new CornerRadius(radius);
-                Canvas.SetLeft(NavIndicator, pp.X);
+                Canvas.SetLeft(NavIndicator, left);
                 Canvas.SetTop(NavIndicator, pp.Y);
                 NavHoverIndicator.Width = w;
                 NavHoverIndicator.Height = h;
                 NavHoverIndicator.CornerRadius = new CornerRadius(radius);
-                Canvas.SetLeft(NavHoverIndicator, pp.X);
+                Canvas.SetLeft(NavHoverIndicator, left);
                 Canvas.SetTop(NavHoverIndicator, pp.Y);
             }
 
-            if (_navResizeProgress >= 1) _navResizeTimer.Stop();
+            if (_navResizeProgress >= 1)
+            {
+                _navResizeTimer.Stop();
+                AlignNavIndicator(); // 动画结束后强制对正（缓动）
+            }
         }
 
         /// <summary>滑动高亮框动画。折叠态：先延伸囊括经过的图标再缩回；展开态：直接移动。</summary>
@@ -650,6 +708,7 @@ namespace CraftGate
             {
                 // 展开态：高亮框直接移动到新位置（缓入缓出）
                 PositionNavIndicator(target, true);
+                AlignNavIndicator(); // 兜底对正，避免动画打架导致的偏移
             }
             else
             {
@@ -674,7 +733,7 @@ namespace CraftGate
                     // 阶段2：缩回到新图标
                     var shrinkH = new DoubleAnimation(48, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease };
                     var shrinkTop = new DoubleAnimation(pNew.Y, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease };
-                    shrinkTop.Completed += (s2, e2) => _navAnimating = false;
+                    shrinkTop.Completed += (s2, e2) => { _navAnimating = false; AlignNavIndicator(); };
                     NavIndicator.BeginAnimation(Border.HeightProperty, shrinkH);
                     NavIndicator.BeginAnimation(Canvas.TopProperty, shrinkTop);
                     NavIndicator.BeginAnimation(Canvas.LeftProperty,
