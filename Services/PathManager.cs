@@ -15,6 +15,8 @@ namespace CraftGate.Services
         public static string UserElytrasDir => Path.Combine(SkinsCacheDir, "myelytras");
         public static string ConfigDir { get; } = Path.Combine(LauncherDir, "Config");
         public static string DataDir { get; } = Path.Combine(LauncherDir, "Data");
+        // 数据包库：放在 .CG/DataPacks 下，启动时自动识别（zip 或含 pack.mcmeta 的目录）
+        public static string DataPacksDir { get; } = Path.Combine(LauncherDir, "DataPacks");
         public static string LogsDir { get; } = Path.Combine(LauncherDir, "Logs");
 
         public static string GameDir { get; } = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".minecraft");
@@ -79,6 +81,7 @@ namespace CraftGate.Services
                 Directory.CreateDirectory(UploadedSkinsDir);
                 Directory.CreateDirectory(ConfigDir);
                 Directory.CreateDirectory(DataDir);
+                Directory.CreateDirectory(DataPacksDir);
                 Directory.CreateDirectory(LogsDir);
 
                 Directory.CreateDirectory(GameDir);

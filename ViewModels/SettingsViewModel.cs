@@ -855,13 +855,10 @@ namespace CraftGate.ViewModels
                 NewWorldSeed = ""; NewWorldGameMode = "生存"; NewWorldDifficulty = "普通";
                 NewWorldBiome = ""; NewWorldType = "默认"; NewWorldBonusChest = false; NewWorldHardcore = false; NewWorldStructures = true;
                 NewWorldTab = "game"; NewWorldAllowCommands = false; NewWorldExperimental = false;
-                // 数据包：默认包在"已选"，示例包在"可用"
+                // 数据包：自动扫描 .CG/DataPacks 下的 zip 和目录
                 AvailableDataPacks.Clear();
-                AvailableDataPacks.Add(new DataPackItem { Name = "minecart_improvements", Description = "改进了矿车的运动（功能）" });
-                AvailableDataPacks.Add(new DataPackItem { Name = "redstone_experiments", Description = "实验性红石更改（功能）" });
-                AvailableDataPacks.Add(new DataPackItem { Name = "trade_rebalance", Description = "新版村民交易（功能）" });
+                foreach (var p in DataPackService.ScanDataPacks()) AvailableDataPacks.Add(p);
                 SelectedDataPacks.Clear();
-                SelectedDataPacks.Add(new DataPackItem { Name = "默认", Description = "Minecraft的默认数据包（内置）", IconKey = "原始" });
                 IsAddLaunchPageOpen = true;
             });
             CloseAddLaunchPageCommand = new RelayCommand(_ => { IsAddLaunchPageOpen = false; IsLaunchNameModalOpen = false; });
@@ -887,7 +884,15 @@ namespace CraftGate.ViewModels
 
             // ===== 原版创建世界界面命令 =====
             SetWorldTabCommand = new RelayCommand(param => { if (param is string t) NewWorldTab = t; });
-            OpenDataPackPickerCommand = new RelayCommand(_ => IsDataPackPickerOpen = true);
+            OpenDataPackPickerCommand = new RelayCommand(_ =>
+            {
+                // 每次打开都重新扫描 .CG/DataPacks（用户可能刚放入新包）
+                var scan = DataPackService.ScanDataPacks();
+                var chosenNames = SelectedDataPacks.Select(p => p.Name).ToHashSet();
+                AvailableDataPacks.Clear();
+                foreach (var p in scan.Where(p => !chosenNames.Contains(p.Name))) AvailableDataPacks.Add(p);
+                IsDataPackPickerOpen = true;
+            });
             CloseDataPackPickerCommand = new RelayCommand(_ => IsDataPackPickerOpen = false);
             OpenBiomePickerCommand = new RelayCommand(_ => IsBiomePickerOpen = true);
             CloseBiomePickerCommand = new RelayCommand(_ => IsBiomePickerOpen = false);

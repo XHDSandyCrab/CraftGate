@@ -46,7 +46,8 @@ namespace CraftGate.Views
         {
             try
             {
-                string folder = System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData), ".minecraft");
+                string folder = CraftGate.Services.PathManager.DataPacksDir;
+                System.IO.Directory.CreateDirectory(folder);
                 if (System.IO.Directory.Exists(folder))
                     System.Diagnostics.Process.Start("explorer.exe", folder);
             }
