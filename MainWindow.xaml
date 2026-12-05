@@ -54,11 +54,10 @@
                         </Grid.RowDefinitions>
 
                         <Grid Grid.Row="0" Background="Transparent">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
-                                <Image Source="pack://application:,,,/CraftGate;component/Assets/app_icon.png" Width="24" Height="24"
-                                       VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                <TextBlock Text="CraftGate" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                            </StackPanel>
+                            <!-- 2026-12-05：去掉"CraftGate"标题文字，只留Logo居中（折叠态窄栏） -->
+                            <Image Source="pack://application:,,,/CraftGate;component/Assets/app_icon.png" Width="28" Height="28"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
                         </Grid>
 
                         <!-- 折叠/展开导航：NavIndicator 是滑动高亮框（折叠时圆形，展开时圆角5px矩形） -->
