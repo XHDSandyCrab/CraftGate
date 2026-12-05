@@ -34,30 +34,8 @@
             <Border.Effect><BlurEffect Radius="24"/></Border.Effect>
         </Border>
 
-        <!-- 2026-12-05：整个窗口外框圆角（Win11风格），不是工作区圆角 -->
-        <Border x:Name="RootBorder" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
-                CornerRadius="8" ClipToBounds="True">
+        <Border x:Name="RootBorder" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
             <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="48"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <!-- ==================== 顶部标题栏（横跨全宽，半包围结构的"上"）==================== -->
-                <Grid x:Name="TitleBar" Grid.Row="0" Background="#141519"
-                      shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                    <Image Source="pack://application:,,,/CraftGate;component/Assets/app_icon.png" Width="24" Height="24"
-                           HorizontalAlignment="Left" Margin="18,0,0,0" VerticalAlignment="Center"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0">
-                        <Button x:Name="BtnMinimize" Style="{StaticResource CaptionButtonStyle}" Content="&#xE921;" Click="Minimize_Click"/>
-                        <Button x:Name="BtnMaximize" Style="{StaticResource CaptionButtonStyle}" Content="&#xE922;" Click="Maximize_Click"/>
-                        <Button Style="{StaticResource CaptionCloseButtonStyle}" Content="&#xE8BB;" Click="Close_Click"/>
-                    </StackPanel>
-                </Grid>
-
-                <!-- ==================== 内容区：左侧导航 + 右侧工作区 ==================== -->
-                <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition x:Name="NavColumn" Width="60"/>
                     <ColumnDefinition Width="*"/>
@@ -70,11 +48,22 @@
                     </Border.Effect>
                     <Grid>
                         <Grid>
-                        <!-- 2026-12-05 半包围：Logo移到顶部标题栏，导航栏只放图标 -->
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="48"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Background="Transparent">
+                            <!-- 2026-12-05：去掉"CraftGate"标题文字，只留Logo居中（折叠态窄栏） -->
+                            <Image Source="pack://application:,,,/CraftGate;component/Assets/app_icon.png" Width="28" Height="28"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Grid>
+
                         <!-- 折叠/展开导航：NavIndicator 是滑动高亮框（折叠时圆形，展开时圆角5px矩形） -->
-                        <Grid Margin="0,20,0,0">
+                        <Grid Grid.Row="1" Margin="0,20,0,0">
                             <!-- 滑动高亮框：放在独立Canvas里绝对定位（不能放StackPanel里，否则会占一个槽位导致错位） -->
-                            <Canvas x:Name="NavIndicatorCanvas" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top"
+                            <Canvas x:Name="NavIndicatorCanvas" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Top"
                                     Width="60" Height="340" Panel.ZIndex="0">
                                 <!-- 悬浮高亮（灰色半透明）：尺寸/圆角始终与选中框一致 -->
                                 <Border x:Name="NavHoverIndicator" Height="48" Width="48" CornerRadius="24"
@@ -86,7 +75,7 @@
                                         IsHitTestVisible="False"/>
                             </Canvas>
 
-                            <StackPanel x:Name="NavItemsPanel" HorizontalAlignment="Left" Margin="6,0,0,0" Panel.ZIndex="1">
+                            <StackPanel x:Name="NavItemsPanel" HorizontalAlignment="Center" Panel.ZIndex="1">
                                 <RadioButton x:Name="NavLaunch" GroupName="Nav" Style="{StaticResource NavButtonStyle2}" Tag="launch" IsChecked="True" Checked="Nav_Checked">
                                     <StackPanel Orientation="Horizontal">
                                         <Image Source="{StaticResource Icon启动}">
@@ -150,39 +139,51 @@
                     </Grid>
                 </Border>
 
-                <!-- 2026-12-05：去掉导航栏分隔线，顶栏+侧栏+工作区合成一整块 -->
+                <Border Grid.Column="0" Width="1" Background="{StaticResource CardBorderBrush}" HorizontalAlignment="Right" Margin="0,70,0,70" />
 
-                <!-- 右侧主内容区（2026-12-05：去掉工作区圆角，圆角改到整个窗口外框） -->
+                <!-- 右侧主内容区 -->
                 <Border x:Name="RightContentBorder" Grid.Column="1" Background="#15161A">
                     <Grid x:Name="ContentRootGrid">
-                        <!-- 2026-12-05 半包围：标题栏移到外层，工作区只放内容 -->
-                        <ContentControl x:Name="ContentHost">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="48"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid x:Name="TitleBar" Grid.Row="0" Background="Transparent">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"
+                                        shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                                <Button x:Name="BtnMinimize" Style="{StaticResource CaptionButtonStyle}" Content="&#xE921;" Click="Minimize_Click"/>
+                                <Button x:Name="BtnMaximize" Style="{StaticResource CaptionButtonStyle}" Content="&#xE922;" Click="Maximize_Click"/>
+                                <Button Style="{StaticResource CaptionCloseButtonStyle}" Content="&#xE8BB;" Click="Close_Click"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <ContentControl x:Name="ContentHost" Grid.Row="1">
                             <ContentControl.Effect>
                                 <BlurEffect x:Name="ContentBlur" Radius="0"/>
                             </ContentControl.Effect>
                         </ContentControl>
 
-                        <views:DownloadCenterView x:Name="DownloadCenter" Visibility="Collapsed" RenderTransformOrigin="1,1">
+                        <views:DownloadCenterView x:Name="DownloadCenter" Grid.Row="1" Visibility="Collapsed" RenderTransformOrigin="1,1">
                             <views:DownloadCenterView.RenderTransform>
                                 <ScaleTransform ScaleX="0.1" ScaleY="0.1"/>
                             </views:DownloadCenterView.RenderTransform>
                         </views:DownloadCenterView>
 
                         <!-- 通知详情弹窗（由通知 morph 而来，居中不满屏） -->
-                        <views:DownloadDetailPopup x:Name="ToastDetailPopup"
+                        <views:DownloadDetailPopup x:Name="ToastDetailPopup" Grid.Row="1"
                                                    Visibility="Collapsed" IsHitTestVisible="False" Panel.ZIndex="10000"/>
 
                         <!-- 新版本提示弹窗（更新日志 + 立即更新 + 关闭叉叉） -->
-                        <views:UpdateDialog x:Name="UpdatePromptDialog"
+                        <views:UpdateDialog x:Name="UpdatePromptDialog" Grid.Row="1"
                                             Visibility="Collapsed" IsHitTestVisible="False" Panel.ZIndex="10002"/>
 
                         <!-- 通知本体：下载类点击可展开详情弹窗；只读通知不响应。Z 序高于遮罩 -->
-                        <StackPanel x:Name="ToastContainer" VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                        <StackPanel x:Name="ToastContainer" Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Right"
                                     Margin="0,0,16,16" Panel.ZIndex="10001"
                                     MouseLeftButtonUp="ToastContainer_MouseLeftButtonUp" Cursor="Arrow"/>
                     </Grid>
                 </Border>
-                </Grid><!-- 内容区(导航+工作) -->
             </Grid>
         </Border>
         <!-- skinview3d 渲染引擎：保持100x100(缩小/裁剪会让Chromium暂停WebGL)。

@@ -236,9 +236,12 @@ namespace CraftGate
                     ? Brushes.Transparent
                     : new SolidColorBrush(Color.FromArgb(0xFF, 0x1A, 0x1C, 0x21));
 
-            // 【2026-12-05 19:05】真正合成一整块：顶栏、侧栏、工作区用同一个背景画刷
-            TitleBar.Background = LeftNavBorder.Background;
-            RightContentBorder.Background = LeftNavBorder.Background;
+            // 主内容区：保持原逻辑（系统材质透明/图片模式半透明/原始不透明）
+            RightContentBorder.Background = imageMode
+                ? new SolidColorBrush(Color.FromArgb(0xC4, 0x15, 0x16, 0x1A)) // 图片模式 ~77%
+                : translucent
+                    ? Brushes.Transparent
+                    : new SolidColorBrush(Color.FromArgb(0xFF, 0x15, 0x16, 0x1A));
 
             // 【2026-12-05】只有导航栏是毛玻璃，其它区域（卡片/主内容）保持原来的样子。
             // 若之前调用过ApplyCardTransparency改过资源，这里恢复原画刷，避免残留半透明。
