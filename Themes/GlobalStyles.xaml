@@ -112,7 +112,7 @@
 
     <!-- 折叠导航按钮：选中背景由 MainWindow 的 NavIndicator 统一绘制，这里只留 hover -->
     <Style x:Key="NavButtonStyle2" TargetType="RadioButton">
-        <Setter Property="Width" Value="160"/>
+        <Setter Property="Width" Value="48"/>
         <Setter Property="Height" Value="48"/>
         <Setter Property="Margin" Value="0,4"/>
         <Setter Property="Cursor" Value="Hand"/>

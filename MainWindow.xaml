@@ -37,7 +37,7 @@
         <Border x:Name="RootBorder" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition x:Name="NavColumn" Width="200"/>
+                    <ColumnDefinition x:Name="NavColumn" Width="60"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
@@ -65,7 +65,7 @@
                         <Grid Grid.Row="1" Margin="0,20,0,0">
                             <!-- 滑动高亮框：放在独立Canvas里绝对定位（不能放StackPanel里，否则会占一个槽位导致错位） -->
                             <Canvas x:Name="NavIndicatorCanvas" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Top"
-                                    Width="200" Height="340" Panel.ZIndex="0">
+                                    Width="60" Height="340" Panel.ZIndex="0">
                                 <!-- 悬浮高亮（灰色半透明）：尺寸/圆角始终与选中框一致 -->
                                 <Border x:Name="NavHoverIndicator" Height="48" Width="48" CornerRadius="24"
                                         Background="#14FFFFFF" Canvas.Left="0" Canvas.Top="0" Opacity="0"
@@ -82,7 +82,7 @@
                                         <Image Source="{StaticResource Icon启动}">
                                         <Image.Style><Style TargetType="Image" BasedOn="{StaticResource NavIconStyle}"><Style.Triggers><DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}}" Value="True"><Setter Property="Source" Value="{StaticResource Icon启动On}"/></DataTrigger></Style.Triggers></Style></Image.Style>
                                     </Image>
-                                        <TextBlock x:Name="NavTextLaunch" Text="启动" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1"/>
+                                        <TextBlock x:Name="NavTextLaunch" Text="" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1" Visibility="Collapsed"/>
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton x:Name="NavDownload" GroupName="Nav" Style="{StaticResource NavButtonStyle2}" Tag="download" Checked="Nav_Checked">
@@ -90,7 +90,7 @@
                                         <Image Source="{StaticResource Icon下载}">
                                         <Image.Style><Style TargetType="Image" BasedOn="{StaticResource NavIconStyle}"><Style.Triggers><DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}}" Value="True"><Setter Property="Source" Value="{StaticResource Icon下载On}"/></DataTrigger></Style.Triggers></Style></Image.Style>
                                     </Image>
-                                        <TextBlock x:Name="NavTextDownload" Text="下载" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1"/>
+                                        <TextBlock x:Name="NavTextDownload" Text="" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1" Visibility="Collapsed"/>
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton x:Name="NavResource" GroupName="Nav" Style="{StaticResource NavButtonStyle2}" Tag="resource" Checked="Nav_Checked">
@@ -98,7 +98,7 @@
                                         <Image Source="{StaticResource Icon资源}">
                                         <Image.Style><Style TargetType="Image" BasedOn="{StaticResource NavIconStyle}"><Style.Triggers><DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}}" Value="True"><Setter Property="Source" Value="{StaticResource Icon资源On}"/></DataTrigger></Style.Triggers></Style></Image.Style>
                                     </Image>
-                                        <TextBlock x:Name="NavTextResource" Text="资源" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1"/>
+                                        <TextBlock x:Name="NavTextResource" Text="" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1" Visibility="Collapsed"/>
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton x:Name="NavAccount" GroupName="Nav" Style="{StaticResource NavButtonStyle2}" Tag="account" Checked="Nav_Checked">
@@ -106,7 +106,7 @@
                                         <Image Source="{StaticResource Icon账户}">
                                         <Image.Style><Style TargetType="Image" BasedOn="{StaticResource NavIconStyle}"><Style.Triggers><DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}}" Value="True"><Setter Property="Source" Value="{StaticResource Icon账户On}"/></DataTrigger></Style.Triggers></Style></Image.Style>
                                     </Image>
-                                        <TextBlock x:Name="NavTextAccount" Text="账户" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1"/>
+                                        <TextBlock x:Name="NavTextAccount" Text="" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1" Visibility="Collapsed"/>
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton x:Name="NavSettings" GroupName="Nav" Style="{StaticResource NavButtonStyle2}" Tag="settings" Checked="Nav_Checked">
@@ -114,7 +114,7 @@
                                         <Image Source="{StaticResource Icon设置}">
                                         <Image.Style><Style TargetType="Image" BasedOn="{StaticResource NavIconStyle}"><Style.Triggers><DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}}" Value="True"><Setter Property="Source" Value="{StaticResource Icon设置On}"/></DataTrigger></Style.Triggers></Style></Image.Style>
                                     </Image>
-                                        <TextBlock x:Name="NavTextSettings" Text="设置" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1"/>
+                                        <TextBlock x:Name="NavTextSettings" Text="" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1" Visibility="Collapsed"/>
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton x:Name="NavAbout" GroupName="Nav" Style="{StaticResource NavButtonStyle2}" Tag="about" Checked="Nav_Checked">
@@ -122,7 +122,7 @@
                                         <Image Source="{StaticResource Icon关于}">
                                         <Image.Style><Style TargetType="Image" BasedOn="{StaticResource NavIconStyle}"><Style.Triggers><DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}}" Value="True"><Setter Property="Source" Value="{StaticResource Icon关于On}"/></DataTrigger></Style.Triggers></Style></Image.Style>
                                     </Image>
-                                        <TextBlock x:Name="NavTextAbout" Text="关于" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1"/>
+                                        <TextBlock x:Name="NavTextAbout" Text="" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" Opacity="1" Visibility="Collapsed"/>
                                     </StackPanel>
                                 </RadioButton>
                             </StackPanel>
@@ -131,7 +131,7 @@
                             <Button x:Name="NavExpandBtn" Click="NavExpandBtn_Click" Cursor="Hand"
                                     Width="48" Height="40" HorizontalAlignment="Center" VerticalAlignment="Bottom"
                                     Margin="0,0,0,16" Style="{StaticResource NavExpandButtonStyle}">
-                                <Image x:Name="NavExpandIconImg" Source="{StaticResource Icon收起}"
+                                <Image x:Name="NavExpandIconImg" Source="{StaticResource Icon展开}"
                                        Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"
                                        RenderOptions.BitmapScalingMode="HighQuality"/>
                             </Button>

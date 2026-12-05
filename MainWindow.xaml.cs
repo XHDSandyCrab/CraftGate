@@ -36,7 +36,7 @@ namespace CraftGate
         private double _morphToastHeight = 72;
 
         // 导航栏折叠/展开 + 滑动指示器（2026-12-04）
-        private bool _navExpanded = true;          // 当前是否展开（显示文字）
+        private bool _navExpanded = false;         // 2026-12-05：默认收起（窄图标条，文字永久隐藏）
         private string _navCurrentTag = "launch";  // 当前选中项
         private bool _navAnimating;                // 折叠态切换动画进行中
         private bool _navIndicatorReady;           // 指示器是否已定位过
