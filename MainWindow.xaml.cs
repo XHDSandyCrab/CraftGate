@@ -583,15 +583,34 @@ namespace CraftGate
             var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
 
             // 1) 导航栏宽度：折叠=72，展开=200
-            NavColumn.BeginAnimation(System.Windows.Controls.ColumnDefinition.WidthProperty,
-                // 折叠宽度贴合图标框（48）+左右各6px边距=60；展开200容纳文字
-                new GridLengthAnimation(_navExpanded ? 200 : 60, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
+            // 【2026-12-05修】GridLengthAnimation对ColumnDefinition.Width不可靠（栏没收进去）→直接设值
+            NavColumn.Width = new GridLength(_navExpanded ? 200 : 60, GridUnitType.Pixel);
 
-            // 2) 文字淡入淡出
+            // 2) 折叠时把按钮从160收窄到48、Canvas从200收到60，文字宽度收到0（不占位）
+            //    2026-12-05：只缩栏宽不缩按钮→图标溢出栏外，看起来"没收进去"。必须同步收窄。
+            double btnW = _navExpanded ? 160 : 48;
+            double canvasW = _navExpanded ? 200 : 60;
+            // 直接设值，避免动画中间态导致定位计算错位（TransformToVisual基于当前布局）
+            NavIndicatorCanvas.Width = canvasW;
+            foreach (var rb in FindNavRadios())
+            {
+                rb.Width = btnW;
+                // ContentPresenter边距固定12（见GlobalStyles），图标在48宽按钮里正好居中，无需动画
+            }
             double textOpacity = _navExpanded ? 1 : 0;
+            double textW = _navExpanded ? 28 : 0;
+            double textMargin = _navExpanded ? 16 : 0;
             foreach (var tb in new[] { NavTextLaunch, NavTextDownload, NavTextResource, NavTextAccount, NavTextSettings, NavTextAbout })
+            {
                 tb.BeginAnimation(UIElement.OpacityProperty,
                     new DoubleAnimation(textOpacity, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
+                // 【血泪教训】TextBlock.Width 初始是NaN，DoubleAnimation无From会抛"NaN默认origin"崩溃 → 必须显式From
+                double tbFrom = double.IsNaN(tb.ActualWidth) ? (_navExpanded ? 0 : 28) : tb.ActualWidth;
+                tb.BeginAnimation(FrameworkElement.WidthProperty,
+                    new DoubleAnimation(tbFrom, textW, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
+                tb.BeginAnimation(FrameworkElement.MarginProperty,
+                    new ThicknessAnimation(new Thickness(textMargin, 0, 0, 0), TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
+            }
 
             // 3) 箭头翻转（展开=朝上收起180°，折叠=朝下展开0°）
             NavExpandRotate.BeginAnimation(RotateTransform.AngleProperty,
@@ -601,17 +620,22 @@ namespace CraftGate
             var target = FindNavRadio(_navCurrentTag);
             if (target != null)
             {
-                PositionNavIndicator(target, true);
-                // 悬浮框同步尺寸/圆角（隐藏时也更新，下次悬浮直接正确）
-                Point p = NavPos(target);
-                double w = _navExpanded ? Math.Max(48, target.ActualWidth - 8) : 48;
-                double h = target.ActualHeight > 0 ? target.ActualHeight : 48;
-                double radius = _navExpanded ? 5 : h / 2;
-                NavHoverIndicator.BeginAnimation(FrameworkElement.WidthProperty, new DoubleAnimation(w, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
-                NavHoverIndicator.BeginAnimation(Border.HeightProperty, new DoubleAnimation(h, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
-                NavHoverIndicator.BeginAnimation(Border.CornerRadiusProperty, new CornerRadiusAnimation(new CornerRadius(radius), TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
-                NavHoverIndicator.BeginAnimation(Canvas.TopProperty, new DoubleAnimation(p.Y, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
-                NavHoverIndicator.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(p.X, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
+                // 按钮宽度改了需要布局刷新后用新坐标定位（否则用旧位置→歪）
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    PositionNavIndicator(target, true);
+                    var pp = NavPos(target);
+                    double ww = _navExpanded ? Math.Max(48, target.ActualWidth - 8) : 48;
+                    double hh = target.ActualHeight > 0 ? target.ActualHeight : 48;
+                    double rr = _navExpanded ? 5 : hh / 2;
+                    var ee = new CubicEase { EasingMode = EasingMode.EaseInOut };
+                    var dd = TimeSpan.FromMilliseconds(easeDur);
+                    NavHoverIndicator.BeginAnimation(FrameworkElement.WidthProperty, new DoubleAnimation(ww, dd) { EasingFunction = ee });
+                    NavHoverIndicator.BeginAnimation(Border.HeightProperty, new DoubleAnimation(hh, dd) { EasingFunction = ee });
+                    NavHoverIndicator.BeginAnimation(Border.CornerRadiusProperty, new CornerRadiusAnimation(new CornerRadius(rr), dd) { EasingFunction = ee });
+                    NavHoverIndicator.BeginAnimation(Canvas.TopProperty, new DoubleAnimation(pp.Y, dd) { EasingFunction = ee });
+                    NavHoverIndicator.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(pp.X, dd) { EasingFunction = ee });
+                }), System.Windows.Threading.DispatcherPriority.Loaded);
             }
         }
 
@@ -677,15 +701,14 @@ namespace CraftGate
             }
         }
 
-        /// <summary>计算某个导航按钮相对于 NavIndicatorCanvas 的位置。</summary>
+        /// <summary>
+        /// 计算某个导航按钮左上角 相对 NavIndicatorCanvas 的坐标。
+        /// 【2026-12-05】之前"歪"的根因：按钮160宽但折叠栏60宽，框48贴按钮左边→图标偏右8px。
+        /// 修复方案：折叠时按钮本身收窄到48，图标居中，框Left=按钮Left 即可对齐，无需额外偏移。
+        /// </summary>
         private Point NavPos(RadioButton rb)
         {
-            try
-            {
-                // 相对Canvas定位（Canvas和StackPanel都在Grid里Center对齐）
-                var pt = rb.TransformToVisual(NavIndicatorCanvas).Transform(new Point(0, 0));
-                return pt;
-            }
+            try { return rb.TransformToVisual(NavIndicatorCanvas).Transform(new Point(0, 0)); }
             catch { return new Point(0, 0); }
         }
 

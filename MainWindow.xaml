@@ -66,7 +66,7 @@
                         <Grid Grid.Row="1" Margin="0,20,0,0">
                             <!-- 滑动高亮框：放在独立Canvas里绝对定位（不能放StackPanel里，否则会占一个槽位导致错位） -->
                             <Canvas x:Name="NavIndicatorCanvas" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Top"
-                                    Width="160" Height="340" Panel.ZIndex="0">
+                                    Width="200" Height="340" Panel.ZIndex="0">
                                 <!-- 悬浮高亮（灰色半透明）：尺寸/圆角始终与选中框一致 -->
                                 <Border x:Name="NavHoverIndicator" Height="48" Width="48" CornerRadius="24"
                                         Background="#14FFFFFF" Canvas.Left="0" Canvas.Top="0" Opacity="0"

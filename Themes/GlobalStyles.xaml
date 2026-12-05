@@ -69,7 +69,8 @@
             <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <Grid Background="Transparent">
-                            <ContentPresenter x:Name="ContentHost" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="20,0,0,0" Panel.ZIndex="1"/>
+                            <!-- 固定Margin=12：折叠时图标(宽24)正好居中在48宽按钮里；展开时文字跟着左移8px无影响 -->
+                        <ContentPresenter x:Name="ContentHost" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0" Panel.ZIndex="1"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
