@@ -615,20 +615,28 @@ namespace CraftGate
                 double h = target.ActualHeight > 0 ? target.ActualHeight : 48;
                 double w = _navExpanded ? Math.Max(48, target.ActualWidth - 8) : 48;
                 double radius = _navExpanded ? 5 : h / 2;
-                // 【2026-12-05 17:55】对齐到图标中心，不是按钮中心！
-                // 图标中心恒=按钮左+ContentPresenter Margin12+图标半宽12=+24，与按钮宽度无关。
-                // 之前按按钮居中→按钮变宽时框跟着宽但图标不动→歪。
-                double left = (p.X + 24) - w / 2;
-                var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
-                var dur = TimeSpan.FromMilliseconds(180);
-                NavIndicator.BeginAnimation(FrameworkElement.WidthProperty, new DoubleAnimation(w, dur) { EasingFunction = ease });
-                NavIndicator.BeginAnimation(Border.CornerRadiusProperty, new CornerRadiusAnimation(new CornerRadius(radius), dur) { EasingFunction = ease });
-                NavIndicator.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(left, dur) { EasingFunction = ease });
-                NavIndicator.BeginAnimation(Canvas.TopProperty, new DoubleAnimation(p.Y, dur) { EasingFunction = ease });
-                NavHoverIndicator.BeginAnimation(FrameworkElement.WidthProperty, new DoubleAnimation(w, dur) { EasingFunction = ease });
-                NavHoverIndicator.BeginAnimation(Border.CornerRadiusProperty, new CornerRadiusAnimation(new CornerRadius(radius), dur) { EasingFunction = ease });
-                NavHoverIndicator.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(left, dur) { EasingFunction = ease });
-                NavHoverIndicator.BeginAnimation(Canvas.TopProperty, new DoubleAnimation(p.Y, dur) { EasingFunction = ease });
+                double left = p.X; // 框左=按钮左：图标在按钮内固定+12，框跟着按钮走即对齐
+                // 【2026-12-05 18:05】清除所有残留动画后直接设值——
+                // 之前用BeginAnimation对正又挂上新动画，和页面切换动画叠加→框卡歪。
+                // 清干净+直接设值=最终态绝对正确。
+                NavIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
+                NavIndicator.BeginAnimation(Border.CornerRadiusProperty, null);
+                NavIndicator.BeginAnimation(Canvas.LeftProperty, null);
+                NavIndicator.BeginAnimation(Canvas.TopProperty, null);
+                NavIndicator.BeginAnimation(Border.HeightProperty, null);
+                NavHoverIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
+                NavHoverIndicator.BeginAnimation(Border.CornerRadiusProperty, null);
+                NavHoverIndicator.BeginAnimation(Canvas.LeftProperty, null);
+                NavHoverIndicator.BeginAnimation(Canvas.TopProperty, null);
+                NavIndicator.Width = w;
+                NavIndicator.CornerRadius = new CornerRadius(radius);
+                Canvas.SetLeft(NavIndicator, left);
+                Canvas.SetTop(NavIndicator, p.Y);
+                NavHoverIndicator.Width = w;
+                NavHoverIndicator.Height = h;
+                NavHoverIndicator.CornerRadius = new CornerRadius(radius);
+                Canvas.SetLeft(NavHoverIndicator, left);
+                Canvas.SetTop(NavHoverIndicator, p.Y);
             }), System.Windows.Threading.DispatcherPriority.Loaded);
         }
 
@@ -677,8 +685,7 @@ namespace CraftGate
                 NavHoverIndicator.BeginAnimation(Border.CornerRadiusProperty, null);
                 NavHoverIndicator.BeginAnimation(Canvas.LeftProperty, null);
                 NavHoverIndicator.BeginAnimation(Canvas.TopProperty, null);
-                // 对齐图标中心(+24)，与按钮宽度无关——展开/收回全程都对准图标
-                double left = (pp.X + 24) - w / 2;
+                double left = pp.X; // 框左=按钮左：按钮居中排布，图标在按钮内固定+12
                 NavIndicator.Width = w;
                 NavIndicator.CornerRadius = new CornerRadius(radius);
                 Canvas.SetLeft(NavIndicator, left);
@@ -750,13 +757,13 @@ namespace CraftGate
                     NavIndicator.BeginAnimation(Border.HeightProperty, shrinkH);
                     NavIndicator.BeginAnimation(Canvas.TopProperty, shrinkTop);
                 NavIndicator.BeginAnimation(Canvas.LeftProperty,
-                    new DoubleAnimation((pNew.X + 24) - 24, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease }); // 折叠态w=48: (中心+24)-24=pNew.X
+                    new DoubleAnimation(pNew.X, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease }); // 折叠态w=48: (中心+24)-24=pNew.X
             };
             NavIndicator.BeginAnimation(Border.HeightProperty, growH);
             NavIndicator.BeginAnimation(Canvas.TopProperty,
                 new DoubleAnimation(spanTop, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
             NavIndicator.BeginAnimation(Canvas.LeftProperty,
-                new DoubleAnimation((pOld.X + 24) - 24, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
+                new DoubleAnimation(pOld.X, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
             }
         }
 
@@ -828,7 +835,7 @@ namespace CraftGate
                 new CornerRadiusAnimation(new CornerRadius(radius), dur) { EasingFunction = ease });
             NavIndicator.BeginAnimation(Canvas.TopProperty, new DoubleAnimation(p.Y, dur) { EasingFunction = ease });
             // 对齐图标中心(+24)，而非按钮左上角——展开态框宽152时图标才不偏左
-            NavIndicator.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation((p.X + 24) - w / 2, dur) { EasingFunction = ease });
+            NavIndicator.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(p.X, dur) { EasingFunction = ease });
         }
 
         private void ShowPage(string tag)
