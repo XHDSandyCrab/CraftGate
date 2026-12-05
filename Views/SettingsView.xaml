@@ -353,11 +353,11 @@
                         <TextBlock Text="存档、模组、配置按账户隔离，位于 版本/accounts/账户ID/ 下" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6" TextWrapping="Wrap"/>
                         <TextBlock Text="💡 温馨提示：不同游戏版本、不同账户的文件夹是分开的，请确认打开的是你当前使用的版本与账户。" FontSize="11" Foreground="#FFD47A" Margin="0,0,0,14" TextWrapping="Wrap"/>
                         <WrapPanel>
-                            <Button Content="账户文件夹" Command="{Binding OpenAccountFolderCommand}" Style="{StaticResource Effect1ButtonStyle}" Tag="账户" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="存档 saves" Command="{Binding OpenSavesFolderCommand}" Style="{StaticResource Effect1ButtonStyle}" Tag="资源" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="模组 mods" Command="{Binding OpenModsFolderCommand}" Style="{StaticResource Effect1ButtonStyle}" Tag="模组" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="配置 config" Command="{Binding OpenConfigFolderCommand}" Style="{StaticResource Effect1ButtonStyle}" Tag="设置" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="游戏根目录" Command="{Binding OpenGameRootFolderCommand}" Style="{StaticResource Effect1ButtonStyle}" Tag="根目录" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="账户文件夹" Command="{Binding OpenAccountFolderCommand}" Style="{StaticResource Effect1GreenButtonStyle}" Tag="账户" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="存档 saves" Command="{Binding OpenSavesFolderCommand}" Style="{StaticResource Effect1GreenButtonStyle}" Tag="资源" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="模组 mods" Command="{Binding OpenModsFolderCommand}" Style="{StaticResource Effect1GreenButtonStyle}" Tag="模组" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="配置 config" Command="{Binding OpenConfigFolderCommand}" Style="{StaticResource Effect1GreenButtonStyle}" Tag="设置" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="游戏根目录" Command="{Binding OpenGameRootFolderCommand}" Style="{StaticResource Effect1GreenButtonStyle}" Tag="根目录" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
                         </WrapPanel>
                     </StackPanel>
                     <!-- 2. 版本隔离 -->
@@ -1069,25 +1069,25 @@
                         </Border>
                     </StackPanel>
 
-                    <!-- 创建按钮：效果1 -->
-                    <Border Width="200" Height="48" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
-                            Background="#203DDC84" Margin="0,24,0,0" Cursor="Hand" ClipToBounds="True" HorizontalAlignment="Center">
+                    <!-- 创建按钮：效果1（2026-12-05 绿底+描边+深色字） -->
+                    <Border Width="200" Height="48" CornerRadius="10" BorderThickness="2" BorderBrush="#6EF0A8"
+                            Background="{StaticResource AccentBrush}" Margin="0,24,0,0" Cursor="Hand" ClipToBounds="True" HorizontalAlignment="Center">
                         <Border.Style>
                             <Style TargetType="Border">
-                                <Setter Property="BorderBrush" Value="Transparent"/>
+                                <Setter Property="BorderBrush" Value="#6EF0A8"/>
                                 <Style.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="#B0FFD0"/></Trigger>
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
                         <Grid MouseLeftButtonUp="CreateLaunchOption_MouseLeftButtonUp">
                             <Grid x:Name="CreateBtnContent">
                                 <Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
-                                <TextBlock Text="下一步" FontSize="16" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"
+                                <TextBlock Text="下一步" FontSize="16" FontWeight="Bold" Foreground="#0E2419"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Grid>
                             <TextBlock x:Name="CreateHoverIcon" Text="&#xE895;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                       FontSize="26" Foreground="{StaticResource AccentBrush}" Opacity="0"
+                                       FontSize="26" Foreground="#0E2419" Opacity="0"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
                         </Grid>
                         <Border.Triggers>

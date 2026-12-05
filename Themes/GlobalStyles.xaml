@@ -578,7 +578,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bg" Background="{StaticResource AccentBrush}" BorderBrush="Transparent" BorderThickness="2"
+                    <Border x:Name="Bg" Background="{StaticResource AccentBrush}" BorderBrush="#6EF0A8" BorderThickness="2"
                             CornerRadius="8" Padding="{TemplateBinding Padding}">
                         <Grid>
                             <Grid x:Name="CardContent">
@@ -595,6 +595,10 @@
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <!-- 效果1要素①：描边瞬间变色（悬浮时描边变亮绿） -->
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="#B0FFD0"/>
+                        </Trigger>
                         <EventTrigger RoutedEvent="MouseEnter">
                             <BeginStoryboard><Storyboard>
                                 <DoubleAnimation Storyboard.TargetName="CardContent" Storyboard.TargetProperty="(UIElement.Effect).(BlurEffect.Radius)" To="6" Duration="0:0:0.2"/>

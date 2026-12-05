@@ -139,40 +139,64 @@ namespace CraftGate.ViewModels
             {
                 if (Set(ref _useAccentColor, value))
                 {
+                    // 【2026-12-05 17:45修】必须先写回Settings再刷新画刷！
+                    // ApplyIconColors 读的是 ConfigManager.Settings.UseAccentColor，
+                    // 之前先调它再SaveSettings→读到旧值→开关点了不变色。
+                    ConfigManager.Settings.UseAccentColor = value;
+                    ConfigManager.Save();
                     ApplyIconColors();
-                    SaveSettings();
                 }
             }
         }
 
-        /// <summary>把图标画刷切到对应颜色（IconResources.xaml 里的 DynamicResource）。</summary>
+        /// <summary>
+        /// 把图标画刷切到对应颜色（IconResources.xaml 里的 DynamicResource）。
+        /// 【2026-12-05 17:35修】之前改 brush.Color 不生效——资源字典合并后取到的是冻结副本，
+        /// 改了不触发UI刷新。改为整个替换资源项，DynamicResource 会重新解析并即时生效。
+        /// </summary>
         public static void ApplyIconColors()
         {
             try
             {
                 bool accent = ConfigManager.Settings.UseAccentColor;
-                var res = Application.Current?.Resources;
-                if (res == null) return;
-                var normal = res["IconBrush"] as SolidColorBrush;
-                var selected = res["IconSelectedBrush"] as SolidColorBrush;
-                if (normal != null)
-                    normal.Color = accent ? Color.FromRgb(0x3D, 0xDC, 0x84) : Colors.White;             // 主题绿 / 白
-                if (selected != null)
-                    selected.Color = accent ? Color.FromRgb(0x1B, 0x7A, 0x43) : Color.FromRgb(0x3D, 0xDC, 0x84); // 深绿 / 主题绿
-                // 导航文字：关=灰白/选中主题绿；开=主题绿/选中深绿
-                var navText = res["NavTextBrush"] as SolidColorBrush;
-                var navTextSel = res["NavTextSelectedBrush"] as SolidColorBrush;
-                if (navText != null)
-                    navText.Color = accent ? Color.FromRgb(0x3D, 0xDC, 0x84) : Color.FromRgb(0xF2, 0xF3, 0xF5);
-                if (navTextSel != null)
-                    navTextSel.Color = accent ? Color.FromRgb(0x1B, 0x7A, 0x43) : Color.FromRgb(0x3D, 0xDC, 0x84);
-                // 选中卡片背景：开强调色时深绿
-                var card = res["NavSelectedCardBrush"] as SolidColorBrush;
-                if (card != null)
-                    card.Color = accent ? Color.FromArgb(0x3D, 0x1B, 0x7A, 0x43) : Color.FromArgb(0x1F, 0x3D, 0xDC, 0x84);
+                var appRes = Application.Current?.Resources;
+                if (appRes == null) return;
+
+                // 【关键】DynamicResource 的查找起点是"定义它的字典"(IconResources.xaml)，
+                // 必须替换那个字典里的画刷才会刷新；只改 Application.Resources 会被 MergedDictionary 里的原件遮蔽。
+                var target = appRes.MergedDictionaries.FirstOrDefault(d => d.Contains("IconBrush"));
+                // 双保险：MergedDictionary 和 Application.Resources 都改（有的系统 DynamicResource 从后者解析）
+                var dicts = target != null
+                    ? new[] { target, appRes }
+                    : new[] { appRes };
+                Color icon = accent ? Color.FromRgb(0x3D, 0xDC, 0x84) : Colors.White;
+                Color iconSel = accent ? Color.FromRgb(0x1B, 0x7A, 0x43) : Color.FromRgb(0x3D, 0xDC, 0x84);
+                Color navText = accent ? Color.FromRgb(0x3D, 0xDC, 0x84) : Color.FromRgb(0xF2, 0xF3, 0xF5);
+                Color navTextSel = accent ? Color.FromRgb(0x1B, 0x7A, 0x43) : Color.FromRgb(0x3D, 0xDC, 0x84);
+                Color card = accent ? Color.FromArgb(0x3D, 0x1B, 0x7A, 0x43) : Color.FromArgb(0x1F, 0x3D, 0xDC, 0x84);
+                foreach (var dict in dicts)
+                {
+                    SetBrush(dict, "IconBrush", icon);
+                    SetBrush(dict, "IconSelectedBrush", iconSel);
+                    SetBrush(dict, "NavTextBrush", navText);
+                    SetBrush(dict, "NavTextSelectedBrush", navTextSel);
+                    SetBrush(dict, "NavSelectedCardBrush", card);
+                }
+
             }
-            catch { }
+            catch (Exception ex)
+            {
+                System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_crash.log"),
+                    $"[ApplyIconColors] {ex.Message}\n");
+            }
         }
+
+        private static void SetBrush(ResourceDictionary dict, string key, Color color)
+        {
+            if (dict.Contains(key))
+                dict[key] = new SolidColorBrush(color); // 替换对象触发 DynamicResource 刷新
+        }
+
 
         public int DownloadThreads
         {

@@ -223,11 +223,13 @@ namespace CraftGate
         {
             // 侧边栏：【始终毛玻璃】有壁纸(模糊层可见)时半透明磨砂透出模糊壁纸；
             // 无壁纸时用系统材质透出/原始纯色兜底。与窗口材质无关。
-            bool hasWallpaper = BlurBackground.Visibility == Visibility.Visible;
-            LeftNavBorder.Background = hasWallpaper
-                ? new SolidColorBrush(Color.FromArgb((byte)0xE6, 0x14, 0x15, 0x19)) // 有壁纸时深遮罩（当前不再出现）
-                : (translucent ? Brushes.Transparent
-                               : new SolidColorBrush(Color.FromArgb(0xFF, 0x1A, 0x1C, 0x21)));
+            // 【2026-12-05 17:35修】图片模式壁纸太亮：侧栏加深色遮罩(88%)，不再全透出
+            if (imageMode || BlurBackground.Visibility == Visibility.Visible)
+                LeftNavBorder.Background = new SolidColorBrush(Color.FromArgb(0xE6, 0x14, 0x15, 0x19));
+            else
+                LeftNavBorder.Background = translucent
+                    ? Brushes.Transparent
+                    : new SolidColorBrush(Color.FromArgb(0xFF, 0x1A, 0x1C, 0x21));
 
             // 主内容区：保持原逻辑（系统材质透明/图片模式半透明/原始不透明）
             RightContentBorder.Background = imageMode
@@ -665,6 +667,13 @@ namespace CraftGate
                 double radius = h / 2 + (5 - h / 2) * t;
                 NavIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
                 NavIndicator.BeginAnimation(Border.CornerRadiusProperty, null);
+                // 【2026-12-05 17:35】悬浮灰框也要清动画：MouseEnter的BeginAnimation优先级高于
+                // Canvas.SetLeft，不清的话展开/收回全程灰框跟不上→没对齐。
+                NavHoverIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
+                NavHoverIndicator.BeginAnimation(Border.HeightProperty, null);
+                NavHoverIndicator.BeginAnimation(Border.CornerRadiusProperty, null);
+                NavHoverIndicator.BeginAnimation(Canvas.LeftProperty, null);
+                NavHoverIndicator.BeginAnimation(Canvas.TopProperty, null);
                 double left = pp.X + (btnW - w) / 2; // 框在按钮内居中，避免歪
                 NavIndicator.Width = w;
                 NavIndicator.CornerRadius = new CornerRadius(radius);
