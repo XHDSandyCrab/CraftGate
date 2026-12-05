@@ -58,6 +58,11 @@ namespace CraftGate
 
             Loaded += async (_, __) =>
             {
+                // 默认收起：启动时文字必须隐藏（XAML里Opacity默认1，不设会闪一下文字溢出窄栏）
+                if (!_navExpanded)
+                    foreach (var tb in new[] { NavTextLaunch, NavTextDownload, NavTextResource, NavTextAccount, NavTextSettings, NavTextAbout })
+                    { tb.Opacity = 0; tb.Width = 0; tb.Margin = new Thickness(0); }
+
                 ShowPage("launch");
                 // 导航栏高亮框首次定位（此时布局已完成，ActualWidth有效）
                 Dispatcher.BeginInvoke(new Action(() =>
