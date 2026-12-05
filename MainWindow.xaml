@@ -34,7 +34,9 @@
             <Border.Effect><BlurEffect Radius="24"/></Border.Effect>
         </Border>
 
-        <Border x:Name="RootBorder" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+        <!-- 2026-12-05：整个窗口外框圆角（Win11风格），不是工作区圆角 -->
+        <Border x:Name="RootBorder" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                CornerRadius="8" ClipToBounds="True">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="48"/>
@@ -150,10 +152,8 @@
 
                 <Border Grid.Column="0" Width="1" Background="{StaticResource CardBorderBrush}" HorizontalAlignment="Right" Margin="0,70,0,70" />
 
-                <!-- 右侧主内容区 -->
-                <!-- 2026-12-05：工作区改成圆角卡片（左上圆角，壁纸从圆角外透出） -->
-                <Border x:Name="RightContentBorder" Grid.Column="1" Background="#15161A"
-                        CornerRadius="12,0,0,0" ClipToBounds="True">
+                <!-- 右侧主内容区（2026-12-05：去掉工作区圆角，圆角改到整个窗口外框） -->
+                <Border x:Name="RightContentBorder" Grid.Column="1" Background="#15161A">
                     <Grid x:Name="ContentRootGrid">
                         <!-- 2026-12-05 半包围：标题栏移到外层，工作区只放内容 -->
                         <ContentControl x:Name="ContentHost">
