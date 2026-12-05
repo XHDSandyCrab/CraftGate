@@ -242,10 +242,10 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <!-- 新增启动项按钮（2026-12-05绿色按钮+效果1+新增图标） -->
+                        <!-- 新增启动项按钮（绿色+图标常显左侧，避免小按钮图标浮现遮文字） -->
                         <Button Content="新增启动项" Command="{Binding OpenAddLaunchPageCommand}"
                                 Height="36" HorizontalAlignment="Left" Cursor="Hand" Margin="0,4,0,0"
-                                FontSize="13" Tag="新增" Style="{StaticResource Effect1GreenButtonStyle}"/>
+                                Padding="14,0" Tag="新增" Style="{StaticResource GreenButtonWithIconStyle}"/>
                     </StackPanel>
                         </StackPanel>
                     </Border>
@@ -353,11 +353,11 @@
                         <TextBlock Text="存档、模组、配置按账户隔离，位于 版本/accounts/账户ID/ 下" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6" TextWrapping="Wrap"/>
                         <TextBlock Text="💡 温馨提示：不同游戏版本、不同账户的文件夹是分开的，请确认打开的是你当前使用的版本与账户。" FontSize="11" Foreground="#FFD47A" Margin="0,0,0,14" TextWrapping="Wrap"/>
                         <WrapPanel>
-                            <Button Content="账户文件夹" Command="{Binding OpenAccountFolderCommand}" Style="{StaticResource Effect1ButtonStyle}" Tag="账户" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="存档 saves" Command="{Binding OpenSavesFolderCommand}" Style="{StaticResource Effect1ButtonStyle}" Tag="资源" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="模组 mods" Command="{Binding OpenModsFolderCommand}" Style="{StaticResource Effect1ButtonStyle}" Tag="模组" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="配置 config" Command="{Binding OpenConfigFolderCommand}" Style="{StaticResource Effect1ButtonStyle}" Tag="设置" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="游戏根目录" Command="{Binding OpenGameRootFolderCommand}" Style="{StaticResource Effect1ButtonStyle}" Tag="根目录" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="账户文件夹" Command="{Binding OpenAccountFolderCommand}" Style="{StaticResource Effect1GreenButtonStyle}" Tag="账户" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="存档 saves" Command="{Binding OpenSavesFolderCommand}" Style="{StaticResource Effect1GreenButtonStyle}" Tag="资源" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="模组 mods" Command="{Binding OpenModsFolderCommand}" Style="{StaticResource Effect1GreenButtonStyle}" Tag="模组" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="配置 config" Command="{Binding OpenConfigFolderCommand}" Style="{StaticResource Effect1GreenButtonStyle}" Tag="设置" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="游戏根目录" Command="{Binding OpenGameRootFolderCommand}" Style="{StaticResource Effect1GreenButtonStyle}" Tag="根目录" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
                         </WrapPanel>
                     </StackPanel>
                     <!-- 2. 版本隔离 -->

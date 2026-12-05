@@ -125,13 +125,15 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter Property="TextElement.Foreground" Value="{StaticResource AccentBrush}"/>
+                                <!-- 强调色：选中文字用可切换画刷（关=主题绿/开=深绿） -->
+                                <Setter Property="TextElement.Foreground" Value="{DynamicResource NavTextSelectedBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
             </Setter.Value>
         </Setter>
-        <Setter Property="TextElement.Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+        <!-- 未选中文字：关=灰白/开=主题绿 -->
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource NavTextBrush}"/>
     </Style>
 
     <!-- 导航底部展开/折叠按钮：干净圆角hover -->
@@ -527,6 +529,40 @@
                                 <DoubleAnimation Storyboard.TargetName="HoverIcon" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
                             </Storyboard></BeginStoryboard>
                         </EventTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 绿色按钮+图标常显左侧（小按钮用，避免效果1图标浮现遮住文字）：Tag=图标名 -->
+    <Style x:Key="GreenButtonWithIconStyle" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Foreground" Value="#0E2419"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="B" Background="{StaticResource AccentBrush}" CornerRadius="8">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Image Source="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource IconKeyConv}}"
+                                   Width="16" Height="16" Margin="0,0,6,0">
+                                <Image.Style>
+                                    <Style TargetType="Image">
+                                        <Style.Setters>
+                                            <Setter Property="OpacityMask"><Setter.Value><SolidColorBrush Color="#0E2419"/></Setter.Value></Setter>
+                                        </Style.Setters>
+                                    </Style>
+                                </Image.Style>
+                            </Image>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="B" Property="Background" Value="#5AE89B"/>
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

@@ -170,58 +170,26 @@ namespace CraftGate
             bool translucent = material != "None";
             _isImageMode = material == "Image";
 
-            // 【毛玻璃源】无论什么材质，都加载壁纸到模糊层（导航栏/卡片毛玻璃用）；
-            // 原图铺满层(ImageBackground)只在 Image 模式显示。
+            // 【2026-12-05】模糊壁纸铺满当背景：不再依赖DWM系统材质模糊（亚克力云母没效果），
+            // 直接把桌面壁纸(BackgroundImagePath)的模糊副本铺满窗口，所有材质共用这一层。
             LoadBlurWallpaper(ConfigManager.Settings.BackgroundImagePath);
 
-            // 图片背景走 WPF 层，与 DWM 系统材质互斥
+            // 图片材质：清晰壁纸盖在模糊层上面；其它材质：只显示模糊层
             if (material == "Image")
             {
                 ImageBackground.Visibility = Visibility.Visible;
                 LoadBackgroundImage(ConfigManager.Settings.BackgroundImagePath);
-                SetContentTransparency(translucent, _isImageMode);
-
-                // 关掉系统材质，避免叠加
-                WindowMaterialHelper.Apply(this, WindowMaterialHelper.DWMSBT_NONE);
-                return true;
             }
-
-            // 图片模式：隐藏模糊层（原图铺满做背景，不需要模糊副本盖住）
-            // 非图片：隐藏图片层（模糊层保留，供导航栏/卡片毛玻璃）
-            if (_isImageMode)
+            else
             {
-                BlurBackground.Visibility = Visibility.Collapsed;
+                ImageBackground.Visibility = Visibility.Collapsed;
+                ImageBackground.Background = null;
             }
-            ImageBackground.Visibility = Visibility.Collapsed;
-            ImageBackground.Background = null;
             SetContentTransparency(translucent, _isImageMode);
 
-            int backdrop;
-            switch (material)
-            {
-                case "Mica": backdrop = WindowMaterialHelper.DWMSBT_MICA; break;
-                case "Acrylic": backdrop = WindowMaterialHelper.DWMSBT_ACRYLIC; break;
-                case "MicaAlt": backdrop = WindowMaterialHelper.DWMSBT_MICA_ALT; break;
-                case "None":
-                default: backdrop = WindowMaterialHelper.DWMSBT_NONE; break;
-            }
-
-            // "原始"任何时候都能用，不算需要系统支持
-            if (backdrop == WindowMaterialHelper.DWMSBT_NONE)
-            {
-                bool ok = WindowMaterialHelper.Apply(this, backdrop);
-                if (!ok && !silent) ShowToastUnsupported("系统不支持设置窗口背景材质");
-                return ok;
-            }
-
-            bool applied = WindowMaterialHelper.Apply(this, backdrop);
-            if (!applied && !silent)
-            {
-                ShowToastUnsupported("当前系统不支持该背景材质（需 Windows 11 22H2 及以上）");
-                // 回退到原始材质
-                WindowMaterialHelper.Apply(this, WindowMaterialHelper.DWMSBT_NONE);
-            }
-            return applied;
+            // 关掉DWM系统材质：避免灰白亚克力盖住模糊壁纸
+            WindowMaterialHelper.Apply(this, WindowMaterialHelper.DWMSBT_NONE);
+            return true;
         }
 
         /// <summary>
@@ -237,7 +205,7 @@ namespace CraftGate
             // 无壁纸时用系统材质透出/原始纯色兜底。与窗口材质无关。
             bool hasWallpaper = BlurBackground.Visibility == Visibility.Visible;
             LeftNavBorder.Background = hasWallpaper
-                ? new SolidColorBrush(Color.FromArgb((byte)0xB8, 0x1A, 0x1C, 0x21)) // 毛玻璃：透出模糊壁纸
+                ? new SolidColorBrush(Color.FromArgb((byte)0xE6, 0x14, 0x15, 0x19)) // 2026-12-05调暗：88%深色遮罩，壁纸只微微透出
                 : (translucent ? Brushes.Transparent
                                : new SolidColorBrush(Color.FromArgb(0xFF, 0x1A, 0x1C, 0x21)));
 

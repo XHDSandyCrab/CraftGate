@@ -5,6 +5,11 @@
     <!-- 设置页切"启用强调色"时改这两个 DynamicResource 画刷即可全局变色 -->
     <SolidColorBrush x:Key="IconBrush" Color="#FFFFFFFF"/>
     <SolidColorBrush x:Key="IconSelectedBrush" Color="#FF3DDC84"/>
+    <!-- 导航文字色（2026-12-05强调色）：普通文字/选中文字，与图标同步变色 -->
+    <SolidColorBrush x:Key="NavTextBrush" Color="#F2F3F5"/>
+    <SolidColorBrush x:Key="NavTextSelectedBrush" Color="#3DDC84"/>
+    <!-- 选中卡片背景色：开强调色时深绿 -->
+    <SolidColorBrush x:Key="NavSelectedCardBrush" Color="#1F3DDC84"/>
     <DrawingImage x:Key="Icon下载">
         <DrawingImage.Drawing>
             <GeometryDrawing Brush="{DynamicResource IconBrush}">
@@ -293,7 +298,7 @@
             </GeometryDrawing>
         </DrawingImage.Drawing>
     </DrawingImage>
-    <DrawingImage x:Key="Icon编辑（用在下载游戏时选择模组加载器版本，替换原本的铅笔）">
+    <DrawingImage x:Key="Icon编辑">
         <DrawingImage.Drawing>
             <GeometryDrawing Brush="{DynamicResource IconBrush}">
                 <GeometryDrawing.Geometry>
@@ -302,7 +307,7 @@
             </GeometryDrawing>
         </DrawingImage.Drawing>
     </DrawingImage>
-    <DrawingImage x:Key="Icon编辑（用在下载游戏时选择模组加载器版本，替换原本的铅笔）On">
+    <DrawingImage x:Key="Icon编辑On">
         <DrawingImage.Drawing>
             <GeometryDrawing Brush="{DynamicResource IconSelectedBrush}">
                 <GeometryDrawing.Geometry>

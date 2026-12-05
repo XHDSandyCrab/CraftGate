@@ -159,6 +159,17 @@ namespace CraftGate.ViewModels
                     normal.Color = accent ? Color.FromRgb(0x3D, 0xDC, 0x84) : Colors.White;             // 主题绿 / 白
                 if (selected != null)
                     selected.Color = accent ? Color.FromRgb(0x1B, 0x7A, 0x43) : Color.FromRgb(0x3D, 0xDC, 0x84); // 深绿 / 主题绿
+                // 导航文字：关=灰白/选中主题绿；开=主题绿/选中深绿
+                var navText = res["NavTextBrush"] as SolidColorBrush;
+                var navTextSel = res["NavTextSelectedBrush"] as SolidColorBrush;
+                if (navText != null)
+                    navText.Color = accent ? Color.FromRgb(0x3D, 0xDC, 0x84) : Color.FromRgb(0xF2, 0xF3, 0xF5);
+                if (navTextSel != null)
+                    navTextSel.Color = accent ? Color.FromRgb(0x1B, 0x7A, 0x43) : Color.FromRgb(0x3D, 0xDC, 0x84);
+                // 选中卡片背景：开强调色时深绿
+                var card = res["NavSelectedCardBrush"] as SolidColorBrush;
+                if (card != null)
+                    card.Color = accent ? Color.FromArgb(0x3D, 0x1B, 0x7A, 0x43) : Color.FromArgb(0x1F, 0x3D, 0xDC, 0x84);
             }
             catch { }
         }

@@ -29,6 +29,11 @@
         <!-- 自定义图片背景层：仅当背景材质选"图片"时显示，铺满整个窗口 -->
         <Border x:Name="ImageBackground" Visibility="Collapsed" IsHitTestVisible="False"/>
 
+        <!-- 【2026-12-05】毛玻璃源：桌面壁纸的模糊副本，铺满窗口当背景（替代系统材质模糊） -->
+        <Border x:Name="BlurBackground" Visibility="Collapsed" IsHitTestVisible="False">
+            <Border.Effect><BlurEffect Radius="24"/></Border.Effect>
+        </Border>
+
         <Border x:Name="RootBorder" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -42,10 +47,6 @@
                         <BlurEffect x:Name="LeftNavBlur" Radius="0"/>
                     </Border.Effect>
                     <Grid>
-                        <!-- 【2026-12-05修】毛玻璃模糊层只放导航栏内部，不再铺满全窗口（否则选别的材质背景还是壁纸） -->
-                        <Border x:Name="BlurBackground" Visibility="Collapsed" IsHitTestVisible="False">
-                            <Border.Effect><BlurEffect Radius="24"/></Border.Effect>
-                        </Border>
                         <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="48"/>
@@ -71,7 +72,7 @@
                                         IsHitTestVisible="False"/>
                                 <!-- 选中高亮（绿色） -->
                                 <Border x:Name="NavIndicator" Height="48" Width="48" CornerRadius="24"
-                                        Background="#1F3DDC84" Canvas.Left="0" Canvas.Top="0"
+                                        Background="{DynamicResource NavSelectedCardBrush}" Canvas.Left="0" Canvas.Top="0"
                                         IsHitTestVisible="False"/>
                             </Canvas>
 
