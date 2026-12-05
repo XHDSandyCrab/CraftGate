@@ -132,9 +132,8 @@
                                             </StackPanel>
                                         </StackPanel>
                                     </Grid>
-                                    <TextBlock x:Name="HoverIcon" Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                               FontSize="30" Foreground="{StaticResource AccentBrush}" Opacity="0"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                    <Image x:Name="HoverIcon" Source="{StaticResource Icon下载}" Width="34" Height="34"
+                                           Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
                                 </Grid>
                                 <Border.Triggers>
                                     <EventTrigger RoutedEvent="MouseEnter">
@@ -401,9 +400,8 @@
                                         </Grid>
                                     </Border>
 
-                                    <TextBlock x:Name="HoverDownloadIcon" Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" 
-                                               FontSize="32" Foreground="{StaticResource AccentBrush}" Opacity="0"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                    <Image x:Name="HoverDownloadIcon" Source="{StaticResource Icon下载}" Width="36" Height="36"
+                                           Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
                                 </Grid>
 
                                 <DataTemplate.Triggers>
