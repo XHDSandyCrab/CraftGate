@@ -236,6 +236,9 @@ namespace CraftGate
                     ? Brushes.Transparent
                     : new SolidColorBrush(Color.FromArgb(0xFF, 0x1A, 0x1C, 0x21));
 
+            // 【2026-12-05 18:55】顶部标题栏材质和侧边栏一模一样，看起来像一整块L形
+            TitleBar.Background = LeftNavBorder.Background;
+
             // 主内容区：保持原逻辑（系统材质透明/图片模式半透明/原始不透明）
             RightContentBorder.Background = imageMode
                 ? new SolidColorBrush(Color.FromArgb(0xC4, 0x15, 0x16, 0x1A)) // 图片模式 ~77%
