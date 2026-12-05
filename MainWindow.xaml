@@ -150,7 +150,7 @@
                     </Grid>
                 </Border>
 
-                <Border Grid.Column="0" Width="1" Background="{StaticResource CardBorderBrush}" HorizontalAlignment="Right" Margin="0,70,0,70" />
+                <!-- 2026-12-05：去掉导航栏分隔线，顶栏+侧栏+工作区合成一整块 -->
 
                 <!-- 右侧主内容区（2026-12-05：去掉工作区圆角，圆角改到整个窗口外框） -->
                 <Border x:Name="RightContentBorder" Grid.Column="1" Background="#15161A">
