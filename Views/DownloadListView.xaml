@@ -143,9 +143,8 @@
                                             </StackPanel>
 
                                         </Grid>
-                                        <TextBlock x:Name="HoverIcon" Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                                   FontSize="30" Foreground="{StaticResource AccentBrush}" Opacity="0"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                        <Image x:Name="HoverIcon" Source="{StaticResource Icon下载}" Width="34" Height="34"
+                                               Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
                                     </Grid>
 
                                     <Border.Triggers>

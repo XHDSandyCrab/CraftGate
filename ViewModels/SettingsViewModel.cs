@@ -1034,6 +1034,7 @@ namespace CraftGate.ViewModels
             ConfigManager.Settings.DownloadThreads = DownloadThreads;
             ConfigManager.Settings.MaxMemoryMB = MaxMemoryMB;
             ConfigManager.Settings.EnableVersionIsolation = EnableVersionIsolation;
+            ConfigManager.Settings.UseAccentColor = UseAccentColor; // 2026-12-05补：强调色持久化
             ConfigManager.Save();
         }
     }

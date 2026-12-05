@@ -51,8 +51,8 @@
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
                                         <Border CornerRadius="4" Background="#1AFFFFFF">
-                                            <TextBlock Text="✎" FontSize="12" FontWeight="Bold"
-                                                       Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Image Source="{StaticResource Icon编辑}" Width="14" Height="14"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                     </ControlTemplate>
                                 </Button.Template>
@@ -110,8 +110,8 @@
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
                                         <Border CornerRadius="4" Background="#1AFFFFFF">
-                                            <TextBlock Text="✎" FontSize="12" FontWeight="Bold"
-                                                       Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Image Source="{StaticResource Icon编辑}" Width="14" Height="14"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                     </ControlTemplate>
                                 </Button.Template>

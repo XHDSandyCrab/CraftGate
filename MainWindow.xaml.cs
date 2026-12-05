@@ -40,6 +40,8 @@ namespace CraftGate
         private string _navCurrentTag = "launch";  // 当前选中项
         private bool _navAnimating;                // 折叠态切换动画进行中
         private bool _navIndicatorReady;           // 指示器是否已定位过
+        private System.Windows.Threading.DispatcherTimer _navResizeTimer; // 侧栏收拢/展开缓入缓出
+        private double _navResizeFrom, _navResizeTo, _navResizeProgress;
 
         // 背景材质相关：是否处于图片背景模式
         private bool _isImageMode;
@@ -575,70 +577,85 @@ namespace CraftGate
             }
         }
 
-        /// <summary>展开/折叠按钮：切换导航宽度、文字显隐、高亮框圆角。</summary>
+        /// <summary>
+        /// 展开/折叠按钮：用 DispatcherTimer 逐帧插值，栏宽/按钮宽/文字/高亮框同步缓入缓出。
+        /// 【为何不用WPF动画】ColumnDefinition.Width 的 GridLengthAnimation 不可靠（栏收不进去），
+        /// 而只直接设值又没动画。timer逐帧设值既有缓入缓出又100%生效。
+        /// </summary>
         private void NavExpandBtn_Click(object sender, RoutedEventArgs e)
         {
             _navExpanded = !_navExpanded;
-            double easeDur = 320;
-            var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
 
-            // 1) 导航栏宽度：折叠=72，展开=200
-            // 【2026-12-05修】GridLengthAnimation对ColumnDefinition.Width不可靠（栏没收进去）→直接设值
-            NavColumn.Width = new GridLength(_navExpanded ? 200 : 60, GridUnitType.Pixel);
-
-            // 2) 折叠时把按钮从160收窄到48、Canvas从200收到60，文字宽度收到0（不占位）
-            //    2026-12-05：只缩栏宽不缩按钮→图标溢出栏外，看起来"没收进去"。必须同步收窄。
-            double btnW = _navExpanded ? 160 : 48;
-            double canvasW = _navExpanded ? 200 : 60;
-            // 直接设值，避免动画中间态导致定位计算错位（TransformToVisual基于当前布局）
-            NavIndicatorCanvas.Width = canvasW;
-            foreach (var rb in FindNavRadios())
-            {
-                rb.Width = btnW;
-                // ContentPresenter边距固定12（见GlobalStyles），图标在48宽按钮里正好居中，无需动画
-            }
-            double textOpacity = _navExpanded ? 1 : 0;
-            double textW = _navExpanded ? 28 : 0;
-            double textMargin = _navExpanded ? 16 : 0;
-            foreach (var tb in new[] { NavTextLaunch, NavTextDownload, NavTextResource, NavTextAccount, NavTextSettings, NavTextAbout })
-            {
-                tb.BeginAnimation(UIElement.OpacityProperty,
-                    new DoubleAnimation(textOpacity, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
-                // 【血泪教训】TextBlock.Width 初始是NaN，DoubleAnimation无From会抛"NaN默认origin"崩溃 → 必须显式From
-                double tbFrom = double.IsNaN(tb.ActualWidth) ? (_navExpanded ? 0 : 28) : tb.ActualWidth;
-                tb.BeginAnimation(FrameworkElement.WidthProperty,
-                    new DoubleAnimation(tbFrom, textW, TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
-                tb.BeginAnimation(FrameworkElement.MarginProperty,
-                    new ThicknessAnimation(new Thickness(textMargin, 0, 0, 0), TimeSpan.FromMilliseconds(easeDur)) { EasingFunction = ease });
-            }
-
-            // 3) 展开/收起图标切换（2026-12-05换成新矢量图标；展开态显示"收起"图标，折叠态显示"展开"图标）
+            // 图标切换（展开态显示"收起"，折叠态显示"展开"）
             if (NavExpandIconImg != null)
                 NavExpandIconImg.Source = _navExpanded
                     ? (System.Windows.Media.ImageSource)TryFindResource("Icon收起")
                     : (System.Windows.Media.ImageSource)TryFindResource("Icon展开");
 
-            // 4) 高亮框+悬浮框：圆角在圆形↔5px之间缓动，宽度囊括图标+文字或只图标
+            // 记录起止栏宽，启动 timer
+            double from = NavColumn.Width.Value;
+            double to = _navExpanded ? 200 : 60;
+            _navResizeFrom = from;
+            _navResizeTo = to;
+            _navResizeProgress = 0;
+
+            if (_navResizeTimer == null)
+            {
+                _navResizeTimer = new System.Windows.Threading.DispatcherTimer();
+                _navResizeTimer.Interval = TimeSpan.FromMilliseconds(16);
+                _navResizeTimer.Tick += NavResizeTick;
+            }
+            _navResizeTimer.Start();
+        }
+
+        /// <summary>侧栏缩放每一帧：CubicEase缓入缓出，同步更新栏宽/按钮宽/文字/高亮框。</summary>
+        private void NavResizeTick(object sender, EventArgs e)
+        {
+            _navResizeProgress += 16.0 / 320.0; // 320ms
+            if (_navResizeProgress >= 1) _navResizeProgress = 1;
+            double p = _navResizeProgress;
+            // CubicEase EaseInOut
+            double eased = p < 0.5 ? 4 * p * p * p : 1 - Math.Pow(-2 * p + 2, 3) / 2;
+
+            double colW = _navResizeFrom + (_navResizeTo - _navResizeFrom) * eased;
+            NavColumn.Width = new GridLength(colW, GridUnitType.Pixel);
+
+            // 栏宽200→按钮160/文字可见；栏宽60→按钮48/文字隐藏（按比例插值）
+            double t = (colW - 60) / (200 - 60); // 0=折叠 1=展开
+            if (t < 0) t = 0; if (t > 1) t = 1;
+            double btnW = 48 + 112 * t;
+            double canvasW = 60 + 140 * t;
+            NavIndicatorCanvas.Width = canvasW;
+            foreach (var rb in FindNavRadios()) rb.Width = btnW;
+            foreach (var tb in new[] { NavTextLaunch, NavTextDownload, NavTextResource, NavTextAccount, NavTextSettings, NavTextAbout })
+            {
+                tb.Opacity = t;
+                tb.Width = 28 * t;
+                tb.Margin = new Thickness(16 * t, 0, 0, 0);
+            }
+
+            // 高亮框跟随：圆角 h/2(圆)↔5px、宽度48↔囊括文字
             var target = FindNavRadio(_navCurrentTag);
             if (target != null)
             {
-                // 按钮宽度改了需要布局刷新后用新坐标定位（否则用旧位置→歪）
-                Dispatcher.BeginInvoke(new Action(() =>
-                {
-                    PositionNavIndicator(target, true);
-                    var pp = NavPos(target);
-                    double ww = _navExpanded ? Math.Max(48, target.ActualWidth - 8) : 48;
-                    double hh = target.ActualHeight > 0 ? target.ActualHeight : 48;
-                    double rr = _navExpanded ? 5 : hh / 2;
-                    var ee = new CubicEase { EasingMode = EasingMode.EaseInOut };
-                    var dd = TimeSpan.FromMilliseconds(easeDur);
-                    NavHoverIndicator.BeginAnimation(FrameworkElement.WidthProperty, new DoubleAnimation(ww, dd) { EasingFunction = ee });
-                    NavHoverIndicator.BeginAnimation(Border.HeightProperty, new DoubleAnimation(hh, dd) { EasingFunction = ee });
-                    NavHoverIndicator.BeginAnimation(Border.CornerRadiusProperty, new CornerRadiusAnimation(new CornerRadius(rr), dd) { EasingFunction = ee });
-                    NavHoverIndicator.BeginAnimation(Canvas.TopProperty, new DoubleAnimation(pp.Y, dd) { EasingFunction = ee });
-                    NavHoverIndicator.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(pp.X, dd) { EasingFunction = ee });
-                }), System.Windows.Threading.DispatcherPriority.Loaded);
+                Point pp = NavPos(target);
+                double h = target.ActualHeight > 0 ? target.ActualHeight : 48;
+                double w = 48 + (btnW - 8 - 48) * t;
+                double radius = h / 2 + (5 - h / 2) * t;
+                NavIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
+                NavIndicator.BeginAnimation(Border.CornerRadiusProperty, null);
+                NavIndicator.Width = w;
+                NavIndicator.CornerRadius = new CornerRadius(radius);
+                Canvas.SetLeft(NavIndicator, pp.X);
+                Canvas.SetTop(NavIndicator, pp.Y);
+                NavHoverIndicator.Width = w;
+                NavHoverIndicator.Height = h;
+                NavHoverIndicator.CornerRadius = new CornerRadius(radius);
+                Canvas.SetLeft(NavHoverIndicator, pp.X);
+                Canvas.SetTop(NavHoverIndicator, pp.Y);
             }
+
+            if (_navResizeProgress >= 1) _navResizeTimer.Stop();
         }
 
         /// <summary>滑动高亮框动画。折叠态：先延伸囊括经过的图标再缩回；展开态：直接移动。</summary>

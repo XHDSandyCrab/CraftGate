@@ -242,29 +242,10 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <!-- 新增启动项按钮 -->
-                        <Button Command="{Binding OpenAddLaunchPageCommand}"
-                                Height="36" Padding="14,0" HorizontalAlignment="Left" Cursor="Hand"
-                                Background="#203DDC84" Foreground="{StaticResource AccentBrush}"
-                                BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" Margin="0,4,0,0">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="&#xE710;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                                       FontSize="14" Foreground="{StaticResource AccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="新增启动项" FontSize="13" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="B" Property="Background" Value="#303DDC84"/>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Button.Template>
-                        </Button>
+                        <!-- 新增启动项按钮（2026-12-05绿色按钮+效果1+新增图标） -->
+                        <Button Content="新增启动项" Command="{Binding OpenAddLaunchPageCommand}"
+                                Height="36" HorizontalAlignment="Left" Cursor="Hand" Margin="0,4,0,0"
+                                FontSize="13" Tag="新增" Style="{StaticResource Effect1GreenButtonStyle}"/>
                     </StackPanel>
                         </StackPanel>
                     </Border>
@@ -372,11 +353,11 @@
                         <TextBlock Text="存档、模组、配置按账户隔离，位于 版本/accounts/账户ID/ 下" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6" TextWrapping="Wrap"/>
                         <TextBlock Text="💡 温馨提示：不同游戏版本、不同账户的文件夹是分开的，请确认打开的是你当前使用的版本与账户。" FontSize="11" Foreground="#FFD47A" Margin="0,0,0,14" TextWrapping="Wrap"/>
                         <WrapPanel>
-                            <Button Content="账户文件夹" Command="{Binding OpenAccountFolderCommand}" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE838;" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="存档 saves" Command="{Binding OpenSavesFolderCommand}" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE8B7;" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="模组 mods" Command="{Binding OpenModsFolderCommand}" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE9E9;" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="配置 config" Command="{Binding OpenConfigFolderCommand}" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE713;" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
-                            <Button Content="游戏根目录" Command="{Binding OpenGameRootFolderCommand}" Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE8DA;" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="账户文件夹" Command="{Binding OpenAccountFolderCommand}" Style="{StaticResource Effect1ButtonStyle}" Tag="账户" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="存档 saves" Command="{Binding OpenSavesFolderCommand}" Style="{StaticResource Effect1ButtonStyle}" Tag="资源" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="模组 mods" Command="{Binding OpenModsFolderCommand}" Style="{StaticResource Effect1ButtonStyle}" Tag="模组" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="配置 config" Command="{Binding OpenConfigFolderCommand}" Style="{StaticResource Effect1ButtonStyle}" Tag="设置" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
+                            <Button Content="游戏根目录" Command="{Binding OpenGameRootFolderCommand}" Style="{StaticResource Effect1ButtonStyle}" Tag="根目录" MinWidth="130" Padding="12,10" Margin="0,0,10,10"/>
                         </WrapPanel>
                     </StackPanel>
                     <!-- 2. 版本隔离 -->
@@ -603,8 +584,8 @@
                     <StackPanel Margin="0,0,0,16">
                         <TextBlock Text="图标强调色" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
                         <TextBlock Text="开启后图标使用主题绿色，选中项变为深绿色；关闭则图标为白色、选中项为绿色" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
-                        <CheckBox IsChecked="{Binding UseAccentColor, Mode=TwoWay}" Style="{StaticResource AppCheckBoxStyle}"
-                                  Content="启用强调色" VerticalAlignment="Center"/>
+                        <CheckBox IsChecked="{Binding UseAccentColor, Mode=TwoWay}" Style="{StaticResource ToggleSwitchStyle}"
+                                  HorizontalAlignment="Left"/>
                     </StackPanel>
 
                     <!-- 7. 窗口背景材质 -->
@@ -631,7 +612,7 @@
                         <!-- 图片背景的选择入口 -->
                         <StackPanel Orientation="Horizontal" Margin="0,14,0,0" VerticalAlignment="Center">
                             <Button Content="选择背景图片…" Command="{Binding SelectImageCommand}"
-                                    Style="{StaticResource SubtleHoverButtonStyle}" Tag="&#xE91B;"
+                                    Style="{StaticResource Effect1ButtonStyle}" Tag="图片"
                                     MinWidth="140" Padding="12,10" HorizontalAlignment="Left"/>
                             <TextBlock Text="{Binding BackgroundImagePath}" FontSize="11" Foreground="{StaticResource TextMutedBrush}"
                                        Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="260"/>

@@ -395,9 +395,8 @@
                                            HorizontalAlignment="Center" Margin="0,16,0,6"/>
                                 <TextBlock Text="微软账号 · 需 Client ID" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
                                            HorizontalAlignment="Center" TextWrapping="Wrap" Height="30" Margin="0,0,0,18"/>
-                                <Button Content="登录" Command="{Binding StartMicrosoftCommand}" Style="{StaticResource SoftButton}"
-                                        Background="{StaticResource AccentBrush}" Foreground="#0E2419"
-                                        Width="120" Height="38" FontSize="13" FontWeight="Bold" Margin="0,0,0,0"/>
+                                <Button Content="登录" Command="{Binding StartMicrosoftCommand}" Style="{StaticResource Effect1GreenButtonStyle}"
+                                        Tag="登录" Width="120" Height="38" FontSize="13" Margin="0,0,0,0"/>
                             </StackPanel>
                         </Border>
 
@@ -411,9 +410,8 @@
                                            HorizontalAlignment="Center" Margin="0,16,0,6"/>
                                 <TextBlock Text="无需账号 · 创建后编辑" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
                                            HorizontalAlignment="Center" TextWrapping="Wrap" Height="30" Margin="0,0,0,18"/>
-                                <Button Content="创建" Command="{Binding CreateOfflineCommand}" Style="{StaticResource SoftButton}"
-                                        Background="{StaticResource AccentBrush}" Foreground="#0E2419"
-                                        Width="120" Height="38" FontSize="13" FontWeight="Bold" Margin="0,0,0,0"/>
+                                <Button Content="创建" Command="{Binding CreateOfflineCommand}" Style="{StaticResource Effect1GreenButtonStyle}"
+                                        Tag="登录" Width="120" Height="38" FontSize="13" Margin="0,0,0,0"/>
                             </StackPanel>
                         </Border>
                     </Grid>
