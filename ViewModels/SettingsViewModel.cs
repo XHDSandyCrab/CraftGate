@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using CraftGate.Services;
 
@@ -181,6 +182,30 @@ namespace CraftGate.ViewModels
                     SetBrush(dict, "NavTextBrush", navText);
                     SetBrush(dict, "NavTextSelectedBrush", navTextSel);
                     SetBrush(dict, "NavSelectedCardBrush", card);
+                }
+
+                // 【2026-12-05 18:00 关键修复】DrawingImage 内的 GeometryDrawing.Brush
+                // 是 DynamicResource，但资源字典里的 DrawingImage 被 freeze 后 DynamicResource 不再刷新
+                // → 运行中切强调色不生效（只有启动时生效）。直接改每个 GeometryDrawing 的画刷。
+                if (target != null)
+                {
+                    Brush normalB = new SolidColorBrush(icon);
+                    Brush selectedB = new SolidColorBrush(iconSel);
+                    foreach (var key in target.Keys.OfType<string>().ToList())
+                    {
+                        if (!key.StartsWith("Icon") || key.EndsWith("Brush")) continue;
+                        if (!(target[key] is DrawingImage di)) continue;
+                        if (di.Drawing is GeometryDrawing gd && !gd.IsFrozen)
+                            gd.Brush = key.EndsWith("On") ? selectedB : normalB;
+                        else
+                        {
+                            // 冻结了无法改：克隆一份替换资源项（引用它的 Image 会在下次解析用到）
+                            if (di.IsFrozen) di = di.Clone();
+                            if (di.Drawing is GeometryDrawing gd2 && !gd2.IsFrozen)
+                                gd2.Brush = key.EndsWith("On") ? selectedB : normalB;
+                            target[key] = di;
+                        }
+                    }
                 }
 
             }

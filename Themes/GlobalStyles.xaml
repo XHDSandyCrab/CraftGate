@@ -578,7 +578,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bg" Background="{StaticResource AccentBrush}" BorderBrush="#6EF0A8" BorderThickness="2"
+                    <Border x:Name="Bg" Background="{StaticResource AccentBrush}" BorderBrush="#2EA86A" BorderThickness="2"
                             CornerRadius="8" Padding="{TemplateBinding Padding}">
                         <Grid>
                             <Grid x:Name="CardContent">
@@ -597,7 +597,7 @@
                     <ControlTemplate.Triggers>
                         <!-- 效果1要素①：描边瞬间变色（悬浮时描边变亮绿） -->
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bg" Property="BorderBrush" Value="#B0FFD0"/>
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="#3DDC84"/>
                         </Trigger>
                         <EventTrigger RoutedEvent="MouseEnter">
                             <BeginStoryboard><Storyboard>

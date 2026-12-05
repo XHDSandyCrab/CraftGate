@@ -612,7 +612,7 @@
                         <!-- 图片背景的选择入口 -->
                         <StackPanel Orientation="Horizontal" Margin="0,14,0,0" VerticalAlignment="Center">
                             <Button Content="选择背景图片…" Command="{Binding SelectImageCommand}"
-                                    Style="{StaticResource Effect1ButtonStyle}" Tag="图片"
+                                    Style="{StaticResource Effect1GreenButtonStyle}" Tag="图片"
                                     MinWidth="140" Padding="12,10" HorizontalAlignment="Left"/>
                             <TextBlock Text="{Binding BackgroundImagePath}" FontSize="11" Foreground="{StaticResource TextMutedBrush}"
                                        Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="260"/>
@@ -1070,13 +1070,13 @@
                     </StackPanel>
 
                     <!-- 创建按钮：效果1（2026-12-05 绿底+描边+深色字） -->
-                    <Border Width="200" Height="48" CornerRadius="10" BorderThickness="2" BorderBrush="#6EF0A8"
+                    <Border Width="200" Height="48" CornerRadius="10" BorderThickness="2" BorderBrush="#2EA86A"
                             Background="{StaticResource AccentBrush}" Margin="0,24,0,0" Cursor="Hand" ClipToBounds="True" HorizontalAlignment="Center">
                         <Border.Style>
                             <Style TargetType="Border">
-                                <Setter Property="BorderBrush" Value="#6EF0A8"/>
+                                <Setter Property="BorderBrush" Value="#2EA86A"/>
                                 <Style.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="#B0FFD0"/></Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="#3DDC84"/></Trigger>
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
