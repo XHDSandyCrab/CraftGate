@@ -442,6 +442,32 @@ namespace CraftGate.Services
             return score;
         }
 
+        /// <summary>找任意一个其他版本的完整真实模板(World目录+level.dat齐全)当fallback</summary>
+        private static string FindAnyCompleteTemplateDir()
+        {
+            try
+            {
+                string root = Path.Combine(PathManager.LauncherDir, "Templates");
+                if (!Directory.Exists(root)) return null;
+                foreach (var d in Directory.GetDirectories(root))
+                {
+                    string world = Path.Combine(d, "World");
+                    string level = Path.Combine(d, "level.dat");
+                    if (!Directory.Exists(world) || !File.Exists(level)) continue;
+                    // 完整模板的level.dat有LastPlayed/spawn，手搓模板只有RandomSeed
+                    byte[] raw;
+                    using (var fs = File.OpenRead(level))
+                    using (var gz = new System.IO.Compression.GZipStream(fs, System.IO.Compression.CompressionMode.Decompress))
+                    using (var ms = new MemoryStream())
+                    { gz.CopyTo(ms); raw = ms.ToArray(); }
+                    string t = System.Text.Encoding.Default.GetString(raw);
+                    if (t.Contains("LastPlayed") && t.Contains("spawn")) return d; // 完整真实模板
+                }
+            }
+            catch { }
+            return null;
+        }
+
         /// <summary>统计wgs里非minecraft命名空间的群系/尺寸引用(如terralith:xxx)，这些是数据包污染</summary>
         private static long CountNonVanillaRefs(string text)
         {
@@ -574,47 +600,26 @@ namespace CraftGate.Services
             }
             if (!needRegen) return; // 有合法用户模板就不覆盖
 
-            try
+            // 【2026-12-06 关键】绝不生成手搓模板！MC 26.x 不认手搓 level.dat 的 RandomSeed/WorldGenSettings，
+            // 且缺 LastPlayed/spawn/dimension 等必需字段→加载报"数据包错误/无效或损坏的存档数据"。
+            // 找不到该版本真实存档时，复用其他版本的完整真实模板（只改DataVersion），而不是手搓一个坏世界。
+            string fallbackTpl = FindAnyCompleteTemplateDir();
+            if (!string.IsNullOrEmpty(fallbackTpl))
             {
-                // 最小 Data 复合标签——MC 会用默认值补全其余字段
-                var data = new NbtCompound("Data");
-                // 【关键】DataVersion：MC 靠它识别世界格式，缺失报 "Unknown data version: 0"
-                data.Add(new NbtInt("DataVersion", GetDataVersion(version)));
-                data.Add(new NbtString("LevelName", "New World"));
-                data.Add(new NbtLong("RandomSeed", DateTime.UtcNow.Ticks));
-                data.Add(new NbtInt("GameType", 0));
-                data.Add(new NbtByte("hardcore", 0));
-                data.Add(new NbtLong("Time", 0));
-                data.Add(new NbtLong("DayTime", 0));
-                data.Add(new NbtInt("SpawnX", 0));
-                data.Add(new NbtInt("SpawnY", 64));
-                data.Add(new NbtInt("SpawnZ", 0));
-                data.Add(new NbtByte("initialized", 0));
-                data.Add(new NbtByte("allowCommands", 1));
-                data.Add(new NbtByte("SpawnForced", 0));
-                data.Add(new NbtByte("Difficulty", 2));
-                data.Add(new NbtByte("DifficultyLocked", 0));
-
-                // WorldGenSettings：新版 MC 必需
-                var worldGen = new NbtCompound("WorldGenSettings");
-                worldGen.Add(new NbtLong("seed", DateTime.UtcNow.Ticks));
-                worldGen.Add(new NbtString("generatorName", "minecraft:noise"));
-                data.Add(worldGen);
-
-                // fNbt要求根标签必须命名；MC 的 level.dat 根标签名就是空字符串 ""
-                var root = new NbtCompound("");
-                root.Add(data);
-                var file = new NbtFile(root);
-                file.SaveToFile(templateLevelDat, NbtCompression.GZip);
-                try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
-                    $"{DateTime.Now:HH:mm:ss} 模板已生成: {templateLevelDat} ({new FileInfo(templateLevelDat).Length}字节)\n"); } catch { }
+                try
+                {
+                    string worldTemplate = Path.Combine(templateDir, "World");
+                    if (Directory.Exists(worldTemplate)) Directory.Delete(worldTemplate, true);
+                    CopyDir(Path.Combine(fallbackTpl, "World"), worldTemplate);
+                    File.Copy(Path.Combine(fallbackTpl, "level.dat"), templateLevelDat, true);
+                    try { System.IO.File.AppendAllText(Path.Combine(Path.GetTempPath(), "CraftGate_world.log"),
+                        $"{DateTime.Now:HH:mm:ss} 模板复用其他版本完整模板: {fallbackTpl}\n"); } catch { }
+                    return;
+                }
+                catch { }
             }
-            catch (Exception ex)
-            {
-                try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
-                    $"{DateTime.Now:HH:mm:ss} 模板生成异常({version}): {ex}\n"); } catch { }
-                throw new Exception("生成世界模板失败: " + ex.Message);
-            }
+            // 实在没有可用模板才放弃（不再手搓——手搓模板必坏）
+            throw new Exception("找不到 " + version + " 的可用世界存档模板，请在游戏里先手动创建一个该版本的世界后重试。");
         }
 
         public static string CreateQuickPlayWorld(string version, string savesDir, string worldName, string userSeed, int gameType, bool hardcore,
