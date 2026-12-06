@@ -104,8 +104,8 @@ namespace CraftGate.Services
             var dirs = new List<string>();
             if (subDir == "*datapacks*")
             {
-                string global = Path.Combine(gameDir, "datapacks");
-                if (Directory.Exists(global)) dirs.Add(global);
+                // 【2026-12-06】不再扫 gameDir/datapacks —— 那是"资源包下载库"(隐藏文件夹)，
+                // 由资源包 tab 显示；数据包 tab 只显示真正按存档生效的 saves/*/datapacks，避免两tab内容重复。
                 string savesDir = Path.Combine(gameDir, "saves");
                 if (Directory.Exists(savesDir))
                     foreach (var w in Directory.GetDirectories(savesDir))
