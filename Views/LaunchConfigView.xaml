@@ -640,121 +640,110 @@
                                     </StackPanel>
                                 </Border>
 
-                                <!-- 群系下拉：手风琴Expander（模组下载同款），仅单一生物群系时可用。
-                                     【2026-12-06】和版本选择弹窗一样：不要外层灰色框框，直接深色底 -->
+                                                                <!-- 群系下拉：直接复制模组下载的版本选择弹窗结构，只改内容 -->
                                 <StackPanel Margin="0,0,0,20">
-                                        <TextBlock Text="生物群系" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
-                                        <TextBlock Text="仅「单一生物群系」类型时可选择，选中一个后其他置灰" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
-                                        <Expander IsEnabled="{Binding IsSingleBiome}">
-                                            <Expander.Template>
-                                                <ControlTemplate TargetType="Expander">
-                                                    <Grid>
-                                                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                                        <ToggleButton x:Name="HeaderSite" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                                                      Background="#141820" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" Padding="14,10"
-                                                                      Cursor="Hand" HorizontalContentAlignment="Stretch">
-                                                            <ToggleButton.Template>
-                                                                <ControlTemplate TargetType="ToggleButton">
-                                                                    <Border Background="{TemplateBinding Background}" CornerRadius="8" BorderThickness="2" helpers:BorderTraceBehavior.Enabled="True">
-                                                                        <Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="Transparent"/></Style></Border.Style>
-                                                                        <Grid>
-                                                                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
-                                                                            <TextBlock x:Name="Arrow" Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                                                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"
-                                                                                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                                                                        </Grid>
-                                                                    </Border>
-                                                                    <ControlTemplate.Triggers>
-                                                                        <Trigger Property="IsChecked" Value="True">
-                                                                            <Setter TargetName="Arrow" Property="Text" Value="&#xE70E;"/>
-                                                                            <Setter TargetName="Arrow" Property="Foreground" Value="{StaticResource AccentBrush}"/>
-                                                                        </Trigger>
-                                                                    </ControlTemplate.Triggers>
-                                                                </ControlTemplate>
-                                                            </ToggleButton.Template>
-                                                            <Grid>
-                                                                <TextBlock Text="选择群系" FontSize="13" VerticalAlignment="Center"/>
-                                                                <TextBlock Text="{Binding NewWorldBiome, TargetNullValue='', FallbackValue=''}" FontSize="12"
-                                                                           Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Right" Margin="0,0,32,0" VerticalAlignment="Center"/>
-                                                            </Grid>
-                                                        </ToggleButton>
-                                                        <Border Grid.Row="1" Margin="0,8,0,0" Background="#141820" CornerRadius="8" Padding="8">
-                                                            <Border.Style><Style TargetType="Border">
-                                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                                                <Style.Triggers><DataTrigger Binding="{Binding IsExpanded, RelativeSource={RelativeSource AncestorType=Expander}}" Value="True">
-                                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                                </DataTrigger></Style.Triggers>
-                                                            </Style></Border.Style>
-                                                            <DockPanel>
-                                                                <TextBox DockPanel.Dock="Top" Text="{Binding BiomeSearch, UpdateSourceTrigger=PropertyChanged}"
-                                                                         Style="{StaticResource PlainTextBoxStyle}" Height="36" Margin="4,0,4,8" FontSize="13"
-                                                                         helpers:BorderTraceBehavior.Enabled="True" Background="#0A000000"/>
-                                                                <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="240">
-                                                                    <ItemsControl ItemsSource="{Binding BiomeOptionList}"
-                                                                                  helpers:StaggerPanel.Enabled="True"
-                                                                                  helpers:StaggerPanel.ItemDelay="0:0:0.04"
-                                                                                  helpers:StaggerPanel.ShiftY="12">
-                                                                        <ItemsControl.ItemTemplate>
-                                                                            <DataTemplate>
-                                                                                <!-- 直接复制自模组下载版本项；只改：效果1→效果2(去掉模糊/淡入，改BorderTraceBehavior)，居中下载图标→右侧勾选框 -->
-                                                                                <Border Background="#0AFFFFFF" BorderThickness="2" CornerRadius="6" Margin="0,0,0,10" Padding="14,12" MinHeight="56" Cursor="Hand"
-                                                                                        ClipToBounds="True" MouseLeftButtonUp="BiomeItem_MouseLeftButtonUp"
-                                                                                        helpers:BorderTraceBehavior.Enabled="True">
-                                                                                    <Border.Style>
-                                                                                        <Style TargetType="Border">
-                                                                                            <Setter Property="BorderBrush" Value="Transparent"/>
-                                                                                            <Style.Triggers>
-                                                                                                <!-- 效果2不能有IsMouseOver改BorderBrush(会盖住描边发射)；选中态才整框绿 -->
-                                                                                                <DataTrigger Binding="{Binding IsChecked}" Value="True">
-                                                                                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                                                                </DataTrigger>
-                                                                                            </Style.Triggers>
-                                                                                        </Style>
-                                                                                    </Border.Style>
-                                                                                    <Grid>
-                                                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                                                                        <Grid x:Name="CardContent" Grid.Column="0">
-                                                                                            <Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
-                                                                                            <StackPanel VerticalAlignment="Center">
-                                                                                                <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" LineHeight="20"/>
-                                                                                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                                                                                    <Border Background="#1F3DDC84" CornerRadius="4" Padding="4,2" Margin="0,0,8,0">
-                                                                                                        <TextBlock Text="{Binding Id}" FontSize="10" Foreground="{StaticResource AccentBrush}" LineHeight="14"/>
-                                                                                                    </Border>
-                                                                                                </StackPanel>
-                                                                                            </StackPanel>
-                                                                                        </Grid>
-                                                                                        <!-- 右侧勾选框（替代原版居中下载图标） -->
-                                                                                        <CheckBox Grid.Column="1" IsChecked="{Binding IsChecked, Mode=OneWay}"
-                                                                                                  IsEnabled="{Binding DataContext.IsSingleBiome, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                                                                  Style="{StaticResource AppCheckBoxStyle}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                                                    </Grid>
-                                                                                    <Border.Triggers>
-                                                                                        <EventTrigger RoutedEvent="MouseEnter">
-                                                                                            <BeginStoryboard><Storyboard>
-                                                                                                <DoubleAnimation Storyboard.TargetName="CardContent" Storyboard.TargetProperty="(UIElement.Effect).(BlurEffect.Radius)" To="6" Duration="0:0:0.2" FillBehavior="HoldEnd"/>
-                                                                                            </Storyboard></BeginStoryboard>
-                                                                                        </EventTrigger>
-                                                                                        <EventTrigger RoutedEvent="MouseLeave">
-                                                                                            <BeginStoryboard><Storyboard>
-                                                                                                <DoubleAnimation Storyboard.TargetName="CardContent" Storyboard.TargetProperty="(UIElement.Effect).(BlurEffect.Radius)" To="0" Duration="0:0:0.2" FillBehavior="HoldEnd"/>
-                                                                                            </Storyboard></BeginStoryboard>
-                                                                                        </EventTrigger>
-                                                                                    </Border.Triggers>
-                                                                                </Border>
-                                                                            </DataTemplate>
-                                                                        </ItemsControl.ItemTemplate>
-                                                                    </ItemsControl>
-                                                                </ScrollViewer>
-                                                            </DockPanel>
-                                                        </Border>
-                                                    </Grid>
-                                                </ControlTemplate>
-                                            </Expander.Template>
-                                        </Expander>
-                                    </StackPanel>
+                                    <TextBlock Text="生物群系" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,10"/>
+                                    <Expander IsEnabled="{Binding IsSingleBiome}">
+                                        <Expander.Template>
+                                            <ControlTemplate TargetType="Expander">
+                                                <Grid>
+                                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                                    <ToggleButton x:Name="HeaderSite" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                                  Background="#1AFFFFFF" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" Padding="16,12" Cursor="Hand"
+                                                                  HorizontalContentAlignment="Stretch" Margin="0,0,0,8">
+                                                        <ToggleButton.Template>
+                                                            <ControlTemplate TargetType="ToggleButton">
+                                                                <Border Background="{TemplateBinding Background}" CornerRadius="8" BorderThickness="2" helpers:BorderTraceBehavior.Enabled="True">
+                                                                    <Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="Transparent"/></Style></Border.Style>
+                                                                    <Grid>
+                                                                        <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                                                                        <TextBlock x:Name="Arrow" Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                                                    </Grid>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsChecked" Value="True">
+                                                                        <Setter TargetName="Arrow" Property="Text" Value="&#xE70E;"/>
+                                                                        <Setter TargetName="Arrow" Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </ToggleButton.Template>
+                                                        <Grid>
+                                                            <TextBlock Text="选择群系" FontSize="13" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="{Binding NewWorldBiome}" FontSize="12" Foreground="{StaticResource AccentBrush}"
+                                                                       HorizontalAlignment="Right" Margin="0,0,32,0" VerticalAlignment="Center"/>
+                                                        </Grid>
+                                                    </ToggleButton>
+                                                    <Border Grid.Row="1" Margin="0,8,0,0">
+                                                        <Border.Style><Style TargetType="Border">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers><DataTrigger Binding="{Binding IsExpanded, RelativeSource={RelativeSource AncestorType=Expander}}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger></Style.Triggers>
+                                                        </Style></Border.Style>
+                                                        <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="300">
+                                                            <ItemsControl ItemsSource="{Binding BiomeOptionList}"
+                                                                          helpers:StaggerPanel.Enabled="True"
+                                                                          helpers:StaggerPanel.ItemDelay="0:0:0.04"
+                                                                          helpers:StaggerPanel.ShiftY="12">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <!-- 下面是版本项DataTemplate原样复制，只改了绑定内容：VersionNumber→Name、分组Header→Id、下载图标→右侧勾选框 -->
+                                                                        <Border Background="#0AFFFFFF" BorderThickness="2" CornerRadius="6" Margin="0,0,0,10" Padding="14,12" MinHeight="56" Cursor="Hand"
+                                                                                ClipToBounds="True" MouseLeftButtonUp="BiomeItem_MouseLeftButtonUp">
+                                                                            <Border.Style>
+                                                                                <Style TargetType="Border">
+                                                                                    <Setter Property="BorderBrush" Value="Transparent"/>
+                                                                                    <Style.Triggers>
+                                                                                        <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                                                                                        <DataTrigger Binding="{Binding IsChecked}" Value="True"><Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/></DataTrigger>
+                                                                                    </Style.Triggers>
+                                                                                </Style>
+                                                                            </Border.Style>
+                                                                            <Grid>
+                                                                                <Grid x:Name="CardContent">
+                                                                                    <Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
+                                                                                    <StackPanel VerticalAlignment="Center">
+                                                                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" LineHeight="20"/>
+                                                                                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                                                                            <Border Background="#1F3DDC84" CornerRadius="4" Padding="4,2" Margin="0,0,8,0">
+                                                                                                <TextBlock Text="{Binding Id}" FontSize="10" Foreground="{StaticResource AccentBrush}" LineHeight="14"/>
+                                                                                            </Border>
+                                                                                        </StackPanel>
+                                                                                    </StackPanel>
+                                                                                </Grid>
+                                                                                <!-- 原版这里是居中下载图标；改成右侧勾选框 -->
+                                                                                <CheckBox HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0"
+                                                                                          IsChecked="{Binding IsChecked, Mode=OneWay}"
+                                                                                          IsEnabled="{Binding DataContext.IsSingleBiome, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                                          Style="{StaticResource AppCheckBoxStyle}"/>
+                                                                            </Grid>
+                                                                            <Border.Triggers>
+                                                                                <EventTrigger RoutedEvent="MouseEnter">
+                                                                                    <BeginStoryboard><Storyboard>
+                                                                                        <DoubleAnimation Storyboard.TargetName="CardContent" Storyboard.TargetProperty="(UIElement.Effect).(BlurEffect.Radius)" To="6" Duration="0:0:0.2" FillBehavior="HoldEnd"/>
+                                                                                    </Storyboard></BeginStoryboard>
+                                                                                </EventTrigger>
+                                                                                <EventTrigger RoutedEvent="MouseLeave">
+                                                                                    <BeginStoryboard><Storyboard>
+                                                                                        <DoubleAnimation Storyboard.TargetName="CardContent" Storyboard.TargetProperty="(UIElement.Effect).(BlurEffect.Radius)" To="0" Duration="0:0:0.2" FillBehavior="HoldEnd"/>
+                                                                                    </Storyboard></BeginStoryboard>
+                                                                                </EventTrigger>
+                                                                            </Border.Triggers>
+                                                                        </Border>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </ScrollViewer>
+                                                    </Border>
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </Expander.Template>
+                                    </Expander>
+                                </StackPanel>
 
-                                <!-- 种子 -->
+<!-- 种子 -->
                                 <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
                                         BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
                                     <StackPanel>
