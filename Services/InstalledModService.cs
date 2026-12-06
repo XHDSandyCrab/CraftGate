@@ -142,10 +142,20 @@ namespace CraftGate.Services
                     if (!seen.Add(Path.GetFileName(file))) continue;
                     string display = Path.GetFileNameWithoutExtension(file);
                     string ver = ExtractVersionFromFileName(Path.GetFileName(file)); // 光影/资源包：从文件名提取版本
+                    bool skipThis = false; // 【2026-12-06】按包内容区分资源包/数据包，混放时各归各位
                     try
                     {
                         using (var zip = ZipFile.OpenRead(file))
                         {
+                            // 顶层目录判定类型：data/=数据包, assets/=资源包, shaders/=光影
+                            if (category == "resourcepacks" || category == "datapacks")
+                            {
+                                bool hasData = zip.Entries.Any(e => e.FullName.StartsWith("data/"));
+                                bool hasAssets = zip.Entries.Any(e => e.FullName.StartsWith("assets/"));
+                                if (category == "resourcepacks" && hasData && !hasAssets) skipThis = true;   // 数据包不算资源包
+                                if (category == "datapacks" && hasAssets && !hasData) skipThis = true;       // 资源包不算数据包
+                            }
+                            if (skipThis) { }
                             var mcmeta = zip.GetEntry("pack.mcmeta");
                             if (mcmeta != null)
                             {
@@ -162,6 +172,7 @@ namespace CraftGate.Services
                         }
                     }
                     catch { }
+                    if (skipThis) continue; // 包内容类型与当前tab不符，跳过
                     result.Add(new InstalledModInfo
                     {
                         FileName = Path.GetFileName(file),
@@ -179,6 +190,11 @@ namespace CraftGate.Services
                 {
                     string mcmeta = Path.Combine(sub, "pack.mcmeta");
                     if (!File.Exists(mcmeta) || !seen.Add(Path.GetFileName(sub))) continue;
+                    // 【2026-12-06】文件夹形式也按内容区分：data/=数据包, assets/=资源包
+                    bool dirHasData = Directory.Exists(Path.Combine(sub, "data"));
+                    bool dirHasAssets = Directory.Exists(Path.Combine(sub, "assets"));
+                    if (category == "resourcepacks" && dirHasData && !dirHasAssets) continue;
+                    if (category == "datapacks" && dirHasAssets && !dirHasData) continue;
                     string display = Path.GetFileName(sub);
                     string ver = "";
                     try
