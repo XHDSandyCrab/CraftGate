@@ -694,13 +694,35 @@
                                                                     <ItemsControl ItemsSource="{Binding BiomeOptionList}">
                                                                         <ItemsControl.ItemTemplate>
                                                                             <DataTemplate>
-                                                                                <Border Background="Transparent" CornerRadius="6" Padding="8,6" Margin="0,0,0,2"
-                                                                                        helpers:BorderTraceBehavior.Enabled="True" Cursor="Hand"
+                                                                                <!-- 和模组下载版本项一模一样的卡片：独立圆角卡+主标题+副标题标签；
+                                                                                     区别：悬浮用效果2(BorderTraceBehavior)，右侧是勾选框(不是下载图标) -->
+                                                                                <Border Background="#0AFFFFFF" BorderThickness="2" CornerRadius="6"
+                                                                                        Margin="0,0,0,10" Padding="14,12" MinHeight="56" Cursor="Hand"
+                                                                                        helpers:BorderTraceBehavior.Enabled="True"
                                                                                         MouseLeftButtonUp="BiomeItem_MouseLeftButtonUp">
+                                                                                    <Border.Style>
+                                                                                        <Style TargetType="Border">
+                                                                                            <Setter Property="BorderBrush" Value="Transparent"/>
+                                                                                            <Style.Triggers>
+                                                                                                <DataTrigger Binding="{Binding IsChecked}" Value="True">
+                                                                                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                                                                </DataTrigger>
+                                                                                            </Style.Triggers>
+                                                                                        </Style>
+                                                                                    </Border.Style>
                                                                                     <Grid>
                                                                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                                                                        <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                                                                                        <CheckBox Grid.Column="1" IsChecked="{Binding IsChecked, Mode=OneWay}" IsEnabled="{Binding DataContext.IsSingleBiome, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                                        <StackPanel VerticalAlignment="Center">
+                                                                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold"
+                                                                                                       Foreground="{StaticResource TextPrimaryBrush}" LineHeight="20"/>
+                                                                                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                                                                                <Border Background="#1F3DDC84" CornerRadius="4" Padding="4,2" Margin="0,0,8,0">
+                                                                                                    <TextBlock Text="{Binding Id}" FontSize="10" Foreground="{StaticResource AccentBrush}" LineHeight="14"/>
+                                                                                                </Border>
+                                                                                            </StackPanel>
+                                                                                        </StackPanel>
+                                                                                        <CheckBox Grid.Column="1" IsChecked="{Binding IsChecked, Mode=OneWay}"
+                                                                                                  IsEnabled="{Binding DataContext.IsSingleBiome, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                                                   Style="{StaticResource AppCheckBoxStyle}" VerticalAlignment="Center"/>
                                                                                     </Grid>
                                                                                 </Border>

@@ -5,6 +5,7 @@ namespace CraftGate.Models
     {
         private bool _isChecked;
         public string Name { get; set; } = "";
+        public string Id { get; set; } = ""; // 副标题：minecraft:xxx 内部ID（模仿版本项的第二行）
         public bool IsChecked
         {
             get => _isChecked;

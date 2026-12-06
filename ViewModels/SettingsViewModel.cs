@@ -868,7 +868,7 @@ namespace CraftGate.ViewModels
                 SelectedDataPacks.Clear();
                 // 群系列表初始化（默认都不勾）
                 BiomeOptionList.Clear();
-                foreach (var name in BiomeMap.Keys) BiomeOptionList.Add(new BiomeOptionItem { Name = name });
+                foreach (var kv in BiomeMap) BiomeOptionList.Add(new BiomeOptionItem { Name = kv.Key, Id = kv.Value });
                 IsAddLaunchPageOpen = true;
             });
             CloseAddLaunchPageCommand = new RelayCommand(_ => { IsAddLaunchPageOpen = false; IsLaunchNameModalOpen = false; });
