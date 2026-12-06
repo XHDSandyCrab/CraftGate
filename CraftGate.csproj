@@ -420,6 +420,7 @@
     <Resource Include="Assets\巨型生物群系.png" />
     <Resource Include="Assets\单一生物群系.png" />
     <Resource Include="Assets\调试模式.png" />
+    <Resource Include="Assets\数据包默认图标.png" />
     <Resource Include="Assets\生存.png" />
     <Resource Include="Assets\创造.png" />
     <Resource Include="Assets\冒险.png" />

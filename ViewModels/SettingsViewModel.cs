@@ -567,6 +567,8 @@ namespace CraftGate.ViewModels
         // 可用数据包（示例+用户下载的，这里先用内置示例）
         public System.Collections.ObjectModel.ObservableCollection<DataPackItem> AvailableDataPacks { get; } = new System.Collections.ObjectModel.ObservableCollection<DataPackItem>();
         public System.Collections.ObjectModel.ObservableCollection<DataPackItem> SelectedDataPacks { get; } = new System.Collections.ObjectModel.ObservableCollection<DataPackItem>();
+        // 更多页：所有数据包卡片（带勾选框，直接勾选选择）
+        public System.Collections.ObjectModel.ObservableCollection<DataPackItem> AllDataPacks { get; } = new System.Collections.ObjectModel.ObservableCollection<DataPackItem>();
         private DataPackItem _selectedAvailablePack;
         public DataPackItem SelectedAvailablePack { get => _selectedAvailablePack; set => Set(ref _selectedAvailablePack, value); }
         private DataPackItem _selectedChosenPack;
@@ -864,7 +866,8 @@ namespace CraftGate.ViewModels
                 NewWorldTab = "game"; NewWorldAllowCommands = false; NewWorldExperimental = false;
                 // 数据包：自动扫描 .CG/DataPacks 下的 zip 和目录
                 AvailableDataPacks.Clear();
-                foreach (var p in DataPackService.ScanDataPacks()) AvailableDataPacks.Add(p);
+                AllDataPacks.Clear();
+                foreach (var p in DataPackService.ScanDataPacks()) { AvailableDataPacks.Add(p); AllDataPacks.Add(p); }
                 SelectedDataPacks.Clear();
                 // 群系列表初始化（默认都不勾）
                 BiomeOptionList.Clear();
@@ -1005,7 +1008,7 @@ namespace CraftGate.ViewModels
                     GenerateStructures = NewWorldStructures,
                     AllowCommands = NewWorldAllowCommands,
                     Experimental = NewWorldExperimental,
-                    DataPacks = string.Join(",", SelectedDataPacks.Select(p => p.Name))
+                    DataPacks = string.Join(",", AllDataPacks.Where(p => p.IsChecked).Select(p => p.Name))
                 };
                 var customs = ConfigManager.Settings.CustomLaunchOptions;
                 if (customs == null) { customs = new List<CraftGate.Models.CustomLaunchOption>(); ConfigManager.Settings.CustomLaunchOptions = customs; }

@@ -47,6 +47,10 @@ namespace CraftGate.Services
                 string dir = PathManager.DataPacksDir;
                 Directory.CreateDirectory(dir);
 
+                // 缓存目录：存放从 zip 里提取的 pack.png
+                string iconCache = Path.Combine(PathManager.CacheDir, "DataPackIcons");
+                Directory.CreateDirectory(iconCache);
+
                 // 1) zip 文件
                 foreach (var f in Directory.GetFiles(dir, "*.zip", SearchOption.TopDirectoryOnly))
                 {
@@ -56,7 +60,8 @@ namespace CraftGate.Services
                         Name = name,
                         Description = "数据包压缩包（.zip）",
                         IconKey = "数据包",
-                        Path = f
+                        Path = f,
+                        IconPath = ExtractPackIcon(f, iconCache, name)
                     });
                 }
 
@@ -67,17 +72,42 @@ namespace CraftGate.Services
                     if (!File.Exists(meta)) continue;
                     string name = Path.GetFileName(d);
                     string desc = ReadDescription(meta);
+                    string icon = Path.Combine(d, "pack.png");
                     result.Add(new DataPackItem
                     {
                         Name = name,
                         Description = string.IsNullOrWhiteSpace(desc) ? "数据包目录" : desc,
                         IconKey = "数据包",
-                        Path = d
+                        Path = d,
+                        IconPath = File.Exists(icon) ? icon : ""
                     });
                 }
             }
             catch { }
             return result.OrderBy(p => p.Name).ToList();
+        }
+
+        /// <summary>从 zip 包里提取 pack.png 到缓存目录，返回本地路径；没有则返回空</summary>
+        private static string ExtractPackIcon(string zipPath, string cacheDir, string packName)
+        {
+            try
+            {
+                string safe = string.Concat(packName.Select(c => char.IsLetterOrDigit(c) ? c : '_'));
+                string dest = Path.Combine(cacheDir, safe + ".png");
+                if (File.Exists(dest)) return dest; // 已缓存
+                using (var zip = System.IO.Compression.ZipFile.OpenRead(zipPath))
+                {
+                    var entry = zip.Entries.FirstOrDefault(e =>
+                        e.FullName.Equals("pack.png", StringComparison.OrdinalIgnoreCase) ||
+                        e.FullName.EndsWith("/pack.png", StringComparison.OrdinalIgnoreCase));
+                    if (entry == null) return "";
+                    using (var src = entry.Open())
+                    using (var outStream = File.Create(dest))
+                        src.CopyTo(outStream);
+                }
+                return dest;
+            }
+            catch { return ""; }
         }
 
         /// <summary>从 pack.mcmeta 读取 pack.description（简单字符串解析）</summary>

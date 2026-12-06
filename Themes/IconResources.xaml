@@ -465,4 +465,9 @@
     <DrawingImage x:Key="Icon调试模式">
         <DrawingImage.Drawing><ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/调试模式.png" Rect="0,0,1024,1024"/></DrawingImage.Drawing>
     </DrawingImage>
+
+    <!-- ===== 2026-12-06 数据包默认图标 ===== -->
+    <DrawingImage x:Key="Icon数据包默认图标">
+        <DrawingImage.Drawing><ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/数据包默认图标.png" Rect="0,0,1024,1024"/></DrawingImage.Drawing>
+    </DrawingImage>
 </ResourceDictionary>
