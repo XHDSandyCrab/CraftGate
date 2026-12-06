@@ -197,6 +197,7 @@
     <Compile Include="Helpers\InverseBoolConverter.cs" />
     <Compile Include="Helpers\PercentageToWidthConverter.cs" />
     <Compile Include="Helpers\ProgressToScaleConverter.cs" />
+    <Compile Include="Helpers\ProgressToGridLengthConverter.cs" />
     <Compile Include="Helpers\ScrollViewerHelper.cs" />
     <Compile Include="Helpers\WindowChromeHelper.cs" />
     <Compile Include="Helpers\StaggerPanel.cs" />

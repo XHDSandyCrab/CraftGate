@@ -6,6 +6,8 @@
              Background="Transparent">
     <UserControl.Resources>
         <helpers:ProgressToScaleConverter x:Key="ProgressToScale"/>
+        <helpers:ProgressToGridLengthConverter x:Key="ProgressToGridLength"/>
+        <helpers:ProgressRemainGridLengthConverter x:Key="ProgressRemainGridLength"/>
     </UserControl.Resources>
 
     <Grid x:Name="RootLayout">
@@ -100,14 +102,16 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <Border Grid.Column="0" Height="8" CornerRadius="4" Background="#15161A" ClipToBounds="True">
-                                            <!-- 绿色填充：满宽 Border 用 ScaleTransform.X 缩放，稳定可靠 -->
-                                            <Border Background="{StaticResource AccentBrush}" CornerRadius="4"
-                                                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                                    RenderTransformOrigin="0,0.5">
-                                                <Border.RenderTransform>
-                                                    <ScaleTransform ScaleX="{Binding Task.DisplayProgress, Converter={StaticResource ProgressToScale}}" ScaleY="1"/>
-                                                </Border.RenderTransform>
-                                            </Border>
+                                            <!-- 【2026-12-06 修复】用 Grid 列宽控制填充宽度，圆角始终固定4px。
+                                                 旧方案 ScaleTransform 会把圆角水平压扁：进度低时像直角，涨上去圆角才慢慢恢复。 -->
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="{Binding Task.DisplayProgress, Converter={StaticResource ProgressToGridLength}}"/>
+                                                    <ColumnDefinition Width="{Binding Task.DisplayProgress, Converter={StaticResource ProgressRemainGridLength}}"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource AccentBrush}" CornerRadius="4"
+                                                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                                            </Grid>
                                         </Border>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
                                             <TextBlock Text="{Binding Task.SpeedText}" Foreground="{StaticResource TextSecondaryBrush}"
