@@ -91,20 +91,9 @@ namespace CraftGate.Services
                     genPath = Path.Combine(worldPath, "data", "world_gen_settings.dat");
                 if (!File.Exists(genPath)) return;
 
-                var genFile = new NbtFile();
-                genFile.LoadFromFile(genPath);
-                var root = genFile.RootTag;
-                if (root == null) return;
-
-                // seed 在根下的 NbtLong "seed"
-                var seedTag = root.Get<NbtLong>("seed");
-                if (seedTag != null) seedTag.Value = seed;
-
-                // 【版本匹配】确保 world_gen_settings 的 DataVersion 与 level.dat 一致
-                // （模板是按version生成的，DataVersion已匹配；这里校验level.dat的DataVersion保留）
-                genFile.SaveToFile(genPath, NbtCompression.GZip);
-
-                // 字节级兜底：fNbt写seed有时不生效，直接改字节（seed后紧跟8字节long）
+                // 【2026-12-06 关键修复】绝不能用 fNbt 读写 world_gen_settings.dat！
+                // fNbt 不兼容 MC 26.x 新版NBT，会把1710个群系参数丢到只剩60个→世界损坏报"无效或损坏的存档数据"。
+                // 只做字节级 seed 写入，完全不反序列化/重新保存整个文件。
                 ForceSetSeedBytes(genPath, seed);
             }
             catch (Exception ex)
@@ -128,15 +117,25 @@ namespace CraftGate.Services
                     genPath = Path.Combine(worldPath, "data", "world_gen_settings.dat");
                 if (!File.Exists(genPath)) return;
 
+                // 【2026-12-06 关键修复】bonus_chest/generate_structures 用字节级写入，
+                // 不用 fNbt 整体保存——fNbt 不兼容 MC 26.x 新版NBT，会把1710个群系参数丢到只剩60个导致世界损坏。
+                ForceSetByteTag(genPath, "bonus_chest", (byte)(bonusChest ? 1 : 0));
+                ForceSetByteTag(genPath, "generate_structures", (byte)(generateStructures ? 1 : 0));
+
+                // 世界类型/群系：仅非默认类型时才动（默认类型保持模板原样，绝不用fNbt碰wgs）
+                bool needNbtEdit = !string.IsNullOrWhiteSpace(worldType) && worldType != "noise"
+                                && !string.IsNullOrWhiteSpace(biome);
+                if (!needNbtEdit)
+                {
+                    try { System.IO.File.AppendAllText(Path.Combine(Path.GetTempPath(), "CraftGate_world.log"),
+                        $"{DateTime.Now:HH:mm:ss} 世界设置(字节级): type={worldType}, bonus={bonusChest}, structures={generateStructures}\n"); } catch { }
+                    return;
+                }
+
                 var genFile = new NbtFile();
                 genFile.LoadFromFile(genPath);
                 var root = genFile.RootTag;
                 if (root == null) return;
-
-                root.Remove("bonus_chest");
-                root.Add(new NbtByte("bonus_chest", (byte)(bonusChest ? 1 : 0)));
-                root.Remove("generate_structures");
-                root.Add(new NbtByte("generate_structures", (byte)(generateStructures ? 1 : 0)));
 
                 var dims = root.Get<NbtCompound>("dimensions");
                 var overworld = dims?.Get<NbtCompound>("minecraft:overworld");
@@ -196,6 +195,37 @@ namespace CraftGate.Services
                 try { System.IO.File.AppendAllText(Path.Combine(Path.GetTempPath(), "CraftGate_world.log"),
                     $"{DateTime.Now:HH:mm:ss} 世界设置写入失败: {ex.Message}\n"); } catch { }
             }
+        }
+
+        /// <summary>字节级写 NBT 里的 TAG_Byte 值（如 bonus_chest / generate_structures），不反序列化整个文件</summary>
+        private static void ForceSetByteTag(string path, string tagName, byte value)
+        {
+            try
+            {
+                byte[] raw;
+                using (var fs = File.OpenRead(path))
+                using (var gz = new System.IO.Compression.GZipStream(fs, System.IO.Compression.CompressionMode.Decompress))
+                using (var ms = new MemoryStream())
+                { gz.CopyTo(ms); raw = ms.ToArray(); }
+
+                byte[] name = System.Text.Encoding.ASCII.GetBytes(tagName);
+                int idx = -1;
+                for (int i = 0; i <= raw.Length - name.Length - 3; i++)
+                {
+                    bool match = true;
+                    for (int j = 0; j < name.Length; j++) { if (raw[i + j] != name[j]) { match = false; break; } }
+                    // name 前是 [type=1(Byte)][len高=0][len低=N]，校验 type=1 且 namelen 正确
+                    if (match && i >= 3 && raw[i - 3] == 1 && raw[i - 2] == 0 && raw[i - 1] == name.Length)
+                    { idx = i; break; }
+                }
+                if (idx < 0) return;
+                raw[idx + name.Length] = value; // Byte 值就是 name 后 1 字节
+
+                using (var fs = File.Create(path))
+                using (var gz = new System.IO.Compression.GZipStream(fs, System.IO.Compression.CompressionLevel.Optimal))
+                    gz.Write(raw, 0, raw.Length);
+            }
+            catch { }
         }
 
         /// <summary>字节级强制写 world_gen_settings.dat 的 seed（NBT TAG_Long: [type=04][len=2][name=seed][value=8字节大端]）</summary>
@@ -362,18 +392,54 @@ namespace CraftGate.Services
                 try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
                     $"{DateTime.Now:HH:mm:ss} FindRealSave({version}): versionsDir={PathManager.GetIsolatedGameDir(version)}, 候选数={candidates.Count}\n"); } catch { }
 
+                // 【2026-12-06 修复】不再排除 NewWorld_* —— 启动器创建的世界都叫这个名字，
+                // 排除后只剩残缺的老世界当模板，导致新世界报"无效或损坏的存档数据"。
+                // 改为：按 level.dat 解压后的完整性排序，优先选带完整群系参数(world_gen_settings.dat大)的世界。
                 foreach (string candidate in candidates
-                    .Where(f => !Path.GetFileName(Path.GetDirectoryName(f)).StartsWith("NewWorld_", StringComparison.OrdinalIgnoreCase))
-                    .OrderByDescending(f => new FileInfo(f).Length)) // 越大越完整
+                    .OrderByDescending(f => SaveCompletenessScore(f)))
                 {
                     try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
                         $"{DateTime.Now:HH:mm:ss} 候选真实存档: {candidate} 大小={new FileInfo(candidate).Length}\n"); } catch { }
-                    // 直接用真实存档的level.dat当模板（它是游戏自己生成的，一定完整合法）
                     if (new FileInfo(candidate).Length > 100) return candidate;
                 }
             }
             catch { }
             return null;
+        }
+
+        /// <summary>给存档打分：完整群系参数(world_gen_settings.dat)越多分越高，优先当模板</summary>
+        private static long SaveCompletenessScore(string levelDatPath)
+        {
+            long score = new FileInfo(levelDatPath).Length; // 基础分：level.dat大小
+            try
+            {
+                string dir = Path.GetDirectoryName(levelDatPath);
+                foreach (var wgs in new[] {
+                    Path.Combine(dir, "data", "minecraft", "world_gen_settings.dat"),
+                    Path.Combine(dir, "data", "world_gen_settings.dat") })
+                {
+                    if (!File.Exists(wgs)) continue;
+                    using (var fs = File.OpenRead(wgs))
+                    using (var gz = new System.IO.Compression.GZipStream(fs, System.IO.Compression.CompressionMode.Decompress))
+                    using (var ms = new MemoryStream())
+                    {
+                        gz.CopyTo(ms);
+                        string text = System.Text.Encoding.Default.GetString(ms.ToArray());
+                        score += CountOccurrences(text, "parameters") * 1000L; // 群系参数越多越完整
+                    }
+                    break;
+                }
+            }
+            catch { }
+            return score;
+        }
+
+        private static long CountOccurrences(string text, string pattern)
+        {
+            long count = 0; int idx = 0;
+            while ((idx = text.IndexOf(pattern, idx, StringComparison.OrdinalIgnoreCase)) >= 0)
+            { count++; idx += pattern.Length; }
+            return count;
         }
 
         /// <summary>
@@ -431,6 +497,31 @@ namespace CraftGate.Services
             string worldTemplateCheck = Path.Combine(templateDir, "World");
             bool hasWorldDir = Directory.Exists(worldTemplateCheck) && File.Exists(Path.Combine(worldTemplateCheck, "level.dat"));
             if (!hasWorldDir) needRegen = true;
+
+            // 【2026-12-06】模板缺 world_gen_settings.dat 会让新世界报"无效或损坏的存档数据"，强制重建。
+            // 群系参数在 wgs 文件里(上千个 parameters)，不在 level.dat，必须检查 wgs。
+            if (!needRegen && hasWorldDir)
+            {
+                bool hasCompleteWgs = false;
+                foreach (var wgs in new[] {
+                    Path.Combine(worldTemplateCheck, "data", "minecraft", "world_gen_settings.dat"),
+                    Path.Combine(worldTemplateCheck, "data", "world_gen_settings.dat") })
+                {
+                    if (!File.Exists(wgs)) continue;
+                    try
+                    {
+                        byte[] raw;
+                        using (var fs = File.OpenRead(wgs))
+                        using (var gz = new System.IO.Compression.GZipStream(fs, System.IO.Compression.CompressionMode.Decompress))
+                        using (var ms = new MemoryStream())
+                        { gz.CopyTo(ms); raw = ms.ToArray(); }
+                        string text = System.Text.Encoding.Default.GetString(raw);
+                        if (CountOccurrences(text, "parameters") >= 100) { hasCompleteWgs = true; break; }
+                    }
+                    catch { }
+                }
+                if (!hasCompleteWgs) needRegen = true; // 模板wgs缺失或残缺，重建
+            }
 
             try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_world.log"),
                 $"{DateTime.Now:HH:mm:ss} EnsureTemplate({version}): needRegen={needRegen}, hasWorldDir={hasWorldDir}\n"); } catch { }
@@ -562,6 +653,7 @@ namespace CraftGate.Services
 
                 // ===== 清理模板遗留：删区块/成就/统计/玩家数据，让游戏按新种子重新生成 =====
                 CleanTemplateLeftovers(newWorldPath);
+
 
                 var file = new NbtFile();
                 file.LoadFromFile(newLevelDat);
