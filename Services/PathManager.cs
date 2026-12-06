@@ -15,8 +15,11 @@ namespace CraftGate.Services
         public static string UserElytrasDir => Path.Combine(SkinsCacheDir, "myelytras");
         public static string ConfigDir { get; } = Path.Combine(LauncherDir, "Config");
         public static string DataDir { get; } = Path.Combine(LauncherDir, "Data");
-        // 数据包库：放在 .CG/DataPacks 下，启动时自动识别（zip 或含 pack.mcmeta 的目录）
-        public static string DataPacksDir { get; } = Path.Combine(LauncherDir, "DataPacks");
+        // 【2026-12-06】数据包库：统一放游戏根目录 .minecraft/datapacks（隐藏文件夹），
+        // 所有资源包/数据包都下载到这里，创建世界时从这里读取。
+        public static string DataPacksDir => Path.Combine(GameDir, "datapacks");
+        // 下载时按类型存放的资源包总目录（资源包/数据包统一到 datapacks 隐藏文件夹）
+        public static string ResourcePacksDir => DataPacksDir;
         public static string LogsDir { get; } = Path.Combine(LauncherDir, "Logs");
 
         public static string GameDir { get; } = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".minecraft");
@@ -54,6 +57,19 @@ namespace CraftGate.Services
             return dir;
         }
 
+        /// <summary>给目录设置 Windows 隐藏属性（已隐藏则不动）</summary>
+        private static void SetHidden(string dir)
+        {
+            try
+            {
+                if (!Directory.Exists(dir)) return;
+                var attr = File.GetAttributes(dir);
+                if ((attr & FileAttributes.Hidden) == 0)
+                    File.SetAttributes(dir, attr | FileAttributes.Hidden);
+            }
+            catch { }
+        }
+
         private static string SanitizeDirName(string s)
         {
             foreach (char c in System.IO.Path.GetInvalidFileNameChars()) s = s.Replace(c, '_');
@@ -82,6 +98,7 @@ namespace CraftGate.Services
                 Directory.CreateDirectory(ConfigDir);
                 Directory.CreateDirectory(DataDir);
                 Directory.CreateDirectory(DataPacksDir);
+                SetHidden(DataPacksDir); // 隐藏文件夹，资源管理器默认不显示
                 Directory.CreateDirectory(LogsDir);
 
                 Directory.CreateDirectory(GameDir);

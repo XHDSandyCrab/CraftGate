@@ -88,8 +88,8 @@ namespace CraftGate.Services
             {
                 case "shaders": subDir = "shaderpacks"; extensions = new[] { ".zip", ".jar" }; break;
                 case "resourcepacks":
-                    // 2026-12-04：资源包统一放 .CG/datapacks（和下载路径一致）
-                    subDir = Path.Combine(PathManager.LauncherDir, "datapacks");
+                    // 2026-12-06：资源包统一放 .minecraft/datapacks（和下载路径一致）
+                    subDir = PathManager.DataPacksDir;
                     extensions = new[] { ".zip", ".jar" }; break;
                 case "datapacks":
                     // 数据包在MC里是按世界存放的(saves/<世界>/datapacks/)，也可能放在gameDir/datapacks/。
@@ -116,7 +116,7 @@ namespace CraftGate.Services
             }
             else
             {
-                // subDir 可能是绝对路径（资源包统一放 .CG/datapacks）
+                // subDir 可能是绝对路径（资源包统一放 .minecraft/datapacks）
                 string dir = Path.IsPathRooted(subDir) ? subDir : Path.Combine(gameDir, subDir);
                 if (Directory.Exists(dir)) dirs.Add(dir);
             }

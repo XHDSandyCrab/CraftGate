@@ -12,7 +12,33 @@ namespace CraftGate.Services
     /// </summary>
     public static class DataPackService
     {
-        /// <summary>扫描 .CG/DataPacks，返回可用数据包列表</summary>
+        /// <summary>把旧位置(.CG/datapacks 与 .CG/DataPacks)的资源迁移到 .minecraft/datapacks</summary>
+        public static void MigrateOldDirs()
+        {
+            try
+            {
+                string dest = PathManager.DataPacksDir;
+                Directory.CreateDirectory(dest);
+                foreach (var oldName in new[] { "datapacks", "DataPacks" })
+                {
+                    string old = Path.Combine(PathManager.LauncherDir, oldName);
+                    if (!Directory.Exists(old) || string.Equals(old, dest, StringComparison.OrdinalIgnoreCase)) continue;
+                    foreach (var f in Directory.GetFiles(old))
+                    {
+                        string target = Path.Combine(dest, Path.GetFileName(f));
+                        if (!File.Exists(target)) File.Copy(f, target);
+                    }
+                    foreach (var d in Directory.GetDirectories(old))
+                    {
+                        string target = Path.Combine(dest, Path.GetFileName(d));
+                        if (!Directory.Exists(target)) CopyDirectory(d, target);
+                    }
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>扫描 .minecraft/datapacks（隐藏文件夹），返回可用数据包列表</summary>
         public static List<DataPackItem> ScanDataPacks()
         {
             var result = new List<DataPackItem>();

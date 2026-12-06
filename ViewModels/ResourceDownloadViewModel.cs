@@ -491,11 +491,12 @@ namespace CraftGate.ViewModels
             if (project.ProjectType == "modpack")
                 return Path.Combine(PathManager.LauncherDir, "Downloads", "Modpacks");
 
-            // 【资源包统一下载到 .CG/datapacks】2026-12-04：
-            // 资源包不按实例分散，统一放启动器数据目录（和扫描路径一致）。
+            // 【2026-12-06 资源包/数据包统一下载到 .minecraft/datapacks 隐藏文件夹】
+            // 不按实例分散，不弹文件夹选择器，统一放这里（和扫描路径一致）。
             string ownTypeForRoot = NormalizeType(project.ProjectType);
-            if (ownTypeForRoot == "resourcepack" && string.IsNullOrEmpty(_downloadFolderOverride))
-                return Path.Combine(PathManager.LauncherDir, "datapacks");
+            if ((ownTypeForRoot == "resourcepack" || ownTypeForRoot == "datapack")
+                && string.IsNullOrEmpty(_downloadFolderOverride))
+                return PathManager.DataPacksDir;
 
             // 【保存到文件夹】用户手动指定了根目录 → 直接用它 + 类型子目录
             if (!string.IsNullOrEmpty(_downloadFolderOverride))
@@ -536,10 +537,12 @@ namespace CraftGate.ViewModels
             string tab = NormalizeType(_selectedType);
             bool ownSpecific = own == "datapack" || own == "shader" || own == "resourcepack" || own == "modpack";
             string type = ownSpecific ? own : (string.IsNullOrEmpty(tab) ? "mod" : tab);
+            // 【2026-12-06】数据包/资源包统一下载到 .minecraft/datapacks 隐藏文件夹（不按实例分散）
+            if (type == "datapack" || type == "resourcepack")
+                return PathManager.DataPacksDir;
+
             string sub = "mods";
             if (type == "shader") sub = "shaderpacks";
-            else if (type == "datapack") sub = "datapacks";
-            else if (type == "resourcepack") sub = "resourcepacks";
             else if (type == "modpack") return Path.Combine(PathManager.LauncherDir, "Downloads", "Modpacks");
 
             return Path.Combine(gameDir, sub);
