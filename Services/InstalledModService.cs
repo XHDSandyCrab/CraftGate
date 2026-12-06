@@ -88,12 +88,11 @@ namespace CraftGate.Services
             {
                 case "shaders": subDir = "shaderpacks"; extensions = new[] { ".zip", ".jar" }; break;
                 case "resourcepacks":
-                    // 2026-12-06：资源包统一放 .minecraft/datapacks（和下载路径一致）
-                    subDir = PathManager.DataPacksDir;
+                    // 【2026-12-06】资源包放实例目录下的 resourcepacks/（MC标准）
+                    subDir = "resourcepacks";
                     extensions = new[] { ".zip", ".jar" }; break;
                 case "datapacks":
-                    // 数据包在MC里是按世界存放的(saves/<世界>/datapacks/)，也可能放在gameDir/datapacks/。
-                    // 用特殊标记，下面扫描时覆盖这两处。
+                    // 数据包放 .minecraft/datapacks（库）+ 各存档 saves/*/datapacks（按世界生效）
                     subDir = "*datapacks*"; extensions = new[] { ".zip", ".jar" }; break;
                 default: return await ScanAsync(gameDir).ConfigureAwait(false);
             }
@@ -104,8 +103,9 @@ namespace CraftGate.Services
             var dirs = new List<string>();
             if (subDir == "*datapacks*")
             {
-                // 【2026-12-06】不再扫 gameDir/datapacks —— 那是"资源包下载库"(隐藏文件夹)，
-                // 由资源包 tab 显示；数据包 tab 只显示真正按存档生效的 saves/*/datapacks，避免两tab内容重复。
+                // 【2026-12-06】数据包库 .minecraft/datapacks（下载落点）+ 各存档 saves/*/datapacks
+                string global = PathManager.DataPacksDir;
+                if (Directory.Exists(global)) dirs.Add(global);
                 string savesDir = Path.Combine(gameDir, "saves");
                 if (Directory.Exists(savesDir))
                     foreach (var w in Directory.GetDirectories(savesDir))
@@ -142,20 +142,10 @@ namespace CraftGate.Services
                     if (!seen.Add(Path.GetFileName(file))) continue;
                     string display = Path.GetFileNameWithoutExtension(file);
                     string ver = ExtractVersionFromFileName(Path.GetFileName(file)); // 光影/资源包：从文件名提取版本
-                    bool skipThis = false; // 【2026-12-06】按包内容区分资源包/数据包，混放时各归各位
                     try
                     {
                         using (var zip = ZipFile.OpenRead(file))
                         {
-                            // 顶层目录判定类型：data/=数据包, assets/=资源包, shaders/=光影
-                            if (category == "resourcepacks" || category == "datapacks")
-                            {
-                                bool hasData = zip.Entries.Any(e => e.FullName.StartsWith("data/"));
-                                bool hasAssets = zip.Entries.Any(e => e.FullName.StartsWith("assets/"));
-                                if (category == "resourcepacks" && hasData && !hasAssets) skipThis = true;   // 数据包不算资源包
-                                if (category == "datapacks" && hasAssets && !hasData) skipThis = true;       // 资源包不算数据包
-                            }
-                            if (skipThis) { }
                             var mcmeta = zip.GetEntry("pack.mcmeta");
                             if (mcmeta != null)
                             {
@@ -172,7 +162,6 @@ namespace CraftGate.Services
                         }
                     }
                     catch { }
-                    if (skipThis) continue; // 包内容类型与当前tab不符，跳过
                     result.Add(new InstalledModInfo
                     {
                         FileName = Path.GetFileName(file),
@@ -190,11 +179,6 @@ namespace CraftGate.Services
                 {
                     string mcmeta = Path.Combine(sub, "pack.mcmeta");
                     if (!File.Exists(mcmeta) || !seen.Add(Path.GetFileName(sub))) continue;
-                    // 【2026-12-06】文件夹形式也按内容区分：data/=数据包, assets/=资源包
-                    bool dirHasData = Directory.Exists(Path.Combine(sub, "data"));
-                    bool dirHasAssets = Directory.Exists(Path.Combine(sub, "assets"));
-                    if (category == "resourcepacks" && dirHasData && !dirHasAssets) continue;
-                    if (category == "datapacks" && dirHasAssets && !dirHasData) continue;
                     string display = Path.GetFileName(sub);
                     string ver = "";
                     try
