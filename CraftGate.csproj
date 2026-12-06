@@ -414,6 +414,14 @@
     <Resource Include="Assets\Fabric.png" />
     <Resource Include="Assets\Optifine.png" />
     <Resource Include="Assets\Quilt.png" />
+    <Resource Include="Assets\生存.png" />
+    <Resource Include="Assets\创造.png" />
+    <Resource Include="Assets\冒险.png" />
+    <Resource Include="Assets\旁观.png" />
+    <Resource Include="Assets\和平.png" />
+    <Resource Include="Assets\简单.png" />
+    <Resource Include="Assets\普通.png" />
+    <Resource Include="Assets\困难.png" />
     <Resource Include="Assets\CobbleStone.png" />
     <Resource Include="Assets\GoldBlock.png" />
     <Resource Include="Assets\CommandBlock.png" />

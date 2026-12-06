@@ -214,6 +214,64 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- 滑块开关（ToggleSwitch）：轨道+圆形滑块，勾选时滑到右边变绿。不是勾选框！ -->
+        <Style x:Key="ToggleSwitchStyle" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid x:Name="Root" Width="52" Height="30">
+                            <Border x:Name="Track" Width="52" Height="30" CornerRadius="15" Background="#3A3F47"
+                                    BorderThickness="2" BorderBrush="Transparent"/>
+                            <Border x:Name="Thumb" Width="22" Height="22" CornerRadius="11" Background="#FFFFFF"
+                                    HorizontalAlignment="Left" Margin="4,0,0,0"
+                                    RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform><TranslateTransform x:Name="ThumbTransform" X="0"/></Border.RenderTransform>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="ThumbTransform" Storyboard.TargetProperty="X" To="22" Duration="0:0:0.18">
+                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="ThumbTransform" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.18">
+                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 带图标的选项卡片（模式/难度）：图标+文字，选中绿边框，效果2描边 -->
+        <Style x:Key="IconOptionCardStyle" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="{StaticResource CardBackgroundBrush}" CornerRadius="10"
+                                BorderThickness="2" BorderBrush="Transparent" Padding="8"
+                                helpers:BorderTraceBehavior.Enabled="True">
+                            <StackPanel>
+                                <Image x:Name="IconImg" Source="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource IconKeyConv}}"
+                                       Width="44" Height="44" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <ContentPresenter HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#2A2D34"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <!-- 独立一页：像账户编辑页那样，整页替换设置页，不重叠 -->
@@ -320,19 +378,116 @@
                                              Command="{Binding SetWorldTabCommand}" CommandParameter="more"/>
                             </StackPanel>
 
-                            <!-- ===== 游戏 tab ===== -->
+                            <!-- ===== 游戏 tab（下载详情页卡片风格）===== -->
                             <StackPanel Visibility="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=game}">
-                                <TextBlock Text="世界名称" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
-                                <Border Background="#0A000000" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="8" Margin="0,0,0,20">
-                                    <TextBox Text="{Binding NewLaunchName, UpdateSourceTrigger=PropertyChanged}"
-                                             Style="{StaticResource PlainTextBoxStyle}" Height="42" Padding="12,0" FontSize="15"/>
+                                <!-- 模式卡片 -->
+                                <Border Style="{StaticResource CardStyle}" Padding="22" Margin="0,0,0,20">
+                                    <StackPanel>
+                                        <TextBlock Text="游戏模式" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="选择世界的游玩模式" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
+                                        <UniformGrid Columns="4" Rows="1">
+                                            <!-- 生存 -->
+                                            <Button Tag="生存" Style="{StaticResource IconOptionCardStyle}" Margin="0,0,8,0"
+                                                    Content="生存" Command="{Binding SetGameModeCommand}" CommandParameter="生存">
+                                                <Button.Resources><Style TargetType="Border">
+                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="生存">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                        <Setter Property="Background" Value="#203DDC84"/>
+                                                    </DataTrigger></Style.Triggers>
+                                                </Style></Button.Resources>
+                                            </Button>
+                                            <!-- 创造 -->
+                                            <Button Tag="创造" Style="{StaticResource IconOptionCardStyle}" Margin="8,0,8,0"
+                                                    Content="创造" Command="{Binding SetGameModeCommand}" CommandParameter="创造">
+                                                <Button.Resources><Style TargetType="Border">
+                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="创造">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                        <Setter Property="Background" Value="#203DDC84"/>
+                                                    </DataTrigger></Style.Triggers>
+                                                </Style></Button.Resources>
+                                            </Button>
+                                            <!-- 冒险 -->
+                                            <Button Tag="冒险" Style="{StaticResource IconOptionCardStyle}" Margin="8,0,8,0"
+                                                    Content="冒险" Command="{Binding SetGameModeCommand}" CommandParameter="冒险">
+                                                <Button.Resources><Style TargetType="Border">
+                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="冒险">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                        <Setter Property="Background" Value="#203DDC84"/>
+                                                    </DataTrigger></Style.Triggers>
+                                                </Style></Button.Resources>
+                                            </Button>
+                                            <!-- 旁观 -->
+                                            <Button Tag="旁观" Style="{StaticResource IconOptionCardStyle}" Margin="8,0,0,0"
+                                                    Content="旁观" Command="{Binding SetGameModeCommand}" CommandParameter="旁观">
+                                                <Button.Resources><Style TargetType="Border">
+                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="旁观">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                        <Setter Property="Background" Value="#203DDC84"/>
+                                                    </DataTrigger></Style.Triggers>
+                                                </Style></Button.Resources>
+                                            </Button>
+                                        </UniformGrid>
+                                    </StackPanel>
                                 </Border>
-                                <Button Content="{Binding NewWorldGameMode, StringFormat=游戏模式：\{0\}}" Style="{StaticResource McOptionButtonStyle}" Margin="0,0,0,12"
-                                        Command="{Binding CycleGameModeCommand}"/>
-                                <Button Content="{Binding NewWorldDifficulty, StringFormat=难度：\{0\}}" Style="{StaticResource McOptionButtonStyle}" Margin="0,0,0,12"
-                                        Command="{Binding CycleDifficultyCommand}"/>
-                                <Button Content="{Binding NewWorldAllowCommands, Converter={StaticResource BoolToOnOff}, StringFormat=允许命令：\{0\}}" Style="{StaticResource McOptionButtonStyle}"
-                                        Command="{Binding ToggleAllowCommandsCommand}"/>
+
+                                <!-- 难度大卡片 -->
+                                <Border Style="{StaticResource CardStyle}" Padding="22" Margin="0,0,0,20">
+                                    <StackPanel>
+                                        <TextBlock Text="难度" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="选择世界的挑战难度" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
+                                        <UniformGrid Columns="4" Rows="1">
+                                            <Button Tag="和平" Style="{StaticResource IconOptionCardStyle}" Margin="0,0,8,0"
+                                                    Content="和平" Command="{Binding SetDifficultyCommand}" CommandParameter="和平">
+                                                <Button.Resources><Style TargetType="Border">
+                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="和平">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                        <Setter Property="Background" Value="#203DDC84"/>
+                                                    </DataTrigger></Style.Triggers>
+                                                </Style></Button.Resources>
+                                            </Button>
+                                            <Button Tag="简单" Style="{StaticResource IconOptionCardStyle}" Margin="8,0,8,0"
+                                                    Content="简单" Command="{Binding SetDifficultyCommand}" CommandParameter="简单">
+                                                <Button.Resources><Style TargetType="Border">
+                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="简单">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                        <Setter Property="Background" Value="#203DDC84"/>
+                                                    </DataTrigger></Style.Triggers>
+                                                </Style></Button.Resources>
+                                            </Button>
+                                            <Button Tag="普通" Style="{StaticResource IconOptionCardStyle}" Margin="8,0,8,0"
+                                                    Content="普通" Command="{Binding SetDifficultyCommand}" CommandParameter="普通">
+                                                <Button.Resources><Style TargetType="Border">
+                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="普通">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                        <Setter Property="Background" Value="#203DDC84"/>
+                                                    </DataTrigger></Style.Triggers>
+                                                </Style></Button.Resources>
+                                            </Button>
+                                            <Button Tag="困难" Style="{StaticResource IconOptionCardStyle}" Margin="8,0,0,0"
+                                                    Content="困难" Command="{Binding SetDifficultyCommand}" CommandParameter="困难">
+                                                <Button.Resources><Style TargetType="Border">
+                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="困难">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                        <Setter Property="Background" Value="#203DDC84"/>
+                                                    </DataTrigger></Style.Triggers>
+                                                </Style></Button.Resources>
+                                            </Button>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 奖励箱：滑块开关 -->
+                                <Border Style="{StaticResource CardStyle}" Padding="22" Margin="0,0,0,20">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="奖励箱" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="出生点附带一个补给箱" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding NewWorldBonusChest}" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
                             </StackPanel>
 
                             <!-- ===== 世界 tab ===== -->

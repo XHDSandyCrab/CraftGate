@@ -494,6 +494,8 @@ namespace CraftGate.ViewModels
         public ICommand SelectBiomeCommand { get; }
         public ICommand CycleGameModeCommand { get; }
         public ICommand CycleDifficultyCommand { get; }
+        public ICommand SetGameModeCommand { get; }
+        public ICommand SetDifficultyCommand { get; }
         public ICommand CycleWorldTypeCommand { get; }
         public ICommand ToggleAllowCommandsCommand { get; }
         public ICommand ToggleStructuresCommand { get; }
@@ -916,6 +918,8 @@ namespace CraftGate.ViewModels
             {
                 if (param is string biome) { NewWorldBiome = biome; IsBiomePickerOpen = false; }
             });
+            SetGameModeCommand = new RelayCommand(param => { if (param is string m) NewWorldGameMode = m; });
+            SetDifficultyCommand = new RelayCommand(param => { if (param is string d) NewWorldDifficulty = d; });
             CycleGameModeCommand = new RelayCommand(_ =>
             {
                 var a = GameModeOptions; int i = Array.IndexOf(a, NewWorldGameMode);

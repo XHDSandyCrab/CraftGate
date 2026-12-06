@@ -1,4 +1,4 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- CraftGate 图标资源（2026-12-05）：22个矢量化 Lucide 图标，512坐标系 -->
     <!-- 每图标两份：IconXxx(未选中用IconBrush) / IconXxxOn(选中用IconSelectedBrush) -->
@@ -404,6 +404,48 @@
                     <StreamGeometry>F1 M57.3,442.0C46.3,439.8 35.2,431.2 30.3,421.1L27.5,415.5L27.2,257.8C27.0,103.0 27.0,99.9 28.9,94.4C32.5,84.3 40.6,76.0 51.2,71.7C56.4,69.5 57.5,69.5 120.0,69.2C165.1,69.0 185.2,69.2 189.5,70.0C195.8,71.3 201.6,73.8 206.6,77.6L209.7,80.0L315.2,80.0C417.7,80.0 421.0,80.1 427.1,82.0C438.6,85.5 448.2,95.2 451.5,106.3C452.4,109.5 453.0,115.5 453.0,122.4L453.0,133.5L458.8,135.2C469.6,138.4 479.3,147.6 483.1,158.4C485.0,163.9 485.0,166.8 484.8,289.8L484.5,415.5L481.7,421.2C478.1,428.6 468.9,437.1 461.3,440.2L455.5,442.5L258.5,442.6C150.1,442.7 59.6,442.4 57.3,442.0ZM450.8,409.4L453.0,407.9L453.0,288.1C453.0,183.4 452.8,168.1 451.5,167.0C450.4,166.1 429.6,165.8 358.3,165.9C305.1,166.0 263.8,165.6 260.1,165.1C247.7,163.2 245.0,161.2 214.4,130.8C199.0,115.4 185.7,102.4 184.9,101.9C184.1,101.4 157.8,101.0 123.5,101.0C70.7,101.0 63.2,101.2 61.2,102.6L59.0,104.1L59.0,256.0L59.0,407.9L61.2,409.4C63.2,410.8 83.3,411.0 256.0,411.0C428.7,411.0 448.8,410.8 450.8,409.4ZM120.0,354.8C115.2,351.5 112.8,347.8 112.3,342.7C111.6,337.1 114.8,330.9 120.0,327.7L123.5,325.5L192.0,325.5L260.5,325.5L264.2,327.8C269.1,330.9 272.4,337.7 271.7,343.2C271.1,348.0 268.7,351.6 264.0,354.8L260.7,357.0L192.0,357.0L123.3,357.0L120.0,354.8ZM120.0,290.8C115.2,287.5 112.8,283.8 112.3,278.7C111.6,273.1 114.8,266.9 120.0,263.7C123.4,261.5 124.1,261.5 160.0,261.5C196.3,261.5 196.5,261.5 200.2,263.8C205.1,266.9 208.4,273.7 207.7,279.2C207.1,284.0 204.7,287.6 200.0,290.8C196.7,293.0 196.4,293.0 160.0,293.0C123.6,293.0 123.3,293.0 120.0,290.8ZM421.0,123.5C421.0,115.2 420.8,113.9 419.1,113.0C417.8,112.3 388.0,112.0 329.3,112.0L241.5,112.0L252.1,122.5L262.7,133.0L341.8,133.0L421.0,133.0L421.0,123.5Z Z</StreamGeometry>
                 </GeometryDrawing.Geometry>
             </GeometryDrawing>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- ===== 2026-12-06 创建世界：模式/难度彩色图标（用户素材）===== -->
+    <DrawingImage x:Key="Icon生存">
+        <DrawingImage.Drawing>
+            <ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/生存.png" Rect="0,0,1024,1024"/>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Icon创造">
+        <DrawingImage.Drawing>
+            <ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/创造.png" Rect="0,0,1024,1024"/>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Icon冒险">
+        <DrawingImage.Drawing>
+            <ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/冒险.png" Rect="0,0,1024,1024"/>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Icon旁观">
+        <DrawingImage.Drawing>
+            <ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/旁观.png" Rect="0,0,1024,1024"/>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Icon和平">
+        <DrawingImage.Drawing>
+            <ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/和平.png" Rect="0,0,1024,1024"/>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Icon简单">
+        <DrawingImage.Drawing>
+            <ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/简单.png" Rect="0,0,1024,1024"/>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Icon普通">
+        <DrawingImage.Drawing>
+            <ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/普通.png" Rect="0,0,1024,1024"/>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Icon困难">
+        <DrawingImage.Drawing>
+            <ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/困难.png" Rect="0,0,1024,1024"/>
         </DrawingImage.Drawing>
     </DrawingImage>
 </ResourceDictionary>
