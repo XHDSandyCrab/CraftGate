@@ -448,4 +448,21 @@
             <ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/困难.png" Rect="0,0,1024,1024"/>
         </DrawingImage.Drawing>
     </DrawingImage>
+
+    <!-- ===== 2026-12-06 世界类型图标（用户素材）===== -->
+    <DrawingImage x:Key="Icon默认">
+        <DrawingImage.Drawing><ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/默认.png" Rect="0,0,1024,1024"/></DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Icon超平坦">
+        <DrawingImage.Drawing><ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/超平坦.png" Rect="0,0,1024,1024"/></DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Icon巨型生物群系">
+        <DrawingImage.Drawing><ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/巨型生物群系.png" Rect="0,0,1024,1024"/></DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Icon单一生物群系">
+        <DrawingImage.Drawing><ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/单一生物群系.png" Rect="0,0,1024,1024"/></DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Icon调试模式">
+        <DrawingImage.Drawing><ImageDrawing ImageSource="pack://application:,,,/CraftGate;component/Assets/调试模式.png" Rect="0,0,1024,1024"/></DrawingImage.Drawing>
+    </DrawingImage>
 </ResourceDictionary>

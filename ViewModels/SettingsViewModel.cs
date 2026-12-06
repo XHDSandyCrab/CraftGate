@@ -492,11 +492,13 @@ namespace CraftGate.ViewModels
         public ICommand AddDataPackCommand { get; }
         public ICommand RemoveDataPackCommand { get; }
         public ICommand SelectBiomeCommand { get; }
+        public ICommand ToggleBiomeCheckCommand { get; }
         public ICommand CycleGameModeCommand { get; }
         public ICommand CycleDifficultyCommand { get; }
         public ICommand SetGameModeCommand { get; }
         public ICommand SetDifficultyCommand { get; }
         public ICommand CycleWorldTypeCommand { get; }
+        public ICommand SetWorldTypeDirectCommand { get; }
         public ICommand ToggleAllowCommandsCommand { get; }
         public ICommand ToggleStructuresCommand { get; }
         public ICommand ToggleBonusChestCommand { get; }
@@ -545,7 +547,7 @@ namespace CraftGate.ViewModels
         public string NewWorldType
         {
             get => _newWorldType;
-            set { Set(ref _newWorldType, value); OnPropertyChanged(nameof(IsSingleBiome)); }
+            set { Set(ref _newWorldType, value); OnPropertyChanged(nameof(IsSingleBiome)); OnPropertyChanged(nameof(BiomesLocked)); }
         }
         private bool _newWorldBonusChest;
         public bool NewWorldBonusChest { get => _newWorldBonusChest; set => Set(ref _newWorldBonusChest, value); }
@@ -571,7 +573,10 @@ namespace CraftGate.ViewModels
         public DataPackItem SelectedChosenPack { get => _selectedChosenPack; set => Set(ref _selectedChosenPack, value); }
         private string _dataPackSearch = "";
         public string DataPackSearch { get => _dataPackSearch; set => Set(ref _dataPackSearch, value); }
-        // 生物群系选择
+        // 生物群系选择（手风琴下拉，单选勾选框）
+        public System.Collections.ObjectModel.ObservableCollection<BiomeOptionItem> BiomeOptionList { get; } = new System.Collections.ObjectModel.ObservableCollection<BiomeOptionItem>();
+        // 群系勾选框是否置灰：世界类型不是"单一生物群系"时置灰(不生效)，已勾的保持勾选
+        public bool BiomesLocked => !IsSingleBiome;
         private string _biomeSearch = "";
         public string BiomeSearch { get => _biomeSearch; set { if (Set(ref _biomeSearch, value)) OnPropertyChanged(nameof(FilteredBiomes)); } }
         public string[] FilteredBiomes => string.IsNullOrWhiteSpace(BiomeSearch)
@@ -861,6 +866,9 @@ namespace CraftGate.ViewModels
                 AvailableDataPacks.Clear();
                 foreach (var p in DataPackService.ScanDataPacks()) AvailableDataPacks.Add(p);
                 SelectedDataPacks.Clear();
+                // 群系列表初始化（默认都不勾）
+                BiomeOptionList.Clear();
+                foreach (var name in BiomeMap.Keys) BiomeOptionList.Add(new BiomeOptionItem { Name = name });
                 IsAddLaunchPageOpen = true;
             });
             CloseAddLaunchPageCommand = new RelayCommand(_ => { IsAddLaunchPageOpen = false; IsLaunchNameModalOpen = false; });
@@ -918,6 +926,17 @@ namespace CraftGate.ViewModels
             {
                 if (param is string biome) { NewWorldBiome = biome; IsBiomePickerOpen = false; }
             });
+            // 群系单选勾选：勾一个自动取消其他；锁定状态下不允许改
+            ToggleBiomeCheckCommand = new RelayCommand(param =>
+            {
+                if (BiomesLocked) return; // 置灰时不生效
+                var item = param as BiomeOptionItem;
+                if (item == null) return;
+                bool newState = !item.IsChecked;
+                foreach (var b in BiomeOptionList) b.IsChecked = false; // 单选：先全清
+                item.IsChecked = newState;
+                NewWorldBiome = newState ? item.Name : "";
+            });
             SetGameModeCommand = new RelayCommand(param => { if (param is string m) NewWorldGameMode = m; });
             SetDifficultyCommand = new RelayCommand(param => { if (param is string d) NewWorldDifficulty = d; });
             CycleGameModeCommand = new RelayCommand(_ =>
@@ -930,6 +949,7 @@ namespace CraftGate.ViewModels
                 var a = DifficultyOptions; int i = Array.IndexOf(a, NewWorldDifficulty);
                 NewWorldDifficulty = a[(i + 1) % a.Length];
             });
+            SetWorldTypeDirectCommand = new RelayCommand(param => { if (param is string t) NewWorldType = t; });
             CycleWorldTypeCommand = new RelayCommand(_ =>
             {
                 var a = WorldTypeOptions; int i = Array.IndexOf(a, NewWorldType);
@@ -964,7 +984,8 @@ namespace CraftGate.ViewModels
                                     : NewWorldType == "单一生物群系（自定义）" ? "single" : NewWorldType == "调试模式" ? "debug" : "noise";
                 // 群系中文→minecraft:ID
                 string biomeVal = "";
-                if (!string.IsNullOrWhiteSpace(NewWorldBiome))
+                // 【2026-12-06】群系只在"单一生物群系"类型时生效；其他类型即使有勾选项也不写入
+                if (IsSingleBiome && !string.IsNullOrWhiteSpace(NewWorldBiome))
                     biomeVal = BiomeMap.TryGetValue(NewWorldBiome.Trim(), out var id) ? id : NewWorldBiome.Trim();
                 var opt = new CraftGate.Models.CustomLaunchOption
                 {

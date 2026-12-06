@@ -562,34 +562,197 @@
                                 </Border>
                             </StackPanel>
 
-                            <!-- ===== 世界 tab ===== -->
+                            <!-- ===== 世界 tab（卡片式）===== -->
                             <StackPanel Visibility="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=world}">
-                                <Grid Margin="0,0,0,16">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                    <Button Grid.Column="0" Content="{Binding NewWorldType, StringFormat=世界类型：\{0\}}" Style="{StaticResource McOptionButtonStyle}" Margin="0,0,6,0"
-                                            Command="{Binding CycleWorldTypeCommand}"/>
-                                    <Button Grid.Column="1" Content="自定义群系" Style="{StaticResource McOptionButtonStyle}" Margin="6,0,0,0"
-                                            Command="{Binding OpenBiomePickerCommand}" IsEnabled="{Binding IsSingleBiome}"/>
-                                </Grid>
-                                <TextBlock Text="世界生成器的种子" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
-                                <Border Background="#0A000000" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="8" Margin="0,0,0,20">
-                                    <TextBox Text="{Binding NewWorldSeed, UpdateSourceTrigger=PropertyChanged}"
-                                             Style="{StaticResource PlainTextBoxStyle}" Height="42" Padding="12,0" FontSize="14"/>
+                                <!-- 世界类型：5个正方形图标卡（单选） -->
+                                <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
+                                        BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
+                                    <StackPanel>
+                                        <TextBlock Text="世界类型" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="选择世界的生成类型" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
+                                        <WrapPanel>
+                                            <!-- 默认 -->
+                                            <Button Tag="默认" Style="{StaticResource IconOptionCardStyle}"
+                                                    Content="默认" Command="{Binding SetWorldTypeDirectCommand}" CommandParameter="默认">
+                                                <Button.Resources>
+                                                    <Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding NewWorldType}" Value="默认">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/><Setter Property="Background" Value="#203DDC84"/>
+                                                    </DataTrigger></Style.Triggers></Style>
+                                                    <Style TargetType="CheckBox" BasedOn="{StaticResource AppCheckBoxStyle}">
+                                                        <Setter Property="IsChecked" Value="False"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldType}" Value="默认"><Setter Property="IsChecked" Value="True"/></DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </Button.Resources>
+                                            </Button>
+                                            <!-- 超平坦 -->
+                                            <Button Tag="超平坦" Style="{StaticResource IconOptionCardStyle}"
+                                                    Content="超平坦" Command="{Binding SetWorldTypeDirectCommand}" CommandParameter="超平坦">
+                                                <Button.Resources>
+                                                    <Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding NewWorldType}" Value="超平坦">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/><Setter Property="Background" Value="#203DDC84"/>
+                                                    </DataTrigger></Style.Triggers></Style>
+                                                    <Style TargetType="CheckBox" BasedOn="{StaticResource AppCheckBoxStyle}">
+                                                        <Setter Property="IsChecked" Value="False"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldType}" Value="超平坦"><Setter Property="IsChecked" Value="True"/></DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </Button.Resources>
+                                            </Button>
+                                            <!-- 巨型生物群系 -->
+                                            <Button Tag="巨型生物群系" Style="{StaticResource IconOptionCardStyle}"
+                                                    Content="巨型生物群系" Command="{Binding SetWorldTypeDirectCommand}" CommandParameter="巨型生物群系">
+                                                <Button.Resources>
+                                                    <Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding NewWorldType}" Value="巨型生物群系">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/><Setter Property="Background" Value="#203DDC84"/>
+                                                    </DataTrigger></Style.Triggers></Style>
+                                                    <Style TargetType="CheckBox" BasedOn="{StaticResource AppCheckBoxStyle}">
+                                                        <Setter Property="IsChecked" Value="False"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldType}" Value="巨型生物群系"><Setter Property="IsChecked" Value="True"/></DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </Button.Resources>
+                                            </Button>
+                                            <!-- 单一生物群系（自定义） -->
+                                            <Button Tag="单一生物群系" Style="{StaticResource IconOptionCardStyle}"
+                                                    Content="单一生物群系" Command="{Binding SetWorldTypeDirectCommand}" CommandParameter="单一生物群系（自定义）">
+                                                <Button.Resources>
+                                                    <Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding NewWorldType}" Value="单一生物群系（自定义）">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/><Setter Property="Background" Value="#203DDC84"/>
+                                                    </DataTrigger></Style.Triggers></Style>
+                                                    <Style TargetType="CheckBox" BasedOn="{StaticResource AppCheckBoxStyle}">
+                                                        <Setter Property="IsChecked" Value="False"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldType}" Value="单一生物群系（自定义）"><Setter Property="IsChecked" Value="True"/></DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </Button.Resources>
+                                            </Button>
+                                            <!-- 调试模式 -->
+                                            <Button Tag="调试模式" Style="{StaticResource IconOptionCardStyle}"
+                                                    Content="调试模式" Command="{Binding SetWorldTypeDirectCommand}" CommandParameter="调试模式">
+                                                <Button.Resources>
+                                                    <Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding NewWorldType}" Value="调试模式">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/><Setter Property="Background" Value="#203DDC84"/>
+                                                    </DataTrigger></Style.Triggers></Style>
+                                                    <Style TargetType="CheckBox" BasedOn="{StaticResource AppCheckBoxStyle}">
+                                                        <Setter Property="IsChecked" Value="False"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldType}" Value="调试模式"><Setter Property="IsChecked" Value="True"/></DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </Button.Resources>
+                                            </Button>
+                                        </WrapPanel>
+                                    </StackPanel>
                                 </Border>
-                                <Grid Margin="0,0,0,12">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <TextBlock Text="生成结构" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                                    <Button Grid.Column="1" Content="{Binding NewWorldStructures, Converter={StaticResource BoolToOnOff}}" Style="{StaticResource McOptionButtonStyle}"
-                                            Width="80" Command="{Binding ToggleStructuresCommand}"/>
-                                </Grid>
-                                <Grid>
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <TextBlock Text="奖励箱" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                                    <Button Grid.Column="1" Content="{Binding NewWorldBonusChest, Converter={StaticResource BoolToOnOff}}" Style="{StaticResource McOptionButtonStyle}"
-                                            Width="80" Command="{Binding ToggleBonusChestCommand}"/>
-                                </Grid>
-                            </StackPanel>
 
+                                <!-- 群系下拉：手风琴Expander（模组下载同款），仅单一生物群系时可用 -->
+                                <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
+                                        BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
+                                    <StackPanel>
+                                        <TextBlock Text="生物群系" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="仅「单一生物群系」类型时可选择，选中一个后其他置灰" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
+                                        <Expander IsEnabled="{Binding IsSingleBiome}">
+                                            <Expander.Template>
+                                                <ControlTemplate TargetType="Expander">
+                                                    <Grid>
+                                                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                                        <ToggleButton x:Name="HeaderSite" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                                      Background="#141820" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" Padding="14,10"
+                                                                      Cursor="Hand" HorizontalContentAlignment="Stretch">
+                                                            <ToggleButton.Template>
+                                                                <ControlTemplate TargetType="ToggleButton">
+                                                                    <Border Background="{TemplateBinding Background}" CornerRadius="8" BorderThickness="2" helpers:BorderTraceBehavior.Enabled="True">
+                                                                        <Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="Transparent"/></Style></Border.Style>
+                                                                        <Grid>
+                                                                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                                                                            <TextBlock x:Name="Arrow" Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"
+                                                                                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                                                        </Grid>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsChecked" Value="True">
+                                                                            <Setter TargetName="Arrow" Property="Text" Value="&#xE70E;"/>
+                                                                            <Setter TargetName="Arrow" Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </ToggleButton.Template>
+                                                            <Grid>
+                                                                <TextBlock Text="选择群系" FontSize="13" VerticalAlignment="Center"/>
+                                                                <TextBlock Text="{Binding NewWorldBiome, TargetNullValue='', FallbackValue=''}" FontSize="12"
+                                                                           Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Right" Margin="0,0,32,0" VerticalAlignment="Center"/>
+                                                            </Grid>
+                                                        </ToggleButton>
+                                                        <Border Grid.Row="1" Margin="0,8,0,0" Background="#141820" CornerRadius="8" Padding="8">
+                                                            <Border.Style><Style TargetType="Border">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers><DataTrigger Binding="{Binding IsExpanded, RelativeSource={RelativeSource AncestorType=Expander}}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger></Style.Triggers>
+                                                            </Style></Border.Style>
+                                                            <DockPanel>
+                                                                <TextBox DockPanel.Dock="Top" Text="{Binding BiomeSearch, UpdateSourceTrigger=PropertyChanged}"
+                                                                         Style="{StaticResource PlainTextBoxStyle}" Height="36" Margin="4,0,4,8" FontSize="13"
+                                                                         helpers:BorderTraceBehavior.Enabled="True" Background="#0A000000"/>
+                                                                <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="240">
+                                                                    <ItemsControl ItemsSource="{Binding BiomeOptionList}">
+                                                                        <ItemsControl.ItemTemplate>
+                                                                            <DataTemplate>
+                                                                                <Border Background="Transparent" CornerRadius="6" Padding="8,6" Margin="0,0,0,2"
+                                                                                        helpers:BorderTraceBehavior.Enabled="True" Cursor="Hand"
+                                                                                        MouseLeftButtonUp="BiomeItem_MouseLeftButtonUp">
+                                                                                    <Grid>
+                                                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                                                        <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                                                                        <CheckBox Grid.Column="1" IsChecked="{Binding IsChecked, Mode=OneWay}" IsEnabled="{Binding DataContext.IsSingleBiome, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                                                  Style="{StaticResource AppCheckBoxStyle}" VerticalAlignment="Center"/>
+                                                                                    </Grid>
+                                                                                </Border>
+                                                                            </DataTemplate>
+                                                                        </ItemsControl.ItemTemplate>
+                                                                    </ItemsControl>
+                                                                </ScrollViewer>
+                                                            </DockPanel>
+                                                        </Border>
+                                                    </Grid>
+                                                </ControlTemplate>
+                                            </Expander.Template>
+                                        </Expander>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 种子 -->
+                                <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
+                                        BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
+                                    <StackPanel>
+                                        <TextBlock Text="世界生成器的种子" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="留空则随机生成" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
+                                        <Border Background="#141820" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="8">
+                                            <TextBox Text="{Binding NewWorldSeed, UpdateSourceTrigger=PropertyChanged}"
+                                                     Style="{StaticResource PlainTextBoxStyle}" Height="42" Padding="12,0" FontSize="14"/>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 生成结构 / 奖励箱：滑块 -->
+                                <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
+                                        BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,14">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="生成结构" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="生成村庄、要塞等自然建筑" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding NewWorldStructures}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="奖励箱" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="出生点附带一个补给箱" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding NewWorldBonusChest}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
                             <!-- ===== 更多 tab ===== -->
                             <StackPanel Visibility="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=more}">
                                 <Button Content="游戏规则" Style="{StaticResource McOptionButtonStyle}" Margin="0,0,0,12" Command="{Binding OpenGameRulesCommand}"/>

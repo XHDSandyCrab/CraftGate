@@ -42,6 +42,13 @@ namespace CraftGate.Views
         private void ChosenPack_DoubleClick(object sender, MouseButtonEventArgs e)
             => _vm.RemoveDataPackCommand.Execute(null);
 
+        // 群系项点击：单选勾选（锁定状态由ViewModel判断）
+        private void BiomeItem_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is FrameworkElement fe && fe.DataContext is CraftGate.Models.BiomeOptionItem item)
+                _vm.ToggleBiomeCheckCommand.Execute(item);
+        }
+
         private void OpenPackFolder_Click(object sender, RoutedEventArgs e)
         {
             try
