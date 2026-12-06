@@ -407,7 +407,9 @@ namespace CraftGate.Services
             return null;
         }
 
-        /// <summary>给存档打分：完整群系参数(world_gen_settings.dat)越多分越高，优先当模板</summary>
+        /// <summary>给存档打分：优先选"干净"的 world_gen_settings.dat(没被数据包改写的群系)。
+        /// 【2026-12-06】不能用被数据包污染的wgs当模板——它引用terralith等群系，
+        /// 新世界若不带对应包就会报"数据包错误"。干净wgs(原版群系)才是对的模板。</summary>
         private static long SaveCompletenessScore(string levelDatPath)
         {
             long score = new FileInfo(levelDatPath).Length; // 基础分：level.dat大小
@@ -425,13 +427,32 @@ namespace CraftGate.Services
                     {
                         gz.CopyTo(ms);
                         string text = System.Text.Encoding.Default.GetString(ms.ToArray());
-                        score += CountOccurrences(text, "parameters") * 1000L; // 群系参数越多越完整
+                        long paramsCount = CountOccurrences(text, "parameters");
+                        // 【关键】被数据包改写的群系(如terralith:xxx)会污染模板：
+                        // 新世界若不带对应包，wgs引用找不到包 → "数据包错误"世界损坏。
+                        // 优先选"干净"wgs(只有minecraft:命名空间)，即使群系参数较少(MC会自己补全)。
+                        long nonVanilla = CountNonVanillaRefs(text);
+                        // 干净wgs得高分；被污染的按污染数扣分(全被污染时也能选到污染最少的)
+                        score = 1000000L + paramsCount - nonVanilla * 10000L;
                     }
                     break;
                 }
             }
             catch { }
             return score;
+        }
+
+        /// <summary>统计wgs里非minecraft命名空间的群系/尺寸引用(如terralith:xxx)，这些是数据包污染</summary>
+        private static long CountNonVanillaRefs(string text)
+        {
+            long count = 0;
+            var re = new System.Text.RegularExpressions.Regex(@"\b([a-z][a-z0-9_]*):[a-z][a-z0-9_/]*");
+            foreach (System.Text.RegularExpressions.Match m in re.Matches(text))
+            {
+                string ns = m.Groups[1].Value;
+                if (ns != "minecraft" && ns != "minecraft%") count++;
+            }
+            return count;
         }
 
         private static long CountOccurrences(string text, string pattern)
@@ -516,7 +537,8 @@ namespace CraftGate.Services
                         using (var ms = new MemoryStream())
                         { gz.CopyTo(ms); raw = ms.ToArray(); }
                         string text = System.Text.Encoding.Default.GetString(raw);
-                        if (CountOccurrences(text, "parameters") >= 100) { hasCompleteWgs = true; break; }
+                        // 有wgs且不是空壳(群系参数>0)即可；太严格的>=100会让干净但精简的wgs反复重建
+                        if (CountOccurrences(text, "parameters") > 0) { hasCompleteWgs = true; break; }
                     }
                     catch { }
                 }
@@ -715,11 +737,14 @@ namespace CraftGate.Services
 
                 // 【数据包】把用户选中的数据包复制进新世界的 datapacks/。
                 // 【2026-12-06】如果指定了数据包，先清空模板自带的数据包(否则会混入模板的Terralith等)，只留用户勾的。
-                // 无论是否勾选，都先清掉模板世界自带的数据包(模板是从玩过的世界提取的，会残留Terralith等)
-                string worldDpDir = Path.Combine(newWorldPath, "datapacks");
-                try { if (Directory.Exists(worldDpDir)) Directory.Delete(worldDpDir, true); } catch { }
+                // 【2026-12-06】模板 wgs 可能带数据包改写的群系引用(如Terralith)，datapacks必须与之一致才能加载。
+                // 只有当用户明确选了数据包时才替换；不勾选时保留模板原样(删掉会导致wgs引用找不到包→"数据包错误")。
                 if (!string.IsNullOrWhiteSpace(dataPacks))
+                {
+                    string worldDpDir = Path.Combine(newWorldPath, "datapacks");
+                    try { if (Directory.Exists(worldDpDir)) Directory.Delete(worldDpDir, true); } catch { }
                     DataPackService.CopyPacksToWorld(newWorldPath, dataPacks.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+                }
                 // 【字节级兜底】fNbt的GameType修改在新版26.x模板上有时不生效，
                 // 直接改NBT字节确保游戏模式正确（否则生存启动进去还是创造）
                 ForceSetGameType(newLevelDat, gameType);
