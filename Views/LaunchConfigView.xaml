@@ -389,7 +389,7 @@
                             <!-- ===== 游戏 tab（下载详情页卡片风格）===== -->
                             <StackPanel Visibility="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=game}">
                                 <!-- 模式卡片 -->
-                                <Border Style="{StaticResource CardStyle}" Padding="22" Margin="0,0,0,20">
+                                <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
                                     <StackPanel>
                                         <TextBlock Text="游戏模式" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
                                         <TextBlock Text="选择世界的游玩模式" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
@@ -471,7 +471,7 @@
                                 </Border>
 
                                 <!-- 难度大卡片 -->
-                                <Border Style="{StaticResource CardStyle}" Padding="22" Margin="0,0,0,20">
+                                <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
                                     <StackPanel>
                                         <TextBlock Text="难度" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
                                         <TextBlock Text="选择世界的挑战难度" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
@@ -549,7 +549,7 @@
                                 </Border>
 
                                 <!-- 允许命令：滑块开关 -->
-                                <Border Style="{StaticResource CardStyle}" Padding="22" Margin="0,0,0,20">
+                                <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
                                     <Grid>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <StackPanel VerticalAlignment="Center">
