@@ -269,14 +269,13 @@
                                         <Image Source="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource IconKeyConv}}"
                                                Width="44" Height="44" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                                     </Border>
-                                    <ContentPresenter HorizontalAlignment="Center" Margin="0,10,0,0" TextElement.FontSize="14"
+                                    <ContentPresenter HorizontalAlignment="Center" Margin="0,8,0,0" TextElement.FontSize="14"
                                                       TextElement.FontWeight="Bold" TextElement.Foreground="{StaticResource TextPrimaryBrush}"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
-                        </ControlTemplate.Triggers>
+                        <!-- 【2026-12-06】和下载详情页一模一样：悬浮只靠效果2(BorderTraceBehavior发射描边)，
+                             不设IsMouseOver整框变绿的Trigger(那会盖住效果2)。选中绿边由每个卡片的Resources里DataTrigger控制。 -->
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
