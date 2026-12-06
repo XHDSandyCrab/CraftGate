@@ -713,7 +713,11 @@ namespace CraftGate.Services
                 // 【世界生成设置】世界类型/群系/奖励箱/生成结构（单一生物群系时biome生效）
                 ApplyWorldGenSettings(newWorldPath, worldType, biome, bonusChest, generateStructures);
 
-                // 【数据包】把用户在 .CG/DataPacks 里选中的数据包复制进新世界的 datapacks/（模板自带的保留）
+                // 【数据包】把用户选中的数据包复制进新世界的 datapacks/。
+                // 【2026-12-06】如果指定了数据包，先清空模板自带的数据包(否则会混入模板的Terralith等)，只留用户勾的。
+                // 无论是否勾选，都先清掉模板世界自带的数据包(模板是从玩过的世界提取的，会残留Terralith等)
+                string worldDpDir = Path.Combine(newWorldPath, "datapacks");
+                try { if (Directory.Exists(worldDpDir)) Directory.Delete(worldDpDir, true); } catch { }
                 if (!string.IsNullOrWhiteSpace(dataPacks))
                     DataPackService.CopyPacksToWorld(newWorldPath, dataPacks.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
                 // 【字节级兜底】fNbt的GameType修改在新版26.x模板上有时不生效，
