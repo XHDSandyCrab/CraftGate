@@ -250,23 +250,32 @@
             </Setter>
         </Style>
 
-        <!-- 带图标的选项卡片（模式/难度）：图标+文字，选中绿边框，效果2描边 -->
+        <!-- 正方形选项卡片（和下载菜单一模一样）：160x160、左上角勾选框、图标底板、选中绿边框、效果2描边 -->
         <Style x:Key="IconOptionCardStyle" TargetType="Button">
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="B" Background="{StaticResource CardBackgroundBrush}" CornerRadius="10"
-                                BorderThickness="2" BorderBrush="Transparent" Padding="8"
+                        <Border x:Name="B" Width="160" Height="160" Background="{StaticResource CardBackgroundBrush}"
+                                CornerRadius="12" Margin="0,0,16,16" BorderThickness="2" BorderBrush="Transparent"
                                 helpers:BorderTraceBehavior.Enabled="True">
-                            <StackPanel>
-                                <Image x:Name="IconImg" Source="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource IconKeyConv}}"
-                                       Width="44" Height="44" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                <ContentPresenter HorizontalAlignment="Center" Margin="0,6,0,0"/>
-                            </StackPanel>
+                            <Grid>
+                                <!-- 左上角勾选框（单选互斥：选中态由每个卡片的Resources里DataTrigger控制） -->
+                                <CheckBox x:Name="CardCheck"
+                                          HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,8,0,0"
+                                          Panel.ZIndex="2" IsHitTestVisible="False"/>
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,10,0,0">
+                                    <Border Background="#14FFFFFF" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
+                                        <Image Source="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource IconKeyConv}}"
+                                               Width="44" Height="44" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    </Border>
+                                    <ContentPresenter HorizontalAlignment="Center" Margin="0,10,0,0" TextElement.FontSize="14"
+                                                      TextElement.FontWeight="Bold" TextElement.Foreground="{StaticResource TextPrimaryBrush}"/>
+                                </StackPanel>
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#2A2D34"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -389,42 +398,74 @@
                                             <!-- 生存 -->
                                             <Button Tag="生存" Style="{StaticResource IconOptionCardStyle}" Margin="0,0,8,0"
                                                     Content="生存" Command="{Binding SetGameModeCommand}" CommandParameter="生存">
-                                                <Button.Resources><Style TargetType="Border">
-                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="生存">
-                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                        <Setter Property="Background" Value="#203DDC84"/>
-                                                    </DataTrigger></Style.Triggers>
-                                                </Style></Button.Resources>
+                                                <Button.Resources>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="生存">
+                                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                            <Setter Property="Background" Value="#203DDC84"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                    <Style TargetType="CheckBox" BasedOn="{StaticResource AppCheckBoxStyle}">
+                                                        <Setter Property="IsChecked" Value="False"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="生存">
+                                                            <Setter Property="IsChecked" Value="True"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </Button.Resources>
                                             </Button>
                                             <!-- 创造 -->
                                             <Button Tag="创造" Style="{StaticResource IconOptionCardStyle}" Margin="8,0,8,0"
                                                     Content="创造" Command="{Binding SetGameModeCommand}" CommandParameter="创造">
-                                                <Button.Resources><Style TargetType="Border">
-                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="创造">
-                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                        <Setter Property="Background" Value="#203DDC84"/>
-                                                    </DataTrigger></Style.Triggers>
-                                                </Style></Button.Resources>
+                                                <Button.Resources>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="创造">
+                                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                            <Setter Property="Background" Value="#203DDC84"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                    <Style TargetType="CheckBox" BasedOn="{StaticResource AppCheckBoxStyle}">
+                                                        <Setter Property="IsChecked" Value="False"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="创造">
+                                                            <Setter Property="IsChecked" Value="True"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </Button.Resources>
                                             </Button>
                                             <!-- 冒险 -->
                                             <Button Tag="冒险" Style="{StaticResource IconOptionCardStyle}" Margin="8,0,8,0"
                                                     Content="冒险" Command="{Binding SetGameModeCommand}" CommandParameter="冒险">
-                                                <Button.Resources><Style TargetType="Border">
-                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="冒险">
-                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                        <Setter Property="Background" Value="#203DDC84"/>
-                                                    </DataTrigger></Style.Triggers>
-                                                </Style></Button.Resources>
+                                                <Button.Resources>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="冒险">
+                                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                            <Setter Property="Background" Value="#203DDC84"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                    <Style TargetType="CheckBox" BasedOn="{StaticResource AppCheckBoxStyle}">
+                                                        <Setter Property="IsChecked" Value="False"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="冒险">
+                                                            <Setter Property="IsChecked" Value="True"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </Button.Resources>
                                             </Button>
                                             <!-- 旁观 -->
                                             <Button Tag="旁观" Style="{StaticResource IconOptionCardStyle}" Margin="8,0,0,0"
                                                     Content="旁观" Command="{Binding SetGameModeCommand}" CommandParameter="旁观">
-                                                <Button.Resources><Style TargetType="Border">
-                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="旁观">
-                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                        <Setter Property="Background" Value="#203DDC84"/>
-                                                    </DataTrigger></Style.Triggers>
-                                                </Style></Button.Resources>
+                                                <Button.Resources>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="旁观">
+                                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                            <Setter Property="Background" Value="#203DDC84"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                    <Style TargetType="CheckBox" BasedOn="{StaticResource AppCheckBoxStyle}">
+                                                        <Setter Property="IsChecked" Value="False"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldGameMode}" Value="旁观">
+                                                            <Setter Property="IsChecked" Value="True"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </Button.Resources>
                                             </Button>
                                         </UniformGrid>
                                     </StackPanel>
@@ -438,54 +479,86 @@
                                         <UniformGrid Columns="4" Rows="1">
                                             <Button Tag="和平" Style="{StaticResource IconOptionCardStyle}" Margin="0,0,8,0"
                                                     Content="和平" Command="{Binding SetDifficultyCommand}" CommandParameter="和平">
-                                                <Button.Resources><Style TargetType="Border">
-                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="和平">
-                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                        <Setter Property="Background" Value="#203DDC84"/>
-                                                    </DataTrigger></Style.Triggers>
-                                                </Style></Button.Resources>
+                                                <Button.Resources>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="和平">
+                                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                            <Setter Property="Background" Value="#203DDC84"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                    <Style TargetType="CheckBox" BasedOn="{StaticResource AppCheckBoxStyle}">
+                                                        <Setter Property="IsChecked" Value="False"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="和平">
+                                                            <Setter Property="IsChecked" Value="True"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </Button.Resources>
                                             </Button>
                                             <Button Tag="简单" Style="{StaticResource IconOptionCardStyle}" Margin="8,0,8,0"
                                                     Content="简单" Command="{Binding SetDifficultyCommand}" CommandParameter="简单">
-                                                <Button.Resources><Style TargetType="Border">
-                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="简单">
-                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                        <Setter Property="Background" Value="#203DDC84"/>
-                                                    </DataTrigger></Style.Triggers>
-                                                </Style></Button.Resources>
+                                                <Button.Resources>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="简单">
+                                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                            <Setter Property="Background" Value="#203DDC84"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                    <Style TargetType="CheckBox" BasedOn="{StaticResource AppCheckBoxStyle}">
+                                                        <Setter Property="IsChecked" Value="False"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="简单">
+                                                            <Setter Property="IsChecked" Value="True"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </Button.Resources>
                                             </Button>
                                             <Button Tag="普通" Style="{StaticResource IconOptionCardStyle}" Margin="8,0,8,0"
                                                     Content="普通" Command="{Binding SetDifficultyCommand}" CommandParameter="普通">
-                                                <Button.Resources><Style TargetType="Border">
-                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="普通">
-                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                        <Setter Property="Background" Value="#203DDC84"/>
-                                                    </DataTrigger></Style.Triggers>
-                                                </Style></Button.Resources>
+                                                <Button.Resources>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="普通">
+                                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                            <Setter Property="Background" Value="#203DDC84"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                    <Style TargetType="CheckBox" BasedOn="{StaticResource AppCheckBoxStyle}">
+                                                        <Setter Property="IsChecked" Value="False"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="普通">
+                                                            <Setter Property="IsChecked" Value="True"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </Button.Resources>
                                             </Button>
                                             <Button Tag="困难" Style="{StaticResource IconOptionCardStyle}" Margin="8,0,0,0"
                                                     Content="困难" Command="{Binding SetDifficultyCommand}" CommandParameter="困难">
-                                                <Button.Resources><Style TargetType="Border">
-                                                    <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="困难">
-                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                        <Setter Property="Background" Value="#203DDC84"/>
-                                                    </DataTrigger></Style.Triggers>
-                                                </Style></Button.Resources>
+                                                <Button.Resources>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="困难">
+                                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                            <Setter Property="Background" Value="#203DDC84"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                    <Style TargetType="CheckBox" BasedOn="{StaticResource AppCheckBoxStyle}">
+                                                        <Setter Property="IsChecked" Value="False"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NewWorldDifficulty}" Value="困难">
+                                                            <Setter Property="IsChecked" Value="True"/>
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </Button.Resources>
                                             </Button>
                                         </UniformGrid>
                                     </StackPanel>
                                 </Border>
 
-                                <!-- 奖励箱：滑块开关 -->
+                                <!-- 允许命令：滑块开关 -->
                                 <Border Style="{StaticResource CardStyle}" Padding="22" Margin="0,0,0,20">
                                     <Grid>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="奖励箱" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                            <TextBlock Text="出生点附带一个补给箱" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                            <TextBlock Text="允许命令" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="启用后可在世界中使用作弊指令" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                                         </StackPanel>
                                         <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
-                                                  IsChecked="{Binding NewWorldBonusChest}" VerticalAlignment="Center"/>
+                                                  IsChecked="{Binding NewWorldAllowCommands}" VerticalAlignment="Center"/>
                                     </Grid>
                                 </Border>
                             </StackPanel>
