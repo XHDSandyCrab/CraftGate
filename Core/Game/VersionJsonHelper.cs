@@ -141,7 +141,8 @@ namespace CraftGate.Core.Game
         /// <summary>
         /// 智能合并 Libraries 数组
         /// </summary>
-        private static JArray MergeLibraries(JArray parentLibs, JArray childLibs)
+        /// <summary>智能合并 libraries（供自包含版本JSON生成器复用）</summary>
+        internal static JArray MergeLibraries(JArray parentLibs, JArray childLibs)
         {
             if (parentLibs == null && childLibs == null) return null;
 

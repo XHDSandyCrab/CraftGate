@@ -183,6 +183,9 @@
     <Compile Include="Core\Game\ModpackInstaller.cs" />
     <Compile Include="Core\Game\VersionDownloader.cs" />
     <Compile Include="Core\Game\VersionJsonHelper.cs" />
+    <Compile Include="Core\Game\SelfContainedJsonBuilder.cs" />
+    <Compile Include="Core\Game\MavenHelper.cs" />
+    <Compile Include="Core\Game\InstallerProcessorRunner.cs" />
     <Compile Include="Helpers\EqualityConverter.cs" />
     <Compile Include="Helpers\StringEqualsConverter.cs" />
     <Compile Include="Helpers\IconKeyConverter.cs" />

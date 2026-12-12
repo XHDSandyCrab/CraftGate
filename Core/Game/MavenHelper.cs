@@ -1,0 +1,96 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using CraftGate.Services;
+
+namespace CraftGate.Core.Game
+{
+    /// <summary>
+    /// 【2026-12-12】Maven 坐标解析/下载工具，供 Forge/NeoForge/OptiFine installer processor 使用。
+    /// 支持把 "group:artifact:version[:classifier][@ext]" 坐标映射到本地 libraries 路径，
+    /// 并从多个 maven 仓库（带 fallback）下载。
+    /// </summary>
+    public static class MavenHelper
+    {
+        // 各加载器/依赖的 maven 仓库，按顺序 fallback
+        private static readonly string[] Repositories =
+        {
+            "https://maven.minecraftforge.net/",
+            "https://maven.neoforged.net/releases/",
+            "https://maven.fabricmc.net/",
+            "https://maven.quiltmc.org/repository/release/",
+            "https://libraries.minecraft.net/",
+            "https://bmclapi2.bangbang93.com/maven/"
+        };
+
+        public class Coordinate
+        {
+            public string Group { get; set; }
+            public string Artifact { get; set; }
+            public string Version { get; set; }
+            public string Classifier { get; set; }
+            public string Extension { get; set; } = "jar";
+            public string FullName { get; set; }
+
+            public string GroupPath => Group.Replace('.', '/');
+            public string RelativePath =>
+                $"{GroupPath}/{Artifact}/{Version}/{Artifact}-{Version}{(string.IsNullOrEmpty(Classifier) ? "" : "-" + Classifier)}.{Extension}";
+        }
+
+        /// <summary>解析 maven 坐标字符串（支持 [xxx] 包裹和 @ext 后缀）</summary>
+        public static Coordinate Parse(string coord)
+        {
+            if (string.IsNullOrWhiteSpace(coord)) return null;
+            coord = coord.Trim().Trim('[', ']');
+            string ext = "jar";
+            int at = coord.LastIndexOf('@');
+            if (at > 0) { ext = coord.Substring(at + 1); coord = coord.Substring(0, at); }
+            string[] parts = coord.Split(':');
+            if (parts.Length < 3) return null;
+            var c = new Coordinate
+            {
+                Group = parts[0], Artifact = parts[1], Version = parts[2], Extension = ext,
+                FullName = coord
+            };
+            if (parts.Length >= 4) c.Classifier = parts[3];
+            return c;
+        }
+
+        /// <summary>取坐标对应的本地 jar 绝对路径（PathManager.LibrariesDir 下）</summary>
+        public static string GetLocalPath(Coordinate c)
+        {
+            if (c == null) return null;
+            return Path.Combine(PathManager.LibrariesDir, c.RelativePath.Replace('/', Path.DirectorySeparatorChar));
+        }
+
+        /// <summary>确保坐标文件在本地存在，不存在则从仓库下载（多源 fallback）。返回本地路径，失败返回 null。</summary>
+        public static async Task<string> EnsureDownloaded(string coord, Action<string> log = null, string preferredRepo = null)
+        {
+            var c = Parse(coord);
+            if (c == null) return null;
+            string local = GetLocalPath(c);
+            if (File.Exists(local) && new FileInfo(local).Length > 0) return local;
+
+            Directory.CreateDirectory(Path.GetDirectoryName(local));
+            var repos = new List<string>();
+            if (!string.IsNullOrEmpty(preferredRepo)) repos.Add(preferredRepo);
+            repos.AddRange(Repositories);
+
+            foreach (var repo in repos.Distinct())
+            {
+                string url = repo.TrimEnd('/') + "/" + c.RelativePath;
+                try
+                {
+                    log?.Invoke($"[Maven] 下载 {c.Artifact}-{c.Version} ← {new Uri(repo).Host}");
+                    bool ok = await ModrinthService.DownloadFileAsync(url, Path.GetDirectoryName(local), Path.GetFileName(local), null, null);
+                    if (ok && File.Exists(local) && new FileInfo(local).Length > 0) return local;
+                }
+                catch { }
+            }
+            log?.Invoke($"[Maven] 下载失败: {coord}");
+            return null;
+        }
+    }
+}

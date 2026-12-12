@@ -442,26 +442,26 @@ namespace CraftGate.ViewModels
             string finalVersionName = InstanceName;
             string modsTargetVersion = InstanceName;
 
-            // 3. 安装加载器（目前 Fabric 全自动）
-            if (chosen != null && chosen.Id == "fabric" && !string.IsNullOrEmpty(loaderVer))
+            // 3. 安装加载器（2026-12-12：全部加载器都支持，且都生成自包含版本JSON无父模板）
+            if (chosen != null && !string.IsNullOrEmpty(loaderVer))
             {
-                DownloadStatus = $"正在安装 Fabric {loaderVer}...";
-                var built = await LoaderInstaller.InstallFabricAsync(VersionId, loaderVer, (msg, progress) =>
+                DownloadStatus = $"正在安装 {chosen.Name} {loaderVer}...";
+                string built = await InstallLoaderDispatchAsync(chosen, loaderVer, (msg, progress) =>
                 {
                     Application.Current.Dispatcher.Invoke(() =>
                     {
-                        // progress 是 0~100，映射到整体 40~70（不要 ×30，否则爆表）
+                        // progress 是 0~100，映射到整体 40~70
                         DownloadStatus = msg;
                         DownloadProgress = 40 + progress * 0.3;
                         mainWindow?.UpdateToast(40 + (int)(progress * 0.3), msg);
                     });
                 });
                 if (built != null) modsTargetVersion = built;
-                else mainWindow?.ShowToastError("Fabric 安装失败，模块可能装到原版目录。");
+                else mainWindow?.ShowToastError($"{chosen.Name} 安装失败，模块可能装到原版目录。");
             }
             else if (chosen != null)
             {
-                DownloadStatus = $"原版下载完成。{chosen.Name} 暂不支持自动安装。";
+                DownloadStatus = $"原版下载完成。{chosen.Name} 未选择版本，跳过安装。";
             }
 
             // 4. 下载勾选的模块 mod 及其必需前置（如 fabric-api）到实例 mods 目录
@@ -615,6 +615,28 @@ namespace CraftGate.ViewModels
             mainWindow?.ShowToastSuccess($"创建完成：{finalVersionName}");
             mainWindow?.RefreshVersions();
             IsDownloading = false;
+        }
+
+        /// <summary>按加载器类型分派到对应安装方法（2026-12-12：全部自包含，无父模板）</summary>
+        private async Task<string> InstallLoaderDispatchAsync(LoaderInfo loader, string loaderVer, Action<string, double> progress)
+        {
+            string extra = loader.SelectedVersionItem?.Extra;
+            switch (loader.Id)
+            {
+                case "fabric":
+                    return await LoaderInstaller.InstallFabricAsync(VersionId, loaderVer, progress);
+                case "quilt":
+                    return await LoaderInstaller.InstallQuiltAsync(VersionId, loaderVer, progress);
+                case "forge":
+                    return await LoaderInstaller.InstallForgeAsync(VersionId, loaderVer, progress);
+                case "neoforge":
+                    return await LoaderInstaller.InstallNeoForgeAsync(VersionId, loaderVer, progress);
+                case "optifine":
+                    return await LoaderInstaller.InstallOptiFineAsync(VersionId, loaderVer, extra, progress);
+                default:
+                    progress?.Invoke($"[{loader.Name}] 暂不支持自动安装", 0);
+                    return null;
+            }
         }
     }
 }
