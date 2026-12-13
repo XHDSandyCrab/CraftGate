@@ -18,7 +18,13 @@ namespace CraftGate.Core.Game
     /// </summary>
     public static class InstallerProcessorRunner
     {
-        /// <summary>运行所有 processor。返回是否成功。</summary>
+        /// <summary>
+        /// 运行所有 processor（参照 HMCL ForgeNewInstallTask）。
+        /// - data 里的 [maven坐标] 只定位本地路径（输入已在 libraries 下载、输出由 processor 生成，不联网下载）
+        /// - installer 内的 /data/xxx 文件（如 client.lzma 补丁）复制到本地
+        /// - MINECRAFT_JAR 用隔离副本，避免 processor 污染共享原版 jar
+        /// - 输出已存在的 processor 跳过（重试友好）
+        /// </summary>
         public static async Task<bool> RunProcessorsAsync(
             JObject installProfile,
             string installerJarPath,
@@ -27,16 +33,19 @@ namespace CraftGate.Core.Game
             Action<string, double> progress,
             string javaExe = null)
         {
-            var processors = installProfile["processors"] as JArray;
-            if (processors == null || processors.Count == 0) return true; // 没有 processor，直接成功
+            var processors = (installProfile["processors"] as JArray)?
+                .OfType<JObject>()
+                .Where(p => IsClientSide(p))  // 只跑 client 侧 processor（HMCL getProcessors 同理）
+                .ToList();
+            if (processors == null || processors.Count == 0) return true;
 
             var data = installProfile["data"] as JObject ?? new JObject();
             int total = processors.Count;
 
-            // 1. 构建占位符映射（data 里的值 + 内置变量）
-            var variables = await BuildVariablesAsync(data, installerJarPath, mcVersion, versionsDir, progress, 5);
+            // 1. 构建占位符映射
+            var variables = BuildVariables(data, installerJarPath, mcVersion, versionsDir);
 
-            // 2. 准备 Java（跑 processor 至少需要 Java 17/21）
+            // 2. 准备 Java
             if (string.IsNullOrEmpty(javaExe) || !File.Exists(javaExe))
                 javaExe = await JavaManager.EnsureJavaAsync(21, s => progress?.Invoke(s, 5));
             if (string.IsNullOrEmpty(javaExe) || !File.Exists(javaExe))
@@ -45,12 +54,19 @@ namespace CraftGate.Core.Game
                 return false;
             }
 
-            // 3. 逐个执行 processor
+            // 3. 逐个执行（输出已存在则跳过）
+            int executed = 0;
             for (int i = 0; i < total; i++)
             {
-                var proc = processors[i] as JObject;
-                if (proc == null) continue;
+                var proc = processors[i];
                 double pct = 5 + (i + 1) * 90.0 / total;
+
+                // outputs 全部存在 → 跳过（HMCL 优化，也让失败重试不用重做）
+                if (OutputsAllExist(proc, variables))
+                {
+                    progress?.Invoke($"[Processor] 第 {i + 1}/{total} 个已有输出，跳过", pct);
+                    continue;
+                }
 
                 bool ok = await RunOneAsync(proc, variables, installerJarPath, javaExe, progress, pct);
                 if (!ok)
@@ -58,54 +74,102 @@ namespace CraftGate.Core.Game
                     progress?.Invoke($"[Processor] 第 {i + 1}/{total} 个处理器失败", pct);
                     return false;
                 }
+                executed++;
             }
-            progress?.Invoke($"[Processor] 全部 {total} 个处理器完成", 96);
+            progress?.Invoke($"[Processor] 处理器完成（执行 {executed}，跳过 {total - executed}）", 96);
             return true;
         }
 
-        private static async Task<Dictionary<string, string>> BuildVariablesAsync(
-            JObject data, string installerJar, string mcVersion, string versionsDir,
-            Action<string, double> progress, double pct)
+        private static bool IsClientSide(JObject proc)
+        {
+            var sides = proc["sides"] as JArray;
+            if (sides == null) return true; // 没写 sides 默认两边都跑
+            return sides.Any(s => string.Equals(s.ToString(), "client", StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static Dictionary<string, string> BuildVariables(
+            JObject data, string installerJar, string mcVersion, string versionsDir)
         {
             var vars = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             string vanillaJar = Path.Combine(versionsDir, mcVersion, mcVersion + ".jar");
 
-            // 内置变量
-            vars["MINECRAFT_JAR"] = vanillaJar;
+            // 【HMCL 关键】processor 会 patch MINECRAFT_JAR，必须用隔离副本，不能污染共享原版 jar
+            string isolatedJar = Path.Combine(Path.GetDirectoryName(installerJar) ?? versionsDir, "_minecraft_isolated.jar");
+            if (File.Exists(vanillaJar) && !File.Exists(isolatedJar))
+                File.Copy(vanillaJar, isolatedJar, true);
+
+            vars["MINECRAFT_JAR"] = File.Exists(isolatedJar) ? isolatedJar : vanillaJar;
             vars["MINECRAFT_VERSION"] = mcVersion;
             vars["INSTALLER"] = installerJar;
             vars["ROOT"] = PathManager.GameDir;
             vars["LIBRARY_DIR"] = PathManager.LibrariesDir;
+            vars["SIDE"] = "client";
 
-            // data 段：每个 {KEY} = { client: <值>, server: <值> }
+            // data 段：{KEY} = { client: <值>, server: <值> }
             foreach (var prop in data.Properties())
             {
-                string key = prop.Name;
                 JObject sides = prop.Value as JObject;
                 JToken val = sides?["client"] ?? prop.Value;
                 if (val == null) continue;
-                string raw = val.ToString();
-
-                // [maven坐标] → 本地jar路径（下载）
-                string resolved = await ResolveDataValueAsync(raw, progress, pct);
-                vars[key] = resolved;
+                vars[prop.Name] = ResolveDataValue(val.ToString(), installerJar);
             }
             return vars;
         }
 
-        private static async Task<string> ResolveDataValueAsync(string raw, Action<string, double> progress, double pct)
+        /// <summary>解析 data 值，按 HMCL parseLiteral 的四种形式</summary>
+        private static string ResolveDataValue(string raw, string installerJar)
         {
             if (string.IsNullOrWhiteSpace(raw)) return raw;
+            raw = raw.Trim();
 
-            // 可能带 [..] 前缀修饰，如 "[net.minecraft:client:1.20.2:slim]" 或 "/data/client.lzma"
+            // 'literal' → 去掉单引号的字面量
+            if (raw.Length >= 2 && raw[0] == '\'' && raw[raw.Length - 1] == '\'')
+                return raw.Substring(1, raw.Length - 2);
+
+            // [maven坐标] → 只返回本地 artifact 路径，不下载
+            // （输入型坐标已在 libraries 阶段下载；输出型坐标由前面的 processor 生成）
             if (raw.StartsWith("[") && raw.EndsWith("]"))
-                return await MavenHelper.EnsureDownloaded(raw, s => progress?.Invoke(s, pct)) ?? raw;
+            {
+                var c = MavenHelper.Parse(raw);
+                return c != null ? MavenHelper.GetLocalPath(c) : raw;
+            }
 
-            // 相对路径（installer 解包目录里的补丁文件），调用方会把 installer temp 目录注入
+            // /data/xxx → installer jar 内的补丁文件，复制到 installer 同目录
             if (raw.StartsWith("/data/") || raw.StartsWith("data/"))
-                return "__INSTALLER_DIR__" + raw.TrimStart('/');
+            {
+                string entryName = raw.TrimStart('/');
+                string local = Path.Combine(Path.GetDirectoryName(installerJar) ?? "", entryName.Replace('/', Path.DirectorySeparatorChar));
+                try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(local));
+                    using (var zip = ZipFile.OpenRead(installerJar))
+                    {
+                        var entry = zip.GetEntry(entryName) ?? zip.Entries.FirstOrDefault(e => e.FullName.EndsWith(entryName));
+                        if (entry != null && !File.Exists(local))
+                        {
+                            using (var src = entry.Open())
+                            using (var dst = File.Create(local))
+                                src.CopyTo(dst);
+                        }
+                    }
+                }
+                catch { }
+                return local;
+            }
 
             return raw;
+        }
+
+        private static bool OutputsAllExist(JObject proc, Dictionary<string, string> vars)
+        {
+            var outputs = proc["outputs"] as JObject;
+            if (outputs == null || !outputs.Properties().Any()) return false;
+            foreach (var o in outputs.Properties())
+            {
+                string path = vars.TryGetValue(o.Name, out var v) ? v : o.Name;
+                if (string.IsNullOrEmpty(path) || !File.Exists(path)) return false;
+            }
+            return true;
         }
 
         private static async Task<bool> RunOneAsync(
@@ -193,27 +257,27 @@ namespace CraftGate.Core.Game
         {
             if (string.IsNullOrEmpty(s)) return s;
 
-            // {KEY} 占位符
-            foreach (var kv in vars)
-                s = s.Replace("{" + kv.Key + "}", kv.Value ?? "");
-
-            // [maven坐标] 内联（在 args 里出现时）
+            // [maven坐标] 整体出现 → 本地 artifact 路径（HMCL parseLiteral）
             if (s.StartsWith("[") && s.EndsWith("]"))
             {
                 var c = MavenHelper.Parse(s);
-                if (c != null)
-                {
-                    string local = MavenHelper.GetLocalPath(c);
-                    if (File.Exists(local)) s = local;
-                }
+                if (c != null) return MavenHelper.GetLocalPath(c);
             }
 
-            // installer 目录相对路径
-            if (s.StartsWith("__INSTALLER_DIR__"))
+            // {KEY} 占位符（整体匹配，和 HMCL 一致）
+            if (s.StartsWith("{") && s.EndsWith("}"))
             {
-                string installerDir = Path.GetDirectoryName(installerJar);
-                s = Path.Combine(installerDir, s.Substring("__INSTALLER_DIR__".Length).TrimStart('\\', '/'));
+                string key = s.Substring(1, s.Length - 2);
+                if (vars.TryGetValue(key, out var v)) return v ?? "";
             }
+
+            // 'literal' 字面量
+            if (s.Length >= 2 && s[0] == '\'' && s[s.Length - 1] == '\'')
+                return s.Substring(1, s.Length - 2);
+
+            // 混合字符串里的 {KEY} 逐个替换（如 "{ROOT}/libraries/..."）
+            foreach (var kv in vars)
+                s = s.Replace("{" + kv.Key + "}", kv.Value ?? "");
             return s;
         }
 

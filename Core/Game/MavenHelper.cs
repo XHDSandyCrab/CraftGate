@@ -15,14 +15,16 @@ namespace CraftGate.Core.Game
     public static class MavenHelper
     {
         // 各加载器/依赖的 maven 仓库，按顺序 fallback
+        // 【2026-12-13】国内镜像放第一位！官方源(maven.neoforged.net 等)国内连不上，
+        // 排前面会导致每个库都先超时几十秒才轮到镜像，安装慢到像卡死。
         private static readonly string[] Repositories =
         {
+            "https://bmclapi2.bangbang93.com/maven/",
             "https://maven.minecraftforge.net/",
             "https://maven.neoforged.net/releases/",
             "https://maven.fabricmc.net/",
             "https://maven.quiltmc.org/repository/release/",
-            "https://libraries.minecraft.net/",
-            "https://bmclapi2.bangbang93.com/maven/"
+            "https://libraries.minecraft.net/"
         };
 
         public class Coordinate

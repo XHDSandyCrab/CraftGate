@@ -163,79 +163,187 @@ namespace CraftGate.Core.Game
             return $"https://bmclapi2.bangbang93.com/optifine/{mcVersion}/{type}/{patch}";
         }
 
-        // ==================== 通用：下载官方 installer → 运行它 → 取生成的版本JSON → 自包含合并 ====================
+        // ==================== 通用：下 installer → 解 profile → 下 libraries(镜像) → 跑 processor(HMCL式) → 自包含合并 ====================
         private static async Task<string> InstallByRunningInstallerAsync(
             string newVersionName, string mcVersion, string installerUrl, string label,
             Action<string, double> progress, bool isForgelike)
         {
-            // 记录安装前已有的版本目录，装完对比找新增的
-            string versionsRoot = PathManager.VersionsDir;
-            var before = new HashSet<string>(
-                Directory.Exists(versionsRoot) ? Directory.GetDirectories(versionsRoot).Select(Path.GetFileName) : Enumerable.Empty<string>(),
-                StringComparer.OrdinalIgnoreCase);
-
             string tempDir = Path.Combine(PathManager.CacheDir, "LoaderInstaller", newVersionName + "_" + Guid.NewGuid().ToString("N").Substring(0, 8));
             Directory.CreateDirectory(tempDir);
             string installerJar = Path.Combine(tempDir, "installer.jar");
 
             progress?.Invoke($"[{label}] 正在下载安装器...", 5);
             bool ok = await ModrinthService.DownloadFileAsync(installerUrl, tempDir, "installer.jar", null, null);
-            if (!ok || !File.Exists(installerJar) || new FileInfo(installerJar).Length < 64 * 1024)
+            if (!ok || !File.Exists(installerJar) || new FileInfo(installerJar).Length < 32 * 1024)
                 throw new Exception("安装器下载失败（网络问题或版本不存在）");
 
-            progress?.Invoke($"[{label}] 正在安装（installer 自动完成全部补丁）...", 15);
-            // installer 要求 gameDir 有 launcher_profiles.json，否则报 "there is no minecraft launcher profile"
-            InstallerRunner.EnsureLauncherProfiles(PathManager.GameDir, mcVersion);
-            // Forge/NeoForge：预下载 installer 依赖（它的官方镜像国内连不上，预先下好让它跳过联网）
-            if (isForgelike) await InstallerRunner.PrewarmLibrariesAsync(installerJar, label, progress);
-            bool ran = isForgelike
-                ? await InstallerRunner.RunForgelikeInstallerAsync(installerJar, PathManager.GameDir, (m, p) => progress?.Invoke(m, 15 + p * 0.6))
-                : await InstallerRunner.RunOptiFineInstallerAsync(installerJar, PathManager.GameDir, (m, p) => progress?.Invoke(m, 15 + p * 0.6));
-            if (!ran) throw new Exception("安装器运行失败");
+            // 1. 从 installer.jar 解出 install_profile.json 和 version.json
+            progress?.Invoke($"[{label}] 正在解析安装配置...", 12);
+            JObject installProfile;
+            JObject launchProfile;
+            using (var zip = ZipFile.OpenRead(installerJar))
+            {
+                var ipEntry = zip.GetEntry("install_profile.json")
+                              ?? zip.Entries.FirstOrDefault(e => e.FullName.EndsWith("install_profile.json"));
+                if (ipEntry == null) throw new Exception("安装器缺少 install_profile.json");
+                using (var r = new StreamReader(ipEntry.Open())) installProfile = JObject.Parse(r.ReadToEnd());
 
-            progress?.Invoke($"[{label}] 正在整理版本文件...", 80);
+                // json 字段指向 installer 内的 version.json（如 /version.json）
+                string jsonEntry = installProfile["json"]?.ToString()?.TrimStart('/') ?? "version.json";
+                var vjEntry = zip.GetEntry(jsonEntry)
+                              ?? zip.Entries.FirstOrDefault(e => e.FullName.EndsWith("version.json"));
+                if (vjEntry == null) throw new Exception("安装器缺少 version.json");
+                using (var r = new StreamReader(vjEntry.Open())) launchProfile = JObject.Parse(r.ReadToEnd());
+            }
 
-            // 找出新增的版本目录（installer 生成的），取里面的 JSON
-            var after = Directory.Exists(versionsRoot) ? Directory.GetDirectories(versionsRoot).Select(Path.GetFileName) : Enumerable.Empty<string>();
-            var added = after.Where(n => !before.Contains(n)).ToList();
+            // 2. 【关键】下载 install_profile.libraries 全部依赖（走 BMCLAPI 镜像，自己控网络）
+            progress?.Invoke($"[{label}] 正在下载加载器依赖库...", 18);
+            await DownloadInstallProfileLibrariesAsync(installProfile, installerJar, label, progress, 18, 45);
 
-            // 优先找名字含 loader 标识的目录
-            string keyword = label.ToLowerInvariant();
-            string genDirName = added.FirstOrDefault(n => n.ToLowerInvariant().Contains(keyword))
-                                ?? added.FirstOrDefault();
-            if (string.IsNullOrEmpty(genDirName))
-                throw new Exception("安装器未生成版本文件（请检查是否选择了正确的 MC 版本）");
+            // 3. 【关键】下载 install_profile.path 指定的主 jar（部分 forge 版本），以及 data 里的输入型 maven 构件
+            await DownloadDataInputsAsync(installProfile, label, progress, 45, 55);
 
-            string genDir = Path.Combine(versionsRoot, genDirName);
-            string genJson = Path.Combine(genDir, genDirName + ".json");
-            if (!File.Exists(genJson))
-                genJson = Directory.GetFiles(genDir, "*.json").FirstOrDefault();
-            if (string.IsNullOrEmpty(genJson) || !File.Exists(genJson))
-                throw new Exception("安装器生成的版本 JSON 不存在");
+            // 4. 跑 processors（HMCL 式，不依赖 installer 进程联网）
+            progress?.Invoke($"[{label}] 正在应用加载器补丁（可能需要几分钟）...", 55);
+            bool procOk = await InstallerProcessorRunner.RunProcessorsAsync(
+                installProfile, installerJar, mcVersion, PathManager.VersionsDir,
+                (m, p) => progress?.Invoke(m, 55 + p * 0.4));
+            if (!procOk) throw new Exception("加载器补丁应用失败");
 
-            var profile = JObject.Parse(File.ReadAllText(genJson));
-
-            // installer 生成的 JSON 带 inheritsFrom，内容是加载器 profile；
-            // 下载它声明的 libraries，再交给 SelfContainedJsonBuilder 合并成自包含（无父模板）
-            await DownloadProfileLibrariesAsync(profile, label, progress, 82, 90);
-
-            // installer 生成的 jar（patch 后的 client.jar）复制到目标版本目录
+            // 5. 复制 processor 产出的 client.jar（PATCHED 指向的构件）到目标版本目录
             string targetDir = PathManager.GetVersionDir(newVersionName);
             Directory.CreateDirectory(targetDir);
             string targetJar = Path.Combine(targetDir, newVersionName + ".jar");
-            string genJar = Path.Combine(genDir, genDirName + ".jar");
-            if (!File.Exists(targetJar) && File.Exists(genJar))
-                File.Copy(genJar, targetJar, true);
+            CopyPatchedJar(installProfile, targetJar);
 
-            // SelfContainedJsonBuilder 会把 jar 复制进目标目录（若上面已复制魔改jar则不覆盖）并写自包含 JSON
-            SelfContainedJsonBuilder.Build(newVersionName, mcVersion, profile);
+            // 6. 自包含合并（无 inheritsFrom、jar 指向自己）
+            SelfContainedJsonBuilder.Build(newVersionName, mcVersion, launchProfile);
 
-            // 清理 installer 临时生成的版本目录（内容已整合进目标版本）
-            try { if (!string.Equals(genDir, targetDir, StringComparison.OrdinalIgnoreCase)) Directory.Delete(genDir, true); } catch { }
             try { Directory.Delete(tempDir, true); } catch { }
-
             progress?.Invoke($"[{label}] {newVersionName} 安装完成！", 100);
             return newVersionName;
+        }
+
+        /// <summary>下载 install_profile.json 的 libraries（带 downloads.artifact 的走 path/url，无 artifact 的按 maven 坐标）</summary>
+        private static async Task DownloadInstallProfileLibrariesAsync(
+            JObject installProfile, string installerJar, string label, Action<string, double> progress, double from, double to)
+        {
+            var libs = installProfile["libraries"] as JArray;
+            if (libs == null || libs.Count == 0) return;
+            int done = 0;
+            foreach (var lib in libs)
+            {
+                string name = lib["name"]?.ToString();
+                if (string.IsNullOrEmpty(name)) continue;
+                string coord = name.Split('@')[0];
+
+                // 优先用 downloads.artifact 的 path（最准确，含 classifier）
+                var art = lib["downloads"]?["artifact"];
+                string local;
+                if (art != null && art["path"] != null)
+                {
+                    string rel = art["path"].ToString();
+                    local = Path.Combine(PathManager.LibrariesDir, rel.Replace('/', Path.DirectorySeparatorChar));
+                    if (!File.Exists(local) || new FileInfo(local).Length == 0)
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(local));
+                        string url = "https://bmclapi2.bangbang93.com/maven/" + rel;
+                        await TryDownload(url, local);
+                    }
+                    // natives-windows  classifier
+                    var native = lib["downloads"]?["classifiers"]?["natives-windows"];
+                    if (native != null && native["path"] != null)
+                    {
+                        string nrel = native["path"].ToString();
+                        string nlocal = Path.Combine(PathManager.LibrariesDir, nrel.Replace('/', Path.DirectorySeparatorChar));
+                        if (!File.Exists(nlocal) || new FileInfo(nlocal).Length == 0)
+                        {
+                            Directory.CreateDirectory(Path.GetDirectoryName(nlocal));
+                            await TryDownload("https://bmclapi2.bangbang93.com/maven/" + nrel, nlocal);
+                        }
+                    }
+                }
+                else
+                {
+                    local = await MavenHelper.EnsureDownloaded(coord, s => progress?.Invoke(s, from));
+                }
+
+                // installer 内嵌的 maven/ 目录里有就直接复制（HMCL preExecute 做法，省下载）
+                if (string.IsNullOrEmpty(local) || !File.Exists(local))
+                {
+                    try
+                    {
+                        var c = MavenHelper.Parse(coord);
+                        if (c != null)
+                        {
+                            string embedded = "maven/" + c.RelativePath;
+                            using (var zip = ZipFile.OpenRead(installerJar))
+                            {
+                                var e = zip.GetEntry(embedded);
+                                if (e != null)
+                                {
+                                    local = MavenHelper.GetLocalPath(c);
+                                    Directory.CreateDirectory(Path.GetDirectoryName(local));
+                                    using (var src = e.Open()) using (var dst = File.Create(local)) src.CopyTo(dst);
+                                }
+                            }
+                        }
+                    }
+                    catch { }
+                }
+
+                done++;
+                if (done % 10 == 0) progress?.Invoke($"[{label}] 依赖库 {done}/{libs.Count}", from + (to - from) * done / libs.Count);
+            }
+        }
+
+        /// <summary>下载 data 段里的"输入型"maven 构件（如 neoform@zip、mappings），输出型的跳过</summary>
+        private static async Task DownloadDataInputsAsync(JObject installProfile, string label, Action<string, double> progress, double from, double to)
+        {
+            var data = installProfile["data"] as JObject;
+            if (data == null) return;
+            // 这些是 processor 的输入（不是输出），需要确保已下载
+            string[] inputKeys = { "MAPPINGS", "MOJMAPS", "MERGED_MAPPINGS", "MCP_VERSION" };
+            int i = 0;
+            foreach (var key in inputKeys)
+            {
+                var val = (data[key] as JObject)?["client"] ?? data[key];
+                string raw = val?.ToString()?.Trim() ?? "";
+                if (raw.StartsWith("[") && raw.EndsWith("]"))
+                {
+                    var c = MavenHelper.Parse(raw);
+                    if (c != null)
+                    {
+                        string local = MavenHelper.GetLocalPath(c);
+                        if (!File.Exists(local) || new FileInfo(local).Length == 0)
+                            await MavenHelper.EnsureDownloaded(raw, s => progress?.Invoke(s, from));
+                    }
+                }
+                i++;
+                progress?.Invoke($"[{label}] 检查输入构件 {i}/{inputKeys.Length}", from + (to - from) * i / inputKeys.Length);
+            }
+        }
+
+        private static async Task TryDownload(string url, string local)
+        {
+            try { await ModrinthService.DownloadFileAsync(url, Path.GetDirectoryName(local), Path.GetFileName(local), null, null); }
+            catch { }
+        }
+
+        /// <summary>把 processor 产出的 patched jar（PATCHED 坐标）复制到目标路径</summary>
+        private static void CopyPatchedJar(JObject installProfile, string targetJar)
+        {
+            try
+            {
+                var patched = (installProfile["data"]?["PATCHED"] as JObject)?["client"]?.ToString();
+                if (string.IsNullOrEmpty(patched) || !patched.StartsWith("[")) return;
+                var c = MavenHelper.Parse(patched);
+                if (c == null) return;
+                string src = MavenHelper.GetLocalPath(c);
+                if (!string.IsNullOrEmpty(src) && File.Exists(src))
+                    File.Copy(src, targetJar, true);
+            }
+            catch { }
         }
 
         // ==================== 通用：下载 profile 里的 libraries ====================
