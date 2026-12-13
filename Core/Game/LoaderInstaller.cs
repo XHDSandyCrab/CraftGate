@@ -307,9 +307,15 @@ namespace CraftGate.Core.Game
         private static string StripMcPrefix(string v)
         {
             if (string.IsNullOrEmpty(v)) return v;
-            // 形如 1.20.1-47.2.0 → 47.2.0；21.1.176 保持
+            // 形如 1.20.1-47.2.0 → 47.2.0（带连字符）
             var m = Regex.Match(v, @"^\d+\.\d+(\.\d+)?-(.+)$");
-            return m.Success ? m.Groups[2].Value : v;
+            if (m.Success) return m.Groups[2].Value;
+            // 【2026-12-13 修复】NeoForge 新版显示号是 "1.21.1.268"（LoaderApiService 用 "1."+v 拼的），
+            // 实际 maven 版本号是 "21.1.268"（去掉开头 1.）。旧代码不匹配→URL拼成 1.21.1.268→404 下载失败。
+            // 四段纯数字且以 1. 开头 → 去掉第一段
+            var m2 = Regex.Match(v, @"^1\.(\d+\.\d+\.\d+)$");
+            if (m2.Success) return m2.Groups[1].Value;
+            return v;
         }
     }
 }
