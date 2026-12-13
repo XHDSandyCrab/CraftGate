@@ -422,10 +422,10 @@ namespace CraftGate.ViewModels
             mainWindow?.ShowToast("开始创建", $"正在准备 {InstanceName}...", isDownload: true);
 
             // 2. 下载原版
-            // 【2026-12-13】记录原版 JSON 下载前是否已存在：只有本次新建的、且装了加载器时才移除，
-            // 避免破坏用户已有的原版版本。加载器版本已自包含原版全部内容，删JSON不影响运行(jar保留)。
-            string vanillaJsonPath = System.IO.Path.Combine(CraftGate.Services.PathManager.GetVersionDir(VersionId), VersionId + ".json");
-            bool vanillaJsonExistedBefore = System.IO.File.Exists(vanillaJsonPath);
+            // 【2026-12-13】记录原版版本目录下载前是否已存在：只有本次新建的、且装了加载器时才移除，
+            // 避免破坏用户已有的原版版本。jar 已复制进加载器版本目录，删原版目录不影响运行。
+            string vanillaDir = CraftGate.Services.PathManager.GetVersionDir(VersionId);
+            bool vanillaDirExistedBefore = System.IO.Directory.Exists(vanillaDir);
 
             DownloadStatus = "正在下载原版核心...";
             bool vanillaOk = await VersionDownloader.DownloadVanillaAsync(VersionId, _versionUrl, (msg, progress) =>
@@ -464,11 +464,16 @@ namespace CraftGate.ViewModels
                 if (built != null)
                 {
                     modsTargetVersion = built;
-                    // 【2026-12-13】只保留加载器版本，移除本次新建的原版版本条目。
-                    // 原版 jar/libraries/资源照常保留（加载器版本的 jar 字段指向它，游戏运行必需）。
-                    if (!vanillaJsonExistedBefore && System.IO.File.Exists(vanillaJsonPath))
+                    // 【2026-12-13】彻底自包含：jar 已复制进加载器目录，删掉本次新建的原版版本目录。
+                    // 安全保护：只删纯启动器目录（无 accounts/saves 等用户数据）；用户原有的版本不碰。
+                    if (!vanillaDirExistedBefore && System.IO.Directory.Exists(vanillaDir))
                     {
-                        try { System.IO.File.Delete(vanillaJsonPath); }
+                        try
+                        {
+                            string[] userDataDirs = { "accounts", "saves", "mods", "config", "playerdata" };
+                            bool hasUserData = userDataDirs.Any(d => System.IO.Directory.Exists(System.IO.Path.Combine(vanillaDir, d)));
+                            if (!hasUserData) System.IO.Directory.Delete(vanillaDir, true);
+                        }
                         catch { }
                     }
                 }

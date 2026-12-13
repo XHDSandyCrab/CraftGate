@@ -24,7 +24,7 @@ namespace CraftGate.Core.Game
         /// <param name="newVersionId">新版本ID（如 1.21.4-fabric-0.16.9）</param>
         /// <param name="mcVersion">原版MC版本（如 1.21.4）</param>
         /// <param name="loaderProfile">加载器 profile JSON（Fabric/Quilt 官方直接给；Forge/NeoForge 从 installer 解出）</param>
-        /// <param name="forceJarFrom">强制指定 jar 来源版本（默认 mcVersion）</param>
+        /// <param name="forceJarFrom">兼容旧参数（现已忽略：jar 始终复制进新版本目录并指向自己）</param>
         /// <returns>写好的版本 JSON 路径</returns>
         public static string Build(string newVersionId, string mcVersion, JObject loaderProfile, string forceJarFrom = null)
         {
@@ -69,18 +69,29 @@ namespace CraftGate.Core.Game
                 merged["downloads"]["client"] = loaderProfile["downloads"]["client"];
             }
 
-            // 6. 【核心】jar 指向原版版本号，让启动器去共享的原版目录取 client.jar。
-            //    这不是 inheritsFrom：版本 JSON 本身已自包含所有启动信息，只借用一个 jar 文件。
-            string jarFrom = string.IsNullOrEmpty(forceJarFrom) ? mcVersion : forceJarFrom;
-            merged["jar"] = jarFrom;
+            // 6. 【2026-12-13 彻底自包含】把原版 client.jar 复制进加载器版本自己的目录，
+            //    jar 字段指向自己(newVersionId)，不再依赖 versions/{mcVersion}/ 父版本目录。
+            //    GameLauncher 会用 jar 字段定位 jar，指向自己即可完全独立。
+            string versionDir = PathManager.GetVersionDir(newVersionId);
+            Directory.CreateDirectory(versionDir);
+            string ownJar = Path.Combine(versionDir, newVersionId + ".jar");
+            // 若 processor 已生成魔改 client.jar（Forge/NeoForge/OptiFine），不覆盖
+            if (!File.Exists(ownJar))
+            {
+                string vanillaJar = Path.Combine(PathManager.GetVersionDir(mcVersion), mcVersion + ".jar");
+                if (File.Exists(vanillaJar))
+                {
+                    try { File.Copy(vanillaJar, ownJar, true); }
+                    catch { }
+                }
+            }
+            merged["jar"] = newVersionId; // 指向自己，彻底不依赖父版本
 
             // 7. 彻底移除继承字段——不留任何父模板残留
             merged.Remove("inheritsFrom");
             merged.Remove("patches");
 
             // 8. 落盘
-            string versionDir = PathManager.GetVersionDir(newVersionId);
-            Directory.CreateDirectory(versionDir);
             string outPath = Path.Combine(versionDir, newVersionId + ".json");
             File.WriteAllText(outPath, merged.ToString(Newtonsoft.Json.Formatting.Indented));
             return outPath;
