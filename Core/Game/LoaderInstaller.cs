@@ -185,7 +185,7 @@ namespace CraftGate.Core.Game
 
             progress?.Invoke($"[{label}] 正在安装（installer 自动完成全部补丁）...", 15);
             // installer 要求 gameDir 有 launcher_profiles.json，否则报 "there is no minecraft launcher profile"
-            InstallerRunner.EnsureLauncherProfiles(PathManager.GameDir);
+            InstallerRunner.EnsureLauncherProfiles(PathManager.GameDir, mcVersion);
             // Forge/NeoForge：预下载 installer 依赖（它的官方镜像国内连不上，预先下好让它跳过联网）
             if (isForgelike) await InstallerRunner.PrewarmLibrariesAsync(installerJar, label, progress);
             bool ran = isForgelike

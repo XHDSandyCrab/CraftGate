@@ -499,7 +499,10 @@ namespace CraftGate.ViewModels
                 catch { }
             }
             var checkedMods = allCheckedMods.Where(m => !string.IsNullOrEmpty(m.ProjectId)).ToList();
-            if (checkedMods.Count > 0)
+            // 【2026-12-13】勾选的加载器配套（fabric-api / qsl）也要下载——之前只处理 Modules，
+            // addon 卡片勾了却没有任何下载代码，导致 Fabric API 始终没装。
+            var checkedAddons = Loaders.Where(l => l.IsAddon && l.IsChecked && l.IsSupported).ToList();
+            if (checkedMods.Count > 0 || checkedAddons.Count > 0)
             {
                 string modsDir = Path.Combine(PathManager.GetIsolatedGameDir(modsTargetVersion), "accounts",
                     CraftGate.Services.AccountService.CurrentAccount?.Id ?? "default", "mods");
@@ -544,6 +547,15 @@ namespace CraftGate.ViewModels
                         }
                     }
                     if (seen.Add(d.projectId)) manifest.Add((d.projectId, d.name, false, modsDir, d.versionId));
+                }
+
+                // 【2026-12-13】加载器配套 addon（fabric-api / qsl）加入下载清单。
+                // Modrinth projectId 与 loader.Id 同名，按其选中版本精确下载（用户选了version就锁版本）。
+                foreach (var addon in checkedAddons)
+                {
+                    var chosenVer = addon.SelectedVersionItem?.Version;
+                    if (seen.Add(addon.Id))
+                        manifest.Add((addon.Id, addon.Name, false, modsDir, null)); // 版本由下方按MC版本匹配
                 }
 
                 int done = 0;

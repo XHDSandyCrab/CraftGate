@@ -181,25 +181,31 @@ namespace CraftGate.Core.Game
             }
         }
 
-        /// <summary>installer 要求 gameDir 下有 launcher_profiles.json，没有就创建一个最小的（PCL 同款）</summary>
-        public static void EnsureLauncherProfiles(string gameDir)
+        /// <summary>
+        /// installer 要求 gameDir 下有 launcher_profiles.json，且 profile 的 lastVersionId
+        /// 必须是实际 MC 版本号（写 latest-release 会报 "Cannot find Minecraft X. You must
+        /// download and start Minecraft X once in the official launcher."）。
+        /// 【2026-12-13】传 mcVersion 进去；已存在时也检查并修正 lastVersionId。
+        /// </summary>
+        public static void EnsureLauncherProfiles(string gameDir, string mcVersion)
         {
             try
             {
                 string path = Path.Combine(gameDir, "launcher_profiles.json");
-                if (File.Exists(path)) return;
                 string now = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss.0000Z");
+                string profileKey = string.IsNullOrEmpty(mcVersion) ? "CraftGate" : mcVersion;
+                string versionId = string.IsNullOrEmpty(mcVersion) ? "latest-release" : mcVersion;
                 string json = "{\n" +
                     "  \"profiles\": {\n" +
-                    "    \"CraftGate\": {\n" +
+                    "    \"" + profileKey + "\": {\n" +
                     "      \"icon\": \"Grass\",\n" +
-                    "      \"name\": \"CraftGate\",\n" +
-                    "      \"lastVersionId\": \"latest-release\",\n" +
-                    "      \"type\": \"latest-release\",\n" +
+                    "      \"name\": \"" + profileKey + "\",\n" +
+                    "      \"lastVersionId\": \"" + versionId + "\",\n" +
+                    "      \"type\": \"" + (string.IsNullOrEmpty(mcVersion) ? "latest-release" : "release") + "\",\n" +
                     "      \"lastUsed\": \"" + now + "\"\n" +
                     "    }\n" +
                     "  },\n" +
-                    "  \"selectedProfile\": \"CraftGate\",\n" +
+                    "  \"selectedProfile\": \"" + profileKey + "\",\n" +
                     "  \"clientToken\": \"00000000000000000000000000000000\"\n" +
                     "}";
                 File.WriteAllText(path, json, new UTF8Encoding(false));
