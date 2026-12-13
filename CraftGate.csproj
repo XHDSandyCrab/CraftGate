@@ -186,6 +186,7 @@
     <Compile Include="Core\Game\SelfContainedJsonBuilder.cs" />
     <Compile Include="Core\Game\MavenHelper.cs" />
     <Compile Include="Core\Game\InstallerProcessorRunner.cs" />
+    <Compile Include="Core\Game\InstallerRunner.cs" />
     <Compile Include="Helpers\EqualityConverter.cs" />
     <Compile Include="Helpers\StringEqualsConverter.cs" />
     <Compile Include="Helpers\IconKeyConverter.cs" />
@@ -410,6 +411,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\loading.gif">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Assets\forge_installer.jar">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <Resource Include="Assets\steve_head.png" />

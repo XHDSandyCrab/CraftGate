@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -77,15 +78,17 @@ namespace CraftGate.Core.Game
         }
 
         // ==================== Forge ====================
-        /// <param name="loaderVersion">形如 47.2.0（不含mc版本前缀）或 1.20.1-47.2.0</param>
+        /// <param name="loaderVersion">形如 52.1.20 或 1.21.1-52.1.20</param>
         public static async Task<string> InstallForgeAsync(string mcVersion, string loaderVersion, Action<string, double> progress)
         {
-            string fullLoader = NormalizeForgeVersion(mcVersion, loaderVersion);
-            string newVersionName = $"{mcVersion}-forge-{StripMcPrefix(loaderVersion)}";
+            string v = StripMcPrefix(loaderVersion);
+            string fullLoader = $"{mcVersion}-{v}";
+            string newVersionName = $"{mcVersion}-forge-{v}";
             try
             {
-                string installerUrl = $"https://maven.minecraftforge.net/net/minecraftforge/forge/{fullLoader}/forge-{fullLoader}-installer.jar";
-                return await InstallFromInstallerAsync(newVersionName, mcVersion, installerUrl, "Forge", progress);
+                // 国内优先 BMCLAPI 镜像，官方源兜底（PCL 同款）
+                string url = $"https://bmclapi2.bangbang93.com/maven/net/minecraftforge/forge/{fullLoader}/forge-{fullLoader}-installer.jar";
+                return await InstallByRunningInstallerAsync(newVersionName, mcVersion, url, "Forge", progress, isForgelike: true);
             }
             catch (Exception ex)
             {
@@ -97,22 +100,22 @@ namespace CraftGate.Core.Game
         // ==================== NeoForge ====================
         public static async Task<string> InstallNeoForgeAsync(string mcVersion, string loaderVersion, Action<string, double> progress)
         {
-            string newVersionName = $"{mcVersion}-neoforge-{StripMcPrefix(loaderVersion)}";
+            string v = StripMcPrefix(loaderVersion);
+            string newVersionName = $"{mcVersion}-neoforge-{v}";
             try
             {
                 string installerUrl;
-                // 1.20.1 用旧坐标 net.neoforged:forge；1.20.2+ 用 net.neoforged:neoforge
                 if (mcVersion == "1.20.1")
                 {
-                    string v = StripMcPrefix(loaderVersion);
-                    installerUrl = $"https://maven.neoforged.net/releases/net/neoforged/forge/1.20.1-{v}/forge-1.20.1-{v}-installer.jar";
+                    // 旧版：net.neoforged:forge:1.20.1-{v}
+                    installerUrl = $"https://bmclapi2.bangbang93.com/maven/net/neoforged/forge/1.20.1-{v}/forge-1.20.1-{v}-installer.jar";
                 }
                 else
                 {
-                    string v = StripMcPrefix(loaderVersion); // 如 21.1.176
-                    installerUrl = $"https://maven.neoforged.net/releases/net/neoforged/neoforge/{v}/neoforge-{v}-installer.jar";
+                    // 新版 1.20.2+：net.neoforged:neoforge:{v}（v 已经是 21.1.268 格式，去掉了 1. 前缀）
+                    installerUrl = $"https://bmclapi2.bangbang93.com/maven/net/neoforged/neoforge/{v}/neoforge-{v}-installer.jar";
                 }
-                return await InstallFromInstallerAsync(newVersionName, mcVersion, installerUrl, "NeoForge", progress);
+                return await InstallByRunningInstallerAsync(newVersionName, mcVersion, installerUrl, "NeoForge", progress, isForgelike: true);
             }
             catch (Exception ex)
             {
@@ -122,20 +125,18 @@ namespace CraftGate.Core.Game
         }
 
         // ==================== OptiFine ====================
-        /// <param name="loaderVersion">显示版本（如 HD_U_I7），extra 存 jar 文件名</param>
+        /// <param name="loaderVersion">显示版本（如 HD_U_J1）</param>
+        /// <param name="fileName">BMCLAPI 返回的文件名（如 OptiFine_1.21.1_HD_U_J1.jar）</param>
         public static async Task<string> InstallOptiFineAsync(string mcVersion, string loaderVersion, string fileName, Action<string, double> progress)
         {
-            string newVersionName = $"{mcVersion}-optifine-{loaderVersion.Replace(" ", "").Replace("(", "").Replace(")", "")}";
+            string cleanVer = loaderVersion.Replace(" ", "").Replace("(", "").Replace(")", "");
+            string newVersionName = $"{mcVersion}-optifine-{cleanVer}";
             try
             {
-                // BMCLAPI 的 optifine 列表给出 filename，用 BMCLAPI 下载 installer
-                string url;
-                if (!string.IsNullOrEmpty(fileName))
-                    url = $"https://bmclapi2.bangbang93.com/optifine/{mcVersion}/{fileName}";
-                else
-                    throw new Exception("缺少 OptiFine 安装文件名");
-
-                return await InstallFromInstallerAsync(newVersionName, mcVersion, url, "OptiFine", progress);
+                // 【2026-12-13 修正】BMCLAPI OptiFine 下载路径是 /optifine/{mc}/{type}/{patch}，
+                // 不是 /optifine/{mc}/{fileName}。从 fileName 解析：OptiFine_1.21.1_HD_U_J1.jar → HD_U / J1
+                string url = BuildOptiFineUrl(mcVersion, fileName, loaderVersion);
+                return await InstallByRunningInstallerAsync(newVersionName, mcVersion, url, "OptiFine", progress, isForgelike: false);
             }
             catch (Exception ex)
             {
@@ -144,85 +145,97 @@ namespace CraftGate.Core.Game
             }
         }
 
-        // ==================== 通用 installer.jar 安装（Forge/NeoForge/OptiFine） ====================
-        private static async Task<string> InstallFromInstallerAsync(
-            string newVersionName, string mcVersion, string installerUrl, string label, Action<string, double> progress)
+        /// <summary>从文件名/显示名构造 BMCLAPI 的 OptiFine 下载 URL：/optifine/{mc}/{type}/{patch}</summary>
+        private static string BuildOptiFineUrl(string mcVersion, string fileName, string display)
         {
+            string name = fileName;
+            if (string.IsNullOrEmpty(name)) name = display;
+            name = Path.GetFileNameWithoutExtension(name); // OptiFine_1.21.1_HD_U_J1
+            if (name.StartsWith("preview_")) name = name.Substring("preview_".Length);
+            // 去掉 "OptiFine_{mc}_" 前缀，剩下 HD_U_J1
+            string prefix = "OptiFine_" + mcVersion + "_";
+            string rest = name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? name.Substring(prefix.Length) : name;
+            // HD_U_J1 → type=HD_U, patch=J1（最后一段是 patch）
+            int last = rest.LastIndexOf('_');
+            if (last <= 0) throw new Exception($"无法解析 OptiFine 版本: {name}");
+            string type = rest.Substring(0, last);
+            string patch = rest.Substring(last + 1);
+            return $"https://bmclapi2.bangbang93.com/optifine/{mcVersion}/{type}/{patch}";
+        }
+
+        // ==================== 通用：下载官方 installer → 运行它 → 取生成的版本JSON → 自包含合并 ====================
+        private static async Task<string> InstallByRunningInstallerAsync(
+            string newVersionName, string mcVersion, string installerUrl, string label,
+            Action<string, double> progress, bool isForgelike)
+        {
+            // 记录安装前已有的版本目录，装完对比找新增的
+            string versionsRoot = PathManager.VersionsDir;
+            var before = new HashSet<string>(
+                Directory.Exists(versionsRoot) ? Directory.GetDirectories(versionsRoot).Select(Path.GetFileName) : Enumerable.Empty<string>(),
+                StringComparer.OrdinalIgnoreCase);
+
             string tempDir = Path.Combine(PathManager.CacheDir, "LoaderInstaller", newVersionName + "_" + Guid.NewGuid().ToString("N").Substring(0, 8));
             Directory.CreateDirectory(tempDir);
             string installerJar = Path.Combine(tempDir, "installer.jar");
 
-            progress?.Invoke($"[{label}] 正在下载安装器...", 0);
+            progress?.Invoke($"[{label}] 正在下载安装器...", 5);
             bool ok = await ModrinthService.DownloadFileAsync(installerUrl, tempDir, "installer.jar", null, null);
-            if (!ok || !File.Exists(installerJar))
-                throw new Exception("安装器下载失败（可能是网络或版本不存在）");
+            if (!ok || !File.Exists(installerJar) || new FileInfo(installerJar).Length < 64 * 1024)
+                throw new Exception("安装器下载失败（网络问题或版本不存在）");
 
-            progress?.Invoke($"[{label}] 正在解包安装器...", 3);
-            ZipFile.ExtractToDirectory(installerJar, tempDir);
+            progress?.Invoke($"[{label}] 正在安装（installer 自动完成全部补丁）...", 15);
+            // installer 要求 gameDir 有 launcher_profiles.json，否则报 "there is no minecraft launcher profile"
+            InstallerRunner.EnsureLauncherProfiles(PathManager.GameDir);
+            // Forge/NeoForge：预下载 installer 依赖（它的官方镜像国内连不上，预先下好让它跳过联网）
+            if (isForgelike) await InstallerRunner.PrewarmLibrariesAsync(installerJar, label, progress);
+            bool ran = isForgelike
+                ? await InstallerRunner.RunForgelikeInstallerAsync(installerJar, PathManager.GameDir, (m, p) => progress?.Invoke(m, 15 + p * 0.6))
+                : await InstallerRunner.RunOptiFineInstallerAsync(installerJar, PathManager.GameDir, (m, p) => progress?.Invoke(m, 15 + p * 0.6));
+            if (!ran) throw new Exception("安装器运行失败");
 
-            // version.json：加载器的版本 profile（要合并进自包含JSON）
-            string versionJsonPath = Path.Combine(tempDir, "version.json");
-            if (!File.Exists(versionJsonPath))
-                throw new Exception("安装器里缺少 version.json");
-            var profile = JObject.Parse(File.ReadAllText(versionJsonPath));
+            progress?.Invoke($"[{label}] 正在整理版本文件...", 80);
 
-            // install_profile.json：processors 定义
-            string installProfilePath = Path.Combine(tempDir, "install_profile.json");
-            JObject installProfile = File.Exists(installProfilePath) ? JObject.Parse(File.ReadAllText(installProfilePath)) : null;
+            // 找出新增的版本目录（installer 生成的），取里面的 JSON
+            var after = Directory.Exists(versionsRoot) ? Directory.GetDirectories(versionsRoot).Select(Path.GetFileName) : Enumerable.Empty<string>();
+            var added = after.Where(n => !before.Contains(n)).ToList();
 
-            // 1. 下载 version.json 里的 libraries 到共享库目录
-            await DownloadProfileLibrariesAsync(profile, label, progress, 8, 35);
+            // 优先找名字含 loader 标识的目录
+            string keyword = label.ToLowerInvariant();
+            string genDirName = added.FirstOrDefault(n => n.ToLowerInvariant().Contains(keyword))
+                                ?? added.FirstOrDefault();
+            if (string.IsNullOrEmpty(genDirName))
+                throw new Exception("安装器未生成版本文件（请检查是否选择了正确的 MC 版本）");
 
-            // 2. 跑 processors（二进制patch生成加载器client.jar）
-            if (installProfile != null)
-            {
-                progress?.Invoke($"[{label}] 正在应用加载器补丁（可能需要几分钟）...", 40);
-                bool procOk = await InstallerProcessorRunner.RunProcessorsAsync(
-                    installProfile, installerJar, mcVersion, PathManager.VersionsDir,
-                    (m, p) => progress?.Invoke(m, 40 + p * 0.5));
-                if (!procOk)
-                    throw new Exception("加载器补丁应用失败");
-            }
+            string genDir = Path.Combine(versionsRoot, genDirName);
+            string genJson = Path.Combine(genDir, genDirName + ".json");
+            if (!File.Exists(genJson))
+                genJson = Directory.GetFiles(genDir, "*.json").FirstOrDefault();
+            if (string.IsNullOrEmpty(genJson) || !File.Exists(genJson))
+                throw new Exception("安装器生成的版本 JSON 不存在");
 
-            // 3. 生成自包含版本JSON（无inheritsFrom）
-            // 如果 processor 生成了加载器自己的 client.jar（version.json 的 downloads.client 或 data 里的 OUTPUT），
-            // jar 字段应指向新版本；否则指向原版共享 jar。
-            string jarFrom = mcVersion;
-            string loaderJar = Path.Combine(PathManager.VersionsDir, newVersionName, newVersionName + ".jar");
-            if (File.Exists(loaderJar)) jarFrom = newVersionName;
+            var profile = JObject.Parse(File.ReadAllText(genJson));
 
-            SelfContainedJsonBuilder.Build(newVersionName, mcVersion, profile, jarFrom);
+            // installer 生成的 JSON 带 inheritsFrom，内容是加载器 profile；
+            // 下载它声明的 libraries，再交给 SelfContainedJsonBuilder 合并成自包含（无父模板）
+            await DownloadProfileLibrariesAsync(profile, label, progress, 82, 90);
 
-            // 4. 把 install_profile.json 里 data 声明的输出文件（如 lzma patch生成的.jar）复制到版本目录
-            CopyProcessorOutputs(installProfile, tempDir, newVersionName, installerJar);
+            // installer 生成的 jar（patch 后的 client.jar）复制到目标版本目录
+            string targetDir = PathManager.GetVersionDir(newVersionName);
+            Directory.CreateDirectory(targetDir);
+            string targetJar = Path.Combine(targetDir, newVersionName + ".jar");
+            string genJar = Path.Combine(genDir, genDirName + ".jar");
+            if (!File.Exists(targetJar) && File.Exists(genJar))
+                File.Copy(genJar, targetJar, true);
+
+            // SelfContainedJsonBuilder 会把 jar 复制进目标目录（若上面已复制魔改jar则不覆盖）并写自包含 JSON
+            SelfContainedJsonBuilder.Build(newVersionName, mcVersion, profile);
+
+            // 清理 installer 临时生成的版本目录（内容已整合进目标版本）
+            try { if (!string.Equals(genDir, targetDir, StringComparison.OrdinalIgnoreCase)) Directory.Delete(genDir, true); } catch { }
+            try { Directory.Delete(tempDir, true); } catch { }
 
             progress?.Invoke($"[{label}] {newVersionName} 安装完成！", 100);
             return newVersionName;
-        }
-
-        /// <summary>把 processor 产出（data 里 {OUTPUT} 指向的文件）拷到版本目录，供启动 classpath 使用</summary>
-        private static void CopyProcessorOutputs(JObject installProfile, string tempDir, string newVersionName, string installerJar)
-        {
-            try
-            {
-                var data = installProfile?["data"] as JObject;
-                if (data == null) return;
-                string versionDir = Path.Combine(PathManager.VersionsDir, newVersionName);
-                Directory.CreateDirectory(versionDir);
-                foreach (var prop in data.Properties())
-                {
-                    string key = prop.Name;
-                    if (!key.Contains("OUTPUT") && !key.Contains("CLIENT")) continue;
-                    JToken v = (prop.Value as JObject)?["client"] ?? prop.Value;
-                    string path = v?.ToString();
-                    if (string.IsNullOrEmpty(path) || path.StartsWith("[")) continue; // maven坐标产物已在libraries
-                    if (path.StartsWith("/data/") || path.StartsWith("data/"))
-                        path = Path.Combine(tempDir, path.TrimStart('/'));
-                    if (File.Exists(path))
-                        File.Copy(path, Path.Combine(versionDir, Path.GetFileName(path)), true);
-                }
-            }
-            catch { }
         }
 
         // ==================== 通用：下载 profile 里的 libraries ====================
