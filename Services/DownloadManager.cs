@@ -48,7 +48,11 @@ namespace CraftGate.Services
 
         public void AddTask(FileDownloadTask task)
         {
-            if (!Tasks.Contains(task))
+            // 按 SavePath 去重，避免同一文件重复任务
+            bool exists = string.IsNullOrEmpty(task.SavePath)
+                ? Tasks.Contains(task)
+                : Tasks.Any(t => string.Equals(t.SavePath, task.SavePath, StringComparison.OrdinalIgnoreCase));
+            if (!exists)
             {
                 Tasks.Add(task);
                 UpdateGroups();
@@ -61,10 +65,15 @@ namespace CraftGate.Services
         public int AddTasks(IEnumerable<FileDownloadTask> newTasks)
         {
             int added = 0;
-            var existing = new HashSet<FileDownloadTask>(Tasks);
+            // 【2026-12-13 查重】按 SavePath 去重（不是按对象引用）——
+            // 跨版本下载同一个哈希资源时 SavePath 相同，避免重复任务累积刷屏。
+            var existingPaths = new HashSet<string>(
+                Tasks.Where(t => !string.IsNullOrEmpty(t.SavePath))
+                     .Select(t => t.SavePath), StringComparer.OrdinalIgnoreCase);
             foreach (var t in newTasks)
             {
-                if (existing.Add(t)) { Tasks.Add(t); added++; }
+                if (string.IsNullOrEmpty(t.SavePath)) { Tasks.Add(t); added++; continue; }
+                if (existingPaths.Add(t.SavePath)) { Tasks.Add(t); added++; }
             }
             if (added > 0) UpdateGroups();
             return added;

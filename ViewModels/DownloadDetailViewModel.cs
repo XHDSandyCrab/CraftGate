@@ -422,6 +422,11 @@ namespace CraftGate.ViewModels
             mainWindow?.ShowToast("开始创建", $"正在准备 {InstanceName}...", isDownload: true);
 
             // 2. 下载原版
+            // 【2026-12-13】记录原版 JSON 下载前是否已存在：只有本次新建的、且装了加载器时才移除，
+            // 避免破坏用户已有的原版版本。加载器版本已自包含原版全部内容，删JSON不影响运行(jar保留)。
+            string vanillaJsonPath = System.IO.Path.Combine(CraftGate.Services.PathManager.GetVersionDir(VersionId), VersionId + ".json");
+            bool vanillaJsonExistedBefore = System.IO.File.Exists(vanillaJsonPath);
+
             DownloadStatus = "正在下载原版核心...";
             bool vanillaOk = await VersionDownloader.DownloadVanillaAsync(VersionId, _versionUrl, (msg, progress) =>
             {
@@ -456,7 +461,17 @@ namespace CraftGate.ViewModels
                         mainWindow?.UpdateToast(40 + (int)(progress * 0.3), msg);
                     });
                 });
-                if (built != null) modsTargetVersion = built;
+                if (built != null)
+                {
+                    modsTargetVersion = built;
+                    // 【2026-12-13】只保留加载器版本，移除本次新建的原版版本条目。
+                    // 原版 jar/libraries/资源照常保留（加载器版本的 jar 字段指向它，游戏运行必需）。
+                    if (!vanillaJsonExistedBefore && System.IO.File.Exists(vanillaJsonPath))
+                    {
+                        try { System.IO.File.Delete(vanillaJsonPath); }
+                        catch { }
+                    }
+                }
                 else mainWindow?.ShowToastError($"{chosen.Name} 安装失败，模块可能装到原版目录。");
             }
             else if (chosen != null)

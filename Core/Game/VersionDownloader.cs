@@ -113,19 +113,20 @@ namespace CraftGate.Core.Game
                 var missingAssets = new List<FileDownloadTask>();
                 var allTasksToAdd = new List<FileDownloadTask>(allTasks.Count + assetTasks.Count);
 
-                // 检测是否存在（只做纯 File.Exists 判断，不触发 UI；随后一次性批量加入）
+                // 【2026-12-13 查重】本地已存在的文件直接跳过——不加入下载列表(连显示都不显示)。
+                // 之前是加入后标记100%，导致跨版本下载时同一哈希资源反复出现在列表里刷屏。
                 foreach (var task in allTasks)
                 {
                     if (File.Exists(task.SavePath) && (task.FileSize == -1 || new FileInfo(task.SavePath).Length == task.FileSize))
-                        task.Progress = 100;
-                    else { task.Status = "等待中"; missingTasks.Add(task); }
+                        continue; // 已下载，跳过
+                    task.Status = "等待中"; missingTasks.Add(task);
                     allTasksToAdd.Add(task);
                 }
 
                 foreach (var task in assetTasks)
                 {
-                    if (File.Exists(task.SavePath)) task.Progress = 100;
-                    else { task.Status = "等待中"; missingAssets.Add(task); }
+                    if (File.Exists(task.SavePath)) continue; // 哈希资源已存在，跳过
+                    task.Status = "等待中"; missingAssets.Add(task);
                     allTasksToAdd.Add(task);
                 }
 
