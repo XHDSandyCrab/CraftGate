@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Net.Http;
 using System.Linq;
 using System.Threading.Tasks;
 using CraftGate.Services;
@@ -68,6 +69,15 @@ namespace CraftGate.Core.Game
         }
 
         /// <summary>确保坐标文件在本地存在，不存在则从仓库下载（多源 fallback）。返回本地路径，失败返回 null。</summary>
+        // 【2026-12-14】独立短超时 client：避免单个源挂起 5 分钟卡死 UI
+        private static readonly HttpClient _fastClient = CreateFastClient();
+        private static HttpClient CreateFastClient()
+        {
+            var c = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+            c.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) CraftGate/1.0");
+            return c;
+        }
+
         public static async Task<string> EnsureDownloaded(string coord, Action<string> log = null, string preferredRepo = null)
         {
             var c = Parse(coord);
@@ -86,10 +96,16 @@ namespace CraftGate.Core.Game
                 try
                 {
                     log?.Invoke($"[Maven] 下载 {c.Artifact}-{c.Version} ← {new Uri(repo).Host}");
-                    bool ok = await ModrinthService.DownloadFileAsync(url, Path.GetDirectoryName(local), Path.GetFileName(local), null, null);
-                    if (ok && File.Exists(local) && new FileInfo(local).Length > 0) return local;
+                    using (var resp = await _fastClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
+                    {
+                        if (!resp.IsSuccessStatusCode) continue;
+                        using (var fs = new FileStream(local, FileMode.Create, FileAccess.Write, FileShare.None))
+                        using (var s = await resp.Content.ReadAsStreamAsync())
+                            await s.CopyToAsync(fs);
+                        if (new FileInfo(local).Length > 0) return local;
+                    }
                 }
-                catch { }
+                catch { try { if (File.Exists(local)) File.Delete(local); } catch { } }
             }
             log?.Invoke($"[Maven] 下载失败: {coord}");
             return null;

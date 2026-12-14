@@ -173,7 +173,9 @@ namespace CraftGate.Core.Game
             string installerJar = Path.Combine(tempDir, "installer.jar");
 
             progress?.Invoke($"[{label}] 正在下载安装器...", 5);
-            bool ok = await ModrinthService.DownloadFileAsync(installerUrl, tempDir, "installer.jar", null, null);
+            // 【2026-12-14】注册到 DownloadManager 显示进度——之前 category 传 null，
+            // 下载详情窗口空空如也，用户以为卡死。category="模组加载器" 归到加载器分组。
+            bool ok = await ModrinthService.DownloadFileAsync(installerUrl, tempDir, "installer.jar", null, "模组加载器");
             if (!ok || !File.Exists(installerJar) || new FileInfo(installerJar).Length < 32 * 1024)
                 throw new Exception("安装器下载失败（网络问题或版本不存在）");
 
@@ -324,10 +326,56 @@ namespace CraftGate.Core.Game
             }
         }
 
+        /// <summary>
+        /// 带短超时 + 多镜像 fallback 的库下载（2026-12-14）。
+        /// 之前用 ModrinthService.DownloadFileAsync（5分钟超时），单个库 URL 挂起会卡死整个安装流程+UI。
+        /// 这里用独立 HttpClient（20秒超时），bmclapi2 失败自动回退官方源，绝不长时间挂起。
+        /// </summary>
+        private static readonly HttpClient _libClient = CreateLibClient();
+        private static HttpClient CreateLibClient()
+        {
+            var c = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+            c.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) CraftGate/1.0");
+            return c;
+        }
+
         private static async Task TryDownload(string url, string local)
         {
-            try { await ModrinthService.DownloadFileAsync(url, Path.GetDirectoryName(local), Path.GetFileName(local), null, null); }
-            catch { }
+            if (File.Exists(local) && new FileInfo(local).Length > 0) return;
+            try { Directory.CreateDirectory(Path.GetDirectoryName(local)); } catch { return; }
+
+            // 构造候选 URL：bmclapi2 镜像 + 官方源（从传入 url 推出官方路径）
+            var candidates = new List<string> { url };
+            const string bmcl = "https://bmclapi2.bangbang93.com/maven/";
+            if (url.StartsWith(bmcl, StringComparison.OrdinalIgnoreCase))
+            {
+                string rel = url.Substring(bmcl.Length);
+                // 按坐标推官方源（forge/neoforged/minecraft 各自 maven）
+                if (rel.StartsWith("net/minecraftforge/", StringComparison.OrdinalIgnoreCase))
+                    candidates.Add("https://maven.minecraftforge.net/" + rel);
+                else if (rel.StartsWith("net/neoforged/", StringComparison.OrdinalIgnoreCase))
+                    candidates.Add("https://maven.neoforged.net/releases/" + rel);
+                else if (rel.StartsWith("net/minecraft/", StringComparison.OrdinalIgnoreCase))
+                    candidates.Add("https://libraries.minecraft.net/" + rel);
+                // BMCLAPI 还有个 /maven/ 之外的 mirror 端点可试
+                candidates.Add("https://bmclapi2.bangbang93.com/maven/" + rel);
+            }
+
+            foreach (var u in candidates.Distinct())
+            {
+                try
+                {
+                    using (var resp = await _libClient.GetAsync(u, HttpCompletionOption.ResponseHeadersRead))
+                    {
+                        if (!resp.IsSuccessStatusCode) continue;
+                        using (var fs = new FileStream(local, FileMode.Create, FileAccess.Write, FileShare.None))
+                        using (var s = await resp.Content.ReadAsStreamAsync())
+                            await s.CopyToAsync(fs);
+                        if (new FileInfo(local).Length > 0) return;
+                    }
+                }
+                catch { try { if (File.Exists(local)) File.Delete(local); } catch { } }
+            }
         }
 
         /// <summary>把 processor 产出的 patched jar（PATCHED 坐标）复制到目标路径</summary>
