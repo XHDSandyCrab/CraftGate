@@ -136,7 +136,7 @@ namespace CraftGate.Core.Game
                 // 【2026-12-13 修正】BMCLAPI OptiFine 下载路径是 /optifine/{mc}/{type}/{patch}，
                 // 不是 /optifine/{mc}/{fileName}。从 fileName 解析：OptiFine_1.21.1_HD_U_J1.jar → HD_U / J1
                 string url = BuildOptiFineUrl(mcVersion, fileName, loaderVersion);
-                return await InstallByRunningInstallerAsync(newVersionName, mcVersion, url, "OptiFine", progress, isForgelike: false);
+                return await InstallOptiFineViaInstallerAsync(newVersionName, mcVersion, url, loaderVersion, progress);
             }
             catch (Exception ex)
             {
@@ -161,6 +161,70 @@ namespace CraftGate.Core.Game
             string type = rest.Substring(0, last);
             string patch = rest.Substring(last + 1);
             return $"https://bmclapi2.bangbang93.com/optifine/{mcVersion}/{type}/{patch}";
+        }
+
+        // ==================== OptiFine 专用：跑 optifine.Installer（它自己 patch 原版 jar）→ 自包含合并 ====================
+        /// <summary>
+        /// OptiFine 的 installer.jar 跟 Forge/NeoForge 完全不同：里面没有 install_profile.json，
+        /// 而是 optifine.Installer 主类直接对原版 jar 做 xdelta 补丁。所以走独立流程：
+        /// ①下 installer ②java -cp installer.jar optifine.Installer（带 APPDATA 环境变量定位 .minecraft）
+        /// ③它生成 versions/{mc}-OptiFine_xxx 目录（带 inheritsFrom + patched jar）
+        /// ④用 SelfContainedJsonBuilder 合并成自包含版本。
+        /// </summary>
+        private static async Task<string> InstallOptiFineViaInstallerAsync(
+            string newVersionName, string mcVersion, string url, string loaderVersion, Action<string, double> progress)
+        {
+            string versionsRoot = PathManager.VersionsDir;
+            var before = new HashSet<string>(
+                Directory.Exists(versionsRoot) ? Directory.GetDirectories(versionsRoot).Select(Path.GetFileName) : Enumerable.Empty<string>(),
+                StringComparer.OrdinalIgnoreCase);
+
+            string tempDir = Path.Combine(PathManager.CacheDir, "LoaderInstaller", newVersionName + "_" + Guid.NewGuid().ToString("N").Substring(0, 8));
+            Directory.CreateDirectory(tempDir);
+            string installerJar = Path.Combine(tempDir, "installer.jar");
+
+            progress?.Invoke("[OptiFine] 正在下载安装器...", 5);
+            bool ok = await ModrinthService.DownloadFileAsync(url, tempDir, "installer.jar", null, "模组加载器");
+            if (!ok || !File.Exists(installerJar) || new FileInfo(installerJar).Length < 32 * 1024)
+                throw new Exception("OptiFine 安装器下载失败（网络问题或版本不存在）");
+
+            progress?.Invoke("[OptiFine] 正在安装（对原版 jar 打补丁）...", 20);
+            bool ran = await InstallerRunner.RunOptiFineInstallerAsync(installerJar, PathManager.GameDir,
+                (m, p) => progress?.Invoke(m, 20 + p * 0.5));
+            if (!ran) throw new Exception("OptiFine 安装器运行失败");
+
+            progress?.Invoke("[OptiFine] 正在整理版本文件...", 75);
+            // 找新增的版本目录（名字含 OptiFine）
+            var after = Directory.Exists(versionsRoot) ? Directory.GetDirectories(versionsRoot).Select(Path.GetFileName) : Enumerable.Empty<string>();
+            var added = after.Where(n => !before.Contains(n)).ToList();
+            string genDirName = added.FirstOrDefault(n => n.IndexOf("optifine", StringComparison.OrdinalIgnoreCase) >= 0)
+                                ?? added.FirstOrDefault();
+            if (string.IsNullOrEmpty(genDirName))
+                throw new Exception("OptiFine 安装器未生成版本文件");
+            string genDir = Path.Combine(versionsRoot, genDirName);
+            string genJson = Directory.GetFiles(genDir, "*.json").FirstOrDefault();
+            if (string.IsNullOrEmpty(genJson)) throw new Exception("OptiFine 生成的版本 JSON 不存在");
+            var profile = JObject.Parse(File.ReadAllText(genJson));
+
+            // installer 生成的 json 带 inheritsFrom=mcVersion，用 SelfContainedJsonBuilder 合并成自包含
+            await DownloadProfileLibrariesAsync(profile, "OptiFine", progress, 78, 85);
+
+            // 复制 patched jar 到目标目录
+            string targetDir = PathManager.GetVersionDir(newVersionName);
+            Directory.CreateDirectory(targetDir);
+            string targetJar = Path.Combine(targetDir, newVersionName + ".jar");
+            string genJar = Path.Combine(genDir, genDirName + ".jar");
+            if (File.Exists(genJar) && !File.Exists(targetJar))
+                File.Copy(genJar, targetJar, true);
+
+            SelfContainedJsonBuilder.Build(newVersionName, mcVersion, profile);
+
+            // 清理 installer 生成的临时版本目录（已整合进目标版本）
+            try { if (!string.Equals(genDir, targetDir, StringComparison.OrdinalIgnoreCase)) Directory.Delete(genDir, true); } catch { }
+            try { Directory.Delete(tempDir, true); } catch { }
+
+            progress?.Invoke($"[OptiFine] {newVersionName} 安装完成！", 100);
+            return newVersionName;
         }
 
         // ==================== 通用：下 installer → 解 profile → 下 libraries(镜像) → 跑 processor(HMCL式) → 自包含合并 ====================

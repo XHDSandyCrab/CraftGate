@@ -68,11 +68,49 @@ namespace CraftGate.Core.Game
                 return false;
             }
 
-            // PCL 做法：-Duser.home=<gameDir> 让 installer 把版本装进我们的游戏目录
-            string args = "-Duser.home=\"" + gameDir.Replace("\"", "\\\"") + "\" -cp \"" +
+            // 【2026-12-14 修复】OptiFine installer 认的是 APPDATA 环境变量，且会在其下再拼一层 ".minecraft"。
+            // 所以 APPDATA 必须传 gameDir 的父目录（= exe 所在目录），user.home 也传父目录。
+            // 之前传 gameDir 本身 → 它拼成 .minecraft\.minecraft → 找不到原版 → 弹
+            // "Cannot find Minecraft X. You must download and start ... in official launcher."
+            // PCL 同款做法（ModDownloadLib.vb 第374-388行）。
+            string parentDir = Directory.GetParent(gameDir.TrimEnd('\\', '/'))?.FullName ?? gameDir;
+            string args = "-Duser.home=\"" + parentDir.Replace("\"", "\\\"") + "\" -cp \"" +
                           installerJar.Replace("\"", "\\\"") + "\" optifine.Installer";
+
             progress?.Invoke("[安装器] 正在运行 OptiFine 安装器...", 0);
-            return await RunJavaProcessAsync(javaExe, args, progress, "OptiFine");
+            try
+            {
+                var psi = new ProcessStartInfo(javaExe)
+                {
+                    Arguments = args,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    WorkingDirectory = parentDir
+                };
+                // 关键：设 appdata 环境变量为父目录（installer 用它定位 .minecraft）
+                psi.EnvironmentVariables["appdata"] = parentDir;
+                psi.EnvironmentVariables["APPDATA"] = parentDir;
+
+                using (var p = Process.Start(psi))
+                {
+                    var outTask = p.StandardOutput.ReadToEndAsync();
+                    var errTask = p.StandardError.ReadToEndAsync();
+                    await Task.Run(() => p.WaitForExit());
+                    string stdout = await outTask;
+                    string stderr = await errTask;
+                    if (p.ExitCode == 0) return true;
+                    string detail = string.IsNullOrWhiteSpace(stderr) ? stdout : stderr;
+                    progress?.Invoke($"[OptiFine] 安装器失败(exit={p.ExitCode}): {Truncate(detail, 250)}", 0);
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                progress?.Invoke($"[OptiFine] 运行安装器异常: {ex.Message}", 0);
+                return false;
+            }
         }
 
         /// <summary>

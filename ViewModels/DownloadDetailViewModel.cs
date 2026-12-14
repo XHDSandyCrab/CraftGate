@@ -418,6 +418,9 @@ namespace CraftGate.ViewModels
 
             IsDownloading = true;
             DownloadProgress = 0;
+            // 【2026-12-14】每次新下载先清空下载详情的旧任务——DownloadManager 从不清理，
+            // 上次卡死留下的"installer.jar 0% 下载中"会一直堆在列表里，误导用户以为又卡了。
+            DownloadManager.Instance.Clear();
             var mainWindow = Application.Current.MainWindow as MainWindow;
             mainWindow?.ShowToast("开始创建", $"正在准备 {InstanceName}...", isDownload: true);
 
