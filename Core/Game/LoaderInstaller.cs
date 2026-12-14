@@ -552,10 +552,12 @@ namespace CraftGate.Core.Game
             // 形如 1.20.1-47.2.0 → 47.2.0（带连字符）
             var m = Regex.Match(v, @"^\d+\.\d+(\.\d+)?-(.+)$");
             if (m.Success) return m.Groups[2].Value;
-            // 【2026-12-13 修复】NeoForge 新版显示号是 "1.21.1.268"（LoaderApiService 用 "1."+v 拼的），
-            // 实际 maven 版本号是 "21.1.268"（去掉开头 1.）。旧代码不匹配→URL拼成 1.21.1.268→404 下载失败。
-            // 四段纯数字且以 1. 开头 → 去掉第一段
-            var m2 = Regex.Match(v, @"^1\.(\d+\.\d+\.\d+)$");
+            // 【2026-12-13/14 修复】NeoForge 显示号是 LoaderApiService 用 "1."+真实版本号 拼的：
+            // MC 1.21.1 → 显示 1.21.1.268，真实 maven 版本 21.1.268（去掉开头 1.）
+            // MC 26.2   → 显示 1.26.2.0.95，真实 maven 版本 26.2.0.95
+            // 之前正则只匹配三段(^1\.\d+\.\d+\.\d+$)，26.x 的真实版本有 4~5 段匹配不上→
+            // URL 拼成 /neoforge/1.26.2.0.95/→404→安装器下载被跳过。改为任意段数通用匹配。
+            var m2 = Regex.Match(v, @"^1\.(\d+(?:\.\d+)+)$");
             if (m2.Success) return m2.Groups[1].Value;
             return v;
         }
