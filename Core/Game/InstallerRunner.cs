@@ -230,6 +230,8 @@ namespace CraftGate.Core.Game
             try
             {
                 string path = Path.Combine(gameDir, "launcher_profiles.json");
+                // 已存在就不动（可能是官方启动器的真实 profiles，覆盖会丢用户配置）
+                if (File.Exists(path)) return;
                 string now = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss.0000Z");
                 string profileKey = string.IsNullOrEmpty(mcVersion) ? "CraftGate" : mcVersion;
                 string versionId = string.IsNullOrEmpty(mcVersion) ? "latest-release" : mcVersion;

@@ -189,6 +189,9 @@ namespace CraftGate.Core.Game
                 throw new Exception("OptiFine 安装器下载失败（网络问题或版本不存在）");
 
             progress?.Invoke("[OptiFine] 正在安装（对原版 jar 打补丁）...", 20);
+            // 【2026-12-14】OptiFine installer 启动时要读 .minecraft/launcher_profiles.json，
+            // 没有就弹 "File not found: ...\launcher_profiles.json"。先创建一个最小的。
+            InstallerRunner.EnsureLauncherProfiles(PathManager.GameDir, mcVersion);
             bool ran = await InstallerRunner.RunOptiFineInstallerAsync(installerJar, PathManager.GameDir,
                 (m, p) => progress?.Invoke(m, 20 + p * 0.5));
             if (!ran) throw new Exception("OptiFine 安装器运行失败");
