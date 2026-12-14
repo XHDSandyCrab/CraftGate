@@ -234,13 +234,20 @@ namespace CraftGate.Core.Game
                 progress?.Invoke($"[Processor] 运行 {Path.GetFileName(mainJar)} ...", pct);
                 using (var p = Process.Start(psi))
                 {
-                    string err = p.StandardError.ReadToEnd();
-                    string outp = p.StandardOutput.ReadToEnd();
+                    // 【2026-12-14 修复UI卡死】必须异步并行读两个流！
+                    // 原来同步 ReadToEnd() 先读 stderr 再读 stdout：若子进程 stdout 缓冲区写满，
+                    // 父进程却卡在读 stderr → 管道死锁，UI 线程整个假死（"CraftGate 未响应"）。
+                    // 用 ReadToEndAsync 两个流同时读，再 await 进程退出，彻底避免死锁。
+                    var outTask = p.StandardOutput.ReadToEndAsync();
+                    var errTask = p.StandardError.ReadToEndAsync();
                     await Task.Run(() => p.WaitForExit());
+                    string outp = await outTask;
+                    string err = await errTask;
                     if (p.ExitCode != 0)
                     {
+                        string detail = string.IsNullOrEmpty(err) ? outp : err;
                         progress?.Invoke($"[Processor] 失败(exit={p.ExitCode}): " +
-                            (string.IsNullOrEmpty(err) ? outp : err).Substring(0, Math.Min(300, (err.Length > 0 ? err : outp).Length)), pct);
+                            detail.Substring(0, Math.Min(300, detail.Length)), pct);
                         return false;
                     }
                 }
