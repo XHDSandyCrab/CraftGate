@@ -207,9 +207,28 @@ namespace CraftGate.Core.Game
 
             // 4. 跑 processors（HMCL 式，不依赖 installer 进程联网）
             progress?.Invoke($"[{label}] 正在应用加载器补丁（可能需要几分钟）...", 55);
+
+            // 【2026-12-14】processor 阶段也注册到"下载详情"里显示进度——
+            // 之前只有 toast 一闪而过，下载详情看不到在干什么。造一个任务项，开始时 AddTask 一次，
+            // 之后只改 Progress/FileName（属性变更 WPF 自动 dispatch，不再动集合）。
+            var procTask = new Models.FileDownloadTask
+            {
+                Url = "", SavePath = "", FileName = $"{label} 应用补丁", Category = "模组加载器", FileSize = -1, Status = "处理中"
+            };
+            DownloadManager.Instance.AddTask(procTask);
+            int procCount = 0;
             bool procOk = await InstallerProcessorRunner.RunProcessorsAsync(
                 installProfile, installerJar, mcVersion, PathManager.VersionsDir,
-                (m, p) => progress?.Invoke(m, 55 + p * 0.4));
+                (m, p) =>
+                {
+                    // m 形如 "[Processor] 运行 binarypatcher-1.3.4.jar ..."，提取动作显示
+                    string shortMsg = m.StartsWith("[Processor]") ? m.Substring("[Processor]".Length).Trim() : m;
+                    procTask.FileName = $"{label} · {shortMsg}";
+                    procTask.Progress = p; // 属性setter会自动触发UI刷新
+                    progress?.Invoke(m, 55 + p * 0.4);
+                });
+            procTask.Status = procOk ? "已完成" : "失败";
+            if (procOk) procTask.Progress = 100;
             if (!procOk) throw new Exception("加载器补丁应用失败");
 
             // 5. 复制 processor 产出的 client.jar（PATCHED 指向的构件）到目标版本目录
