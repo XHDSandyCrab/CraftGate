@@ -488,21 +488,18 @@ namespace CraftGate.Core.Game
         }
 
         /// <summary>
-        /// 【2026-12-15 重写】NeoForge 2.0 启动器 (net.neoforged.fml.startup.Client) 会扫 java.class.path
-        /// 找两类 jar：①含 net/minecraft/client/Minecraft.class 的 patched 客户端
-        /// ②含 net/neoforged/neoforge/... 的 universal 本体。两者缺一就报 "The patched Minecraft jar is missing"。
-        /// installer 的 version.json 刻意不含这两个 library（交给启动器自己扫），所以我们要把
-        /// install_profile 里的 universal + data.PATCHED 一起注入 launchProfile.libraries。
+        /// 【2026-12-15 二修】NeoForge 2.0 启动器扫 classpath 找 patched MC jar + universal 本体。
+        /// 关键：版本目录的主 jar（CopyPatchedJar 复制的）已经是 patched MC jar 了，作为 -cp 最后一项加入。
+        /// 所以【只注入 universal】补 NeoForge 类即可；若再注入 minecraft-client-patched 会出现
+        /// 两个 modid=minecraft 的 jar → 启动器当 dev 环境 → 报 "Minecraft-Dists attribute" 错。
         /// </summary>
         private static void InjectPatchedLibrary(JObject installProfile, JObject launchProfile)
         {
             try
             {
-                // 收集要注入的坐标：①data.PATCHED ②install_profile.libraries 里 net.neoforged:neoforge:{ver}:universal
                 var coords = new List<string>();
-                var patched = (installProfile["data"]?["PATCHED"] as JObject)?["client"]?.ToString();
-                if (!string.IsNullOrEmpty(patched) && patched.StartsWith("["))
-                    coords.Add(patched.Trim('[', ']'));
+                // 【不要注入 data.PATCHED】版本目录主 jar 已是它的副本，注入会重复 modid=minecraft。
+                // 只注入 install_profile.libraries 里的 neoforge universal（含 NeoForgeMod 类）
                 if (installProfile["libraries"] is JArray ipLibs)
                 {
                     foreach (var l in ipLibs)
