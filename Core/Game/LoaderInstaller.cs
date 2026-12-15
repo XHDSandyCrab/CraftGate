@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using CraftGate.Services;
@@ -482,7 +483,58 @@ namespace CraftGate.Core.Game
                 if (c == null) return;
                 string src = MavenHelper.GetLocalPath(c);
                 if (!string.IsNullOrEmpty(src) && File.Exists(src))
+                {
                     File.Copy(src, targetJar, true);
+                    // 【2026-12-15 修复】NeoForge 26.x binarypatcher 会把 dev 标记(net/neoforged/fml)
+                    // 打进 SharedConstants.class → 启动器 detectProduction 判定为 DEV 环境 →
+                    // 要求 jar manifest 有 Minecraft-Dists 属性，否则报
+                    // "NeoForge dev environment Minecraft jar does not have a Minecraft-Dists attribute"。
+                    // 反编译确认 supportsDistCleaning 只检查该 key 存在（containsKey），值随意。
+                    // 给 patched jar 的 MANIFEST.MF 补上 Minecraft-Dists: client 即可。
+                    EnsureMinecraftDistsAttribute(targetJar);
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>给 jar 的 MANIFEST.MF 加 Minecraft-Dists: client（若没有）。需重写 jar。</summary>
+        private static void EnsureMinecraftDistsAttribute(string jarPath)
+        {
+            try
+            {
+                string tmp = jarPath + ".dists.tmp";
+                using (var zin = ZipFile.OpenRead(jarPath))
+                using (var zout = System.IO.Compression.ZipFile.Open(tmp, ZipArchiveMode.Create))
+                {
+                    foreach (var entry in zin.Entries)
+                    {
+                        var ne = zout.CreateEntry(entry.FullName, CompressionLevel.Optimal);
+                        using (var src = entry.Open())
+                        using (var dst = ne.Open())
+                        {
+                            if (entry.FullName == "META-INF/MANIFEST.MF")
+                            {
+                                using (var reader = new StreamReader(src, Encoding.UTF8, true, 1024, true))
+                                {
+                                    string mf = reader.ReadToEnd();
+                                    if (!mf.Contains("Minecraft-Dists"))
+                                    {
+                                        string nl = mf.Contains("\r\n") ? "\r\n" : "\n";
+                                        var lines = mf.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None).ToList();
+                                        int idx = lines.Count > 0 && lines[0].StartsWith("Manifest-Version") ? 1 : 0;
+                                        lines.Insert(idx, "Minecraft-Dists: client");
+                                        mf = string.Join(nl, lines);
+                                    }
+                                    var bytes = new UTF8Encoding(false).GetBytes(mf);
+                                    dst.Write(bytes, 0, bytes.Length);
+                                }
+                            }
+                            else src.CopyTo(dst);
+                        }
+                    }
+                }
+                File.Delete(jarPath);
+                File.Move(tmp, jarPath);
             }
             catch { }
         }
