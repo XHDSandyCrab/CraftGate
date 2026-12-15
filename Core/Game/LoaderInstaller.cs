@@ -304,7 +304,14 @@ namespace CraftGate.Core.Game
             string targetJar = Path.Combine(targetDir, newVersionName + ".jar");
             CopyPatchedJar(installProfile, targetJar);
 
-            // 6. 自包含合并（无 inheritsFrom、jar 指向自己）
+            // 6. 【2026-12-14 NeoForge 关键】把 patched jar 作为 library 注入 JSON。
+            // NeoForge 2.0 启动器(net.neoforged.fml.startup.Client → GameLocator)会在 classpath 里
+            // 找一个名字含 "minecraft-client-patched" 的 jar；不在就报 "The patched Minecraft jar is missing"。
+            // installer 的 version.json 里没有这个 library（PATCHED 只在 install_profile 的 data 里），
+            // 所以我们要手动加进去，让 GameLauncher 把已生成的 patched jar 加入 classpath。
+            InjectPatchedLibrary(installProfile, launchProfile);
+
+            // 7. 自包含合并（无 inheritsFrom、jar 指向自己）
             SelfContainedJsonBuilder.Build(newVersionName, mcVersion, launchProfile);
 
             try { Directory.Delete(tempDir, true); } catch { }
@@ -476,6 +483,64 @@ namespace CraftGate.Core.Game
                 string src = MavenHelper.GetLocalPath(c);
                 if (!string.IsNullOrEmpty(src) && File.Exists(src))
                     File.Copy(src, targetJar, true);
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 【2026-12-15 重写】NeoForge 2.0 启动器 (net.neoforged.fml.startup.Client) 会扫 java.class.path
+        /// 找两类 jar：①含 net/minecraft/client/Minecraft.class 的 patched 客户端
+        /// ②含 net/neoforged/neoforge/... 的 universal 本体。两者缺一就报 "The patched Minecraft jar is missing"。
+        /// installer 的 version.json 刻意不含这两个 library（交给启动器自己扫），所以我们要把
+        /// install_profile 里的 universal + data.PATCHED 一起注入 launchProfile.libraries。
+        /// </summary>
+        private static void InjectPatchedLibrary(JObject installProfile, JObject launchProfile)
+        {
+            try
+            {
+                // 收集要注入的坐标：①data.PATCHED ②install_profile.libraries 里 net.neoforged:neoforge:{ver}:universal
+                var coords = new List<string>();
+                var patched = (installProfile["data"]?["PATCHED"] as JObject)?["client"]?.ToString();
+                if (!string.IsNullOrEmpty(patched) && patched.StartsWith("["))
+                    coords.Add(patched.Trim('[', ']'));
+                if (installProfile["libraries"] is JArray ipLibs)
+                {
+                    foreach (var l in ipLibs)
+                    {
+                        string n = l["name"]?.ToString() ?? "";
+                        // 只要 neoforge 本体（带 classifier universal 或纯本体），不要 installertools 等
+                        if (n.StartsWith("net.neoforged:neoforge:", StringComparison.OrdinalIgnoreCase)
+                            && n.Contains("universal"))
+                            coords.Add(n);
+                    }
+                }
+
+                if (coords.Count == 0) return;
+                if (launchProfile["libraries"] == null) launchProfile["libraries"] = new JArray();
+                var libs = (JArray)launchProfile["libraries"];
+
+                foreach (string coord in coords)
+                {
+                    var c = MavenHelper.Parse(coord);
+                    if (c == null) continue;
+                    string local = MavenHelper.GetLocalPath(c);
+                    if (string.IsNullOrEmpty(local) || !File.Exists(local)) continue;
+                    if (libs.Any(l => string.Equals(l["name"]?.ToString(), coord, StringComparison.OrdinalIgnoreCase))) continue;
+
+                    string relPath = c.RelativePath; // group/artifact/version/artifact-version[-classifier].jar
+                    libs.Add(new JObject
+                    {
+                        ["name"] = coord,
+                        ["downloads"] = new JObject
+                        {
+                            ["artifact"] = new JObject
+                            {
+                                ["path"] = relPath,
+                                ["url"] = "https://bmclapi2.bangbang93.com/maven/" + relPath
+                            }
+                        }
+                    });
+                }
             }
             catch { }
         }
