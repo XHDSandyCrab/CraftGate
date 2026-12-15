@@ -49,14 +49,23 @@ namespace CraftGate.Services
             internal string DeviceCode { get; set; }
         }
 
-        /// <summary>读取本地缓存的 session；没有则返回 null。</summary>
-        public static MicrosoftSession TryRestore()
+        /// <summary>
+        /// 读取本地缓存的 session。
+        /// 【2026-12-15 修复多账户串号】缓存是单文件，只存最后一次登录的账户。
+        /// 恢复时必须传入当前账户的 UUID 校验：不匹配就返回 null，绝不把别的账户的
+        /// token/UUID/用户名覆盖到当前账户上。账户身份以 account.json 为准。
+        /// </summary>
+        public static MicrosoftSession TryRestore(string expectedUuid = null)
         {
             try
             {
                 if (!File.Exists(AccountFile)) return null;
                 var c = JsonConvert.DeserializeObject<CachedSession>(File.ReadAllText(AccountFile));
                 if (c == null || string.IsNullOrEmpty(c.AccessToken) || string.IsNullOrEmpty(c.Uuid)) return null;
+                // 校验 UUID：缓存属于别的账户 → 不采用
+                if (!string.IsNullOrEmpty(expectedUuid) &&
+                    !string.Equals(c.Uuid, expectedUuid, StringComparison.OrdinalIgnoreCase))
+                    return null;
                 return c;
             }
             catch { return null; }

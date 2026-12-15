@@ -28,12 +28,53 @@ namespace CraftGate.Core.Game
                 return major;
             }
 
+            // 【2026-12-15修复#5】无 javaVersion 的老版本(≤1.20.4)靠 id/extraVersion 判断。
+            // CraftGate 生成的版本 id 形如 "{mcVersion}-fabric-xxx"，inheritsFrom 也是 mcVersion，
+            // 都从【开头】提取 MC 版本号，避免误匹配后面的 loader 版本(如 0.15.2)。
             string id = versionJson["id"]?.ToString() ?? "";
-            if (id.StartsWith("26.")) return 25;
-            if (id.StartsWith("1.20.5") || id.StartsWith("1.20.6") || id.StartsWith("1.21")) return 21;
-            if (id.StartsWith("1.18") || id.StartsWith("1.19") || id.StartsWith("1.20")) return 17;
-            if (id.StartsWith("1.17")) return 16;
+            string inheritsFrom = versionJson["inheritsFrom"]?.ToString() ?? "";
+            string extra = versionJson["extraVersion"]?.ToString() ?? "";
+            string mc = ExtractLeadingVersion(inheritsFrom) ?? ExtractLeadingVersion(id) ?? ExtractLeadingVersion(extra);
+            // 兜底：整个 id 里找带 "1." 的 MC 版本特征（应对 fabric-loader-x-1.20.4 这种非常规 id）
+            if (string.IsNullOrEmpty(mc))
+            {
+                var m = System.Text.RegularExpressions.Regex.Match(id, @"(?:^|[^0-9])(1\.\d{1,2}(?:\.\d{1,2})?)");
+                if (m.Success) mc = m.Groups[1].Value;
+            }
+            if (string.IsNullOrEmpty(mc)) return 8;
+
+            // MC 版本 → Java 版本（数值比较，避免字符串误判）
+            int[] p = ParseVersionParts(mc);
+            int maj = p.Length > 0 ? p[0] : 1;
+            int min = p.Length > 1 ? p[1] : 0;
+            int patch = p.Length > 2 ? p[2] : 0;
+            // 1.x 系列：minor>=21 或 (minor==20&&patch>=5) → Java21；18-20.4 → 17；17 → 16；更早 → 8
+            if (maj >= 26) return 25;          // 26.x 新版体系
+            if (maj > 1) return 21;            // 未来 2.x 等
+            if (min >= 21) return 21;
+            if (min == 20 && patch >= 5) return 21;
+            if (min >= 18) return 17;
+            if (min == 17) return 16;
             return 8;
+        }
+
+        /// <summary>从字符串开头提取版本号(如 "1.20.4-fabric-x" → "1.20.4"，"26.2-forge-x" → "26.2")。</summary>
+        private static string ExtractLeadingVersion(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return null;
+            var m = System.Text.RegularExpressions.Regex.Match(s, @"^(\d{1,2}(?:\.\d{1,2}){1,2})");
+            return m.Success ? m.Groups[1].Value : null;
+        }
+
+        /// <summary>"1.20.4" → [1,20,4]；非数字段返回空数组。</summary>
+        private static int[] ParseVersionParts(string v)
+        {
+            if (string.IsNullOrEmpty(v)) return new int[0];
+            var parts = v.Split('.');
+            var result = new int[parts.Length];
+            for (int i = 0; i < parts.Length; i++)
+                if (!int.TryParse(parts[i], out result[i])) return new int[0];
+            return result;
         }
 
         public static async Task<string> EnsureJavaAsync(int majorVersion, Action<string> logCallback)

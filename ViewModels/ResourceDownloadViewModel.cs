@@ -76,7 +76,13 @@ namespace CraftGate.ViewModels
                 var scanDirs = new System.Collections.Generic.List<string>();
                 if (ConfigManager.Settings.EnableVersionIsolation)
                 {
-                    if (Directory.Exists(PathManager.VersionsDir))
+                    // 【2026-12-15修复#4】只扫描【当前实例】的mods目录，不再遍历所有版本。
+                    // 之前遍历全部版本目录 → 1.21.1装的mod在26.2实例也被判"已安装"→默认不勾选→
+                    // 目标目录其实没有该mod，启动崩溃。
+                    string currentDir = FindDirForVersion(_currentMcVersion, _currentLoader);
+                    if (!string.IsNullOrEmpty(currentDir))
+                        scanDirs.Add(Path.Combine(PathManager.GetVersionDir(currentDir), "accounts", accountId, "mods"));
+                    else if (Directory.Exists(PathManager.VersionsDir))
                         foreach (var verDir in Directory.GetDirectories(PathManager.VersionsDir))
                             scanDirs.Add(Path.Combine(verDir, "accounts", accountId, "mods"));
                 }

@@ -33,6 +33,8 @@ namespace CraftGate.Core.Game
             if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
 
             // 👇 直接使用单线程流式下载（和浏览器完全一致）
+            try
+            {
             using (var response = await _client.GetAsync(finalUrl, HttpCompletionOption.ResponseHeadersRead))
             {
                 response.EnsureSuccessStatusCode();
@@ -59,11 +61,24 @@ namespace CraftGate.Core.Game
                                 if (totalBytes > 0)
                                     task.Progress = (double)bytesReadTotal / totalBytes * 100;
                                 else
-                                    task.Progress = 100; // 如果服务器不给文件大小，直接满进度
+                                    task.Progress = 99; // 【2026-12-15修复#6】服务器不给大小时不再直接100%
+                                // 注：真正完成(100)由调用方在下载成功后设置，这里到99为止，
+                                // 避免中途失败却因Progress=100被统计成"已完成"。
                             }
                         }
                     }
+
+                    // 【2026-12-15修复#3/#6】下载完成后校验长度：声明了Content-Length却没收满→截断→抛异常
+                    if (totalBytes > 0 && bytesReadTotal < totalBytes)
+                        throw new IOException($"文件下载不完整：{bytesReadTotal}/{totalBytes} 字节");
                 }
+            }
+            } // try 块结束
+            catch
+            {
+                // 【2026-12-15修复#3】失败时删除残留的半截文件，避免下次被"文件已存在"误判为已下载
+                try { if (File.Exists(savePath)) File.Delete(savePath); } catch { }
+                throw;
             }
         }
     }

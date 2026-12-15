@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using CraftGate.Models;
@@ -104,7 +105,7 @@ namespace CraftGate.Core.Game
                             // 用 BMCLAPI 国内镜像，官方 resources.download.minecraft.net 国内极慢
                             string url = $"https://bmclapi2.bangbang93.com/assets/{subDir}/{hash}";
                             // 友好显示名：hash 改成"资源_前8位"，避免下载中心一排乱码
-                            assetTasks.Add(new FileDownloadTask { Url = url, SavePath = savePath, FileName = $"资源_{hash.Substring(0, Math.Min(8, hash.Length))}", FileSize = -1, Category = "游戏资源" });
+                            assetTasks.Add(new FileDownloadTask { Url = url, SavePath = savePath, FileName = $"资源_{hash.Substring(0, Math.Min(8, hash.Length))}", FileSize = -1, ExpectedSha1 = hash, Category = "游戏资源" });
                         }
                     }
                 }
@@ -125,7 +126,13 @@ namespace CraftGate.Core.Game
 
                 foreach (var task in assetTasks)
                 {
-                    if (File.Exists(task.SavePath)) continue; // 哈希资源已存在，跳过
+                    // 【2026-12-15修复#3】不仅查存在，还校验SHA1——中断残留的截断文件必须重下
+                    if (File.Exists(task.SavePath))
+                    {
+                        if (string.IsNullOrEmpty(task.ExpectedSha1) || VerifySha1(task.SavePath, task.ExpectedSha1))
+                            continue; // 校验通过，已下载
+                        try { File.Delete(task.SavePath); } catch { } // 损坏文件删掉重下
+                    }
                     task.Status = "等待中"; missingAssets.Add(task);
                     allTasksToAdd.Add(task);
                 }
@@ -137,6 +144,7 @@ namespace CraftGate.Core.Game
 
                 int totalTasks = missingTasks.Count;
                 int completedTasks = 0;
+                int failedTasks = 0; // 【2026-12-15修复#2】统计失败数，有失败就不能报"完成"
 
                 if (totalTasks > 0)
                 {
@@ -154,6 +162,7 @@ namespace CraftGate.Core.Game
                             }
                             catch (Exception ex)
                             {
+                                Interlocked.Increment(ref failedTasks);
                                 task.Status = "下载失败";
                                 progressCallback?.Invoke($"[警告] 核心库 {task.FileName} 下载失败: {ex.Message}", 10);
                             }
@@ -183,10 +192,14 @@ namespace CraftGate.Core.Game
                             {
                                 task.Status = "下载中";
                                 await DownloadWithRetryAsync(task);
+                                // 【2026-12-15修复#3】下载后校验SHA1，损坏则重下/判失败
+                                if (!string.IsNullOrEmpty(task.ExpectedSha1) && !VerifySha1(task.SavePath, task.ExpectedSha1))
+                                    throw new IOException($"资源校验失败(SHA1不匹配): {task.FileName}");
                                 task.Progress = 100; // 绝对闭环
                             }
                             catch
                             {
+                                Interlocked.Increment(ref failedTasks);
                                 task.Status = "下载失败";
                             }
                             finally
@@ -202,6 +215,13 @@ namespace CraftGate.Core.Game
                         });
                         await Task.WhenAll(assetDownloadTasks);
                     }
+                }
+
+                // 【2026-12-15修复#2】有任一核心库/资源下载失败就不能报"完成"，返回false让上层中止安装
+                if (failedTasks > 0)
+                {
+                    progressCallback?.Invoke($"[失败] 有 {failedTasks} 个文件下载失败，请检查网络后重试！", 0);
+                    return false;
                 }
 
                 progressCallback?.Invoke($"[完成] 游戏和资源全部下载完毕！", 100);
@@ -252,6 +272,22 @@ namespace CraftGate.Core.Game
             if (url.StartsWith("https://resources.download.minecraft.net/", StringComparison.OrdinalIgnoreCase))
                 return mirror + "/assets/" + url.Substring("https://resources.download.minecraft.net/".Length);
             return url;
+        }
+
+        /// <summary>【2026-12-15修复#3】校验文件SHA1是否与期望一致（资源文件完整性）。</summary>
+        private static bool VerifySha1(string path, string expected)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(expected) || !File.Exists(path)) return false;
+                using (var sha = SHA1.Create())
+                using (var fs = File.OpenRead(path))
+                {
+                    string actual = BitConverter.ToString(sha.ComputeHash(fs)).Replace("-", "").ToLowerInvariant();
+                    return string.Equals(actual, expected.Trim().ToLowerInvariant(), StringComparison.Ordinal);
+                }
+            }
+            catch { return false; }
         }
 
         private static bool CheckRulesAllowed(JToken rules)

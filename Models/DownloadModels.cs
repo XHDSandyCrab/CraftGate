@@ -33,6 +33,8 @@ namespace CraftGate.Models
 
         public string Category { get; set; } = "其他文件";
         public long FileSize { get; set; } = -1;
+        // 【2026-12-15 修复#3】期望的 SHA1（资源文件），用于校验已存在文件/下载完整性，空表示不校验
+        public string ExpectedSha1 { get; set; } = "";
 
         private double _progress;
         public double Progress

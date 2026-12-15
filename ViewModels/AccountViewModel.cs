@@ -538,12 +538,13 @@ namespace CraftGate.ViewModels
             var acc = AccountService.CurrentAccount;
             if (acc.IsMicrosoft)
             {
-                var session = MicrosoftLoginService.TryRestore();
-                if (session != null)
+                // 【2026-12-15 修复多账户串号】只取匹配当前账户UUID的token；
+                // 身份字段(Uuid/Username)以 account.json 为准，绝不被单文件缓存覆盖。
+                // 且只在 account.json 里token为空时才用缓存补（正常应在登录时已存好）。
+                var session = MicrosoftLoginService.TryRestore(acc.Uuid);
+                if (session != null && string.IsNullOrEmpty(acc.AccessToken))
                 {
                     acc.AccessToken = session.AccessToken;
-                    acc.Uuid = session.Uuid;
-                    acc.Username = session.Username;
                     AccountService.Save();
                 }
             }
