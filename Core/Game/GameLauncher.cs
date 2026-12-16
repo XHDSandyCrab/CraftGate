@@ -459,17 +459,17 @@ namespace CraftGate.Core.Game
                     }
                 }
 
-                // 【2026-12-16修复】老架构 NeoForge(1.20.2~1.21.x)：client 库(net.neoforged:neoforge:x:client)
-                // 已注入 JSON 进 classpath，它本身就是含MC类的本体；版本目录的 {version}.jar 是它的副本，
-                // 两个含相同MC类的jar同时进module path会触发 "Modules minecraft and neoforge export package"
-                // 冲突。而且官方 -DignoreList 本就忽略版本目录jar。故有client库时跳过 jarPath。
+                // 【2026-12-16修复】老架构 NeoForge(1.20.2~1.21.x)：MC 本体是注入的 net.minecraft:client:...:srg，
+                // 版本目录的 {version}.jar(neoforge:client 的副本)含相同MC类，官方 -DignoreList 本就忽略它。
+                // 两个含相同MC类的jar同时进module path会触发 "Modules minecraft and neoforge export package" 冲突，
+                // 故有 MC_SRG 库时跳过版本目录 jar。
                 bool legacyNeoForge = false;
                 if (libraries != null)
                     legacyNeoForge = libraries.Any(l =>
                     {
                         string n = l["name"]?.ToString() ?? "";
-                        return n.StartsWith("net.neoforged:neoforge:", StringComparison.OrdinalIgnoreCase)
-                            && n.EndsWith(":client", StringComparison.OrdinalIgnoreCase);
+                        return n.StartsWith("net.minecraft:client:", StringComparison.OrdinalIgnoreCase)
+                            && n.EndsWith(":srg", StringComparison.OrdinalIgnoreCase);
                     });
                 if (File.Exists(jarPath) && !legacyNeoForge) classpathEntries.Add(jarPath);
                 string classPath = string.Join(";", classpathEntries);

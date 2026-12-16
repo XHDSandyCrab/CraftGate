@@ -540,13 +540,14 @@ namespace CraftGate.Core.Game
         }
 
         /// <summary>
-        /// 【2026-12-16 三修】NeoForge 注入本体库到 JSON，兼容新旧两种架构：
-        /// - 老架构(1.20.2~1.21.x, BootstrapLauncher+FML4)：data.PATCHED=[net.neoforged:neoforge:x:client]。
-        ///   启动器 -DignoreList 会忽略版本目录jar，必须把 client 库(含MC类+NeoForge mod)注入JSON进classpath，
-        ///   否则报 "neoforge [MISSING]" + "NoClassDefFoundError: LoadingOverlay"。
+        /// 【2026-12-16 四修】NeoForge 注入库到 JSON，兼容新旧两种架构：
+        /// - 老架构(1.20.2~1.21.x, BootstrapLauncher+FML4)：MC 本体是 data.MC_SRG.client
+        ///   (net.minecraft:client:{neoform}:srg)，必须注入它进 classpath，否则 LoadingOverlay 找不到；
+        ///   NeoForge mod 本体是 universal（含 neoforge.mods.toml，FML-System-Mods: neoforge）。
+        ///   【关键教训】绝不能注入 neoforge:client(PATCHED产物)——它虽含MC类，但与MC_SRG的srg jar
+        ///   形成两个MC本体 → "Modules minecraft and neoforge export package X" 模块冲突。
         /// - 新架构(26.x, FML11)：data.PATCHED=[minecraft-client-patched]，版本目录主jar已是它，
-        ///   只注入 universal 补 NeoForge 类；再注入 patched 会出现两个 modid=minecraft 的 dev 误判。
-        /// 判断依据：PATCHED 坐标是否形如 net.neoforged:neoforge:*:client。
+        ///   只注入 universal 补 NeoForge 类；注入 patched 会出现两个 modid=minecraft 的 dev 误判。
         /// </summary>
         private static void InjectPatchedLibrary(JObject installProfile, JObject launchProfile)
         {
@@ -554,7 +555,6 @@ namespace CraftGate.Core.Game
             {
                 var coords = new List<string>();
                 var patched = (installProfile["data"]?["PATCHED"] as JObject)?["client"]?.ToString() ?? "";
-                // 【判断架构】PATCHED 是 neoforge:client → 老架构，需要注入 client
                 bool oldArch = patched.Contains("net.neoforged:neoforge:") && patched.Contains(":client");
 
                 if (installProfile["libraries"] is JArray ipLibs)
@@ -562,27 +562,21 @@ namespace CraftGate.Core.Game
                     foreach (var l in ipLibs)
                     {
                         string n = l["name"]?.ToString() ?? "";
-                        if (oldArch)
-                        {
-                            // 老架构：注入 neoforge:client（本体，含 MC 类）——这是从 PATCHED 推出来的坐标
-                            if (n.StartsWith("net.neoforged:neoforge:", StringComparison.OrdinalIgnoreCase)
-                                && n.EndsWith(":universal", StringComparison.OrdinalIgnoreCase))
-                                coords.Add(n); // universal 也要（API）
-                        }
-                        else
-                        {
-                            // 新架构(26.x)：只注入 universal
-                            if (n.StartsWith("net.neoforged:neoforge:", StringComparison.OrdinalIgnoreCase)
-                                && n.Contains("universal"))
-                                coords.Add(n);
-                        }
+                        // 两种架构都要注入 universal（NeoForge mod 本体）
+                        if (n.StartsWith("net.neoforged:neoforge:", StringComparison.OrdinalIgnoreCase)
+                            && n.Contains("universal"))
+                            coords.Add(n);
                     }
-                    // 老架构：额外注入 client（PATCHED 坐标本身，去掉方括号）
-                    if (oldArch && patched.StartsWith("["))
+                    // 老架构：额外注入 MC_SRG.client（真正的 MC 本体），不是 neoforge:client
+                    if (oldArch)
                     {
-                        string clientCoord = patched.Trim('[', ']');
-                        if (!coords.Any(c => string.Equals(c, clientCoord, StringComparison.OrdinalIgnoreCase)))
-                            coords.Add(clientCoord);
+                        string mcSrg = (installProfile["data"]?["MC_SRG"] as JObject)?["client"]?.ToString() ?? "";
+                        if (mcSrg.StartsWith("["))
+                        {
+                            string mcSrgCoord = mcSrg.Trim('[', ']');
+                            if (!coords.Any(c => string.Equals(c, mcSrgCoord, StringComparison.OrdinalIgnoreCase)))
+                                coords.Add(mcSrgCoord);
+                        }
                     }
                 }
 
