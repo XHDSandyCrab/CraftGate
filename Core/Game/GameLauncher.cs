@@ -768,7 +768,9 @@ namespace CraftGate.Core.Game
             if (token.Type == JTokenType.Object)
             {
                 JToken rules = token["rules"];
-                if (rules != null && !CheckRulesAllowed(rules)) return result;
+                // 【2026-12-16修复】jvm/game 参数默认不启用(false)，只有明确 allow 当前平台才加入，
+                // 否则 allow-osx 的 -XstartOnFirstThread 会被错误加到 Windows 命令。
+                if (rules != null && !CheckRulesAllowed(rules, defaultAllowed: false)) return result;
                 JToken value = token["value"];
                 if (value == null) return result;
                 if (value.Type == JTokenType.String) result.Add(ReplacePlaceholders(value.ToString(), placeholders));
@@ -817,11 +819,16 @@ namespace CraftGate.Core.Game
             return Path.Combine(group, artifact, ver, artifact + "-" + ver + classifier + ".jar");
         }
 
-        private static bool CheckRulesAllowed(JToken rules)
+        /// <summary>
+        /// 判断 Mojang rules 是否适用于当前平台。
+        /// 【2026-12-16 修复回归】库(libraries)与 jvm/game 参数语义不同，必须区分默认值：
+        /// - 库：defaultAllowed=true，无规则/规则的os不匹配Windows时默认加载（否则缺库）；
+        /// - jvm/game参数：defaultAllowed=false，只有明确 allow 当前平台才启用，
+        ///   否则 "-XstartOnFirstThread"(allow osx) 会被错误加到 Windows 启动命令导致JVM拒绝启动。
+        /// </summary>
+        private static bool CheckRulesAllowed(JToken rules, bool defaultAllowed = true)
         {
-            // 【2026-12-15修复#20】默认 true：Windows 平台无匹配规则时应允许该库，
-            // 原默认 false 导致"只 disallow linux"这类规则的库在 Windows 上被跳过→启动缺库。
-            bool allowed = true;
+            bool allowed = defaultAllowed;
             bool is64 = System.Environment.Is64BitProcess;
             string currentArch = is64 ? "x64" : "x86";
             foreach (var rule in rules)
@@ -830,9 +837,9 @@ namespace CraftGate.Core.Game
                 string osName = (rule["os"] is JToken osToken && osToken["name"] is JToken osNameToken) ? osNameToken.ToString() : null;
                 string osArch = (rule["os"] is JToken osTok2 && osTok2["arch"] is JToken archTok) ? archTok.ToString() : null;
                 if (rule["features"] != null) continue;
-                // os.name 不符合 → 跳过该规则
+                // os.name 不符合 → 跳过该规则（不是否定，是不适用）
                 if (osName != null && osName != "windows") continue;
-                // os.arch 不符合 → 跳过该规则（如 x86-only 规则在 x64 上不生效）
+                // os.arch 不符合 → 跳过该规则
                 if (osArch != null && osArch != currentArch) continue;
                 if (action == "allow") allowed = true;
                 else if (action == "disallow") allowed = false;
