@@ -171,10 +171,37 @@ namespace CraftGate.Controls
             RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.NearestNeighbor);
             // 不在这里渲染：由 IsActive（视口可见）触发，避免一次性构建几十个 3D 模型
             // 常驻面板（AutoActivate=true）加载后自动激活
-            Loaded += (_, __) => { if (AutoActivate) IsActive = true; else if (IsActive && !_modelBuilt) BuildModel(); };
+            Loaded += (_, __) =>
+            {
+                if (AutoActivate) IsActive = true; else if (IsActive && !_modelBuilt) BuildModel();
+                // 重新加载时确保事件已订阅（配合 Unloaded 退订，支持虚拟化复用）
+                if (_visibilityHandler == null)
+                {
+                    _visibilityHandler = vis => Dispatcher.BeginInvoke(new Action(UpdateIdleAnimation));
+                    VisibilityService.VisibilityChanged += _visibilityHandler;
+                    Unloaded += SkinPreview3D_Unloaded;
+                }
+            };
 
             // 窗口不可见时停掉常驻手臂动画，恢复可见时再启动
-            VisibilityService.VisibilityChanged += _ => Dispatcher.BeginInvoke(new Action(UpdateIdleAnimation));
+            // 【2026-12-15修复#7】用具名 handler 并在 Unloaded 退订——原来用 lambda 订阅静态事件，
+            // 闭包捕获 this 导致每个 SkinPreview3D 实例被静态事件永久引用无法GC，反复切页内存/CPU持续增长。
+            _visibilityHandler = vis => Dispatcher.BeginInvoke(new Action(UpdateIdleAnimation));
+            VisibilityService.VisibilityChanged += _visibilityHandler;
+            Unloaded += SkinPreview3D_Unloaded;
+        }
+
+        private Action<bool> _visibilityHandler;
+
+        private void SkinPreview3D_Unloaded(object sender, RoutedEventArgs e)
+        {
+            // 退订静态事件，断开对 this 的引用，允许实例被回收
+            if (_visibilityHandler != null)
+            {
+                VisibilityService.VisibilityChanged -= _visibilityHandler;
+                _visibilityHandler = null;
+            }
+            Unloaded -= SkinPreview3D_Unloaded;
         }
 
         private void StartIdle()

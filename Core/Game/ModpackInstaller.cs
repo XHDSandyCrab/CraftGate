@@ -119,7 +119,8 @@ namespace CraftGate.Core.Game
         {
             try
             {
-                string manifestJson = await _client.GetStringAsync("https://launchermeta.mojang.com/mc/game/version_manifest_v2.json");
+                // 【2026-12-15修复#21】走 HttpService（按镜像设置替换域名），不再直连官方——国内极慢/超时
+                string manifestJson = await HttpService.GetStringAsync("https://launchermeta.mojang.com/mc/game/version_manifest_v2.json");
                 var manifest = JObject.Parse(manifestJson);
                 var versionObj = manifest["versions"]?.FirstOrDefault(v => v["id"]?.ToString() == mcVersion);
                 return versionObj?["url"]?.ToString();

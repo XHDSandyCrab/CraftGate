@@ -292,13 +292,23 @@ namespace CraftGate.Core.Game
 
         private static bool CheckRulesAllowed(JToken rules)
         {
-            bool allowed = false;
+            // 【2026-12-15修复#20】默认 true（Windows 平台无 rule 或 rule 只针对其他OS时应允许）。
+            // 原默认 false + 忽略"仅 disallow linux"规则 → Windows 少下库 → 启动失败。
+            // Mojang 规范：规则按顺序应用，os 字段不匹配当前平台(windows)的规则跳过。
+            bool allowed = true;
             foreach (var rule in rules)
             {
                 string action = rule["action"]?.ToString();
                 string osName = rule["os"]?["name"]?.ToString();
-                if (action == "allow" && (osName == null || osName == "windows")) allowed = true;
-                else if (action == "disallow" && (osName == null || osName == "windows")) allowed = false;
+                string osArch = rule["os"]?["arch"]?.ToString();
+                // os 指定了且不是 windows → 该规则与本机无关，跳过
+                if (!string.IsNullOrEmpty(osName) && !string.Equals(osName, "windows", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                // arch 指定但本机是 x64/x86 之外的（如 arm64 规则）也跳过（本机按 x64 处理）
+                if (!string.IsNullOrEmpty(osArch) && osArch != "x86" && osArch != "x64")
+                    continue;
+                if (action == "allow") allowed = true;
+                else if (action == "disallow") allowed = false;
             }
             return allowed;
         }

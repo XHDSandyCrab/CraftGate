@@ -748,6 +748,20 @@ namespace CraftGate.ViewModels
         // ===== 编辑账户 =====
         private async void OpenEdit(string id)
         {
+            try
+            {
+                await OpenEditAsync(id);
+            }
+            catch (Exception ex)
+            {
+                // 【2026-12-15修复#17】async void 异常无法被调用方捕获，必须自己兜住，
+                // 否则目录被占用/权限不足等异常会冒泡到 WPF 同步上下文直接崩进程。
+                ShowNotice("打开编辑页失败：" + ex.Message, "错误");
+            }
+        }
+
+        private async Task OpenEditAsync(string id)
+        {
             var acc = AccountService.Accounts.FirstOrDefault(a => a.Id == id);
             if (acc == null) return;
             // 先切到要编辑的账户，复用右侧的皮肤/名称状态
@@ -1447,7 +1461,11 @@ namespace CraftGate.ViewModels
             try
             {
                 Directory.CreateDirectory(PathManager.SkinsCacheDir);
-                string internalPath = Path.Combine(PathManager.SkinsCacheDir, "user_cape.png");
+                // 【2026-12-15修复#19】披风图集按账户隔离，不再所有账户共用 user_cape.png——
+                // 之前多账户各设不同披风后互相覆盖，切换账户看到的/游戏里用的都是别人的披风。
+                string accountCapeId = AccountService.CurrentAccount?.Id ?? "default";
+                foreach (char ch in System.IO.Path.GetInvalidFileNameChars()) accountCapeId = accountCapeId.Replace(ch, '_');
+                string internalPath = Path.Combine(PathManager.SkinsCacheDir, $"user_cape_{accountCapeId}.png");
                 // 有已选鞘翅 → 用 ImageSharp 合成图集；没有则直接用披风原图
                 string elytraSrc = SelectedElytra != null && File.Exists(SelectedElytra.TexturePath)
                     ? SelectedElytra.TexturePath : null;
@@ -1495,7 +1513,10 @@ namespace CraftGate.ViewModels
             try
             {
                 Directory.CreateDirectory(PathManager.SkinsCacheDir);
-                string internalPath = Path.Combine(PathManager.SkinsCacheDir, "user_cape.png");
+                // 【2026-12-15修复#19】同 ApplyCape，鞘翅图集也按账户隔离
+                string accountCapeId2 = AccountService.CurrentAccount?.Id ?? "default";
+                foreach (char ch in System.IO.Path.GetInvalidFileNameChars()) accountCapeId2 = accountCapeId2.Replace(ch, '_');
+                string internalPath = Path.Combine(PathManager.SkinsCacheDir, $"user_cape_{accountCapeId2}.png");
                 string capeSrc = SelectedCape != null && File.Exists(SelectedCape.TexturePath)
                     ? SelectedCape.TexturePath : null;
                 bool composed = CapeElytraComposer.Compose(capeSrc, elytra.TexturePath, internalPath);

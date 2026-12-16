@@ -107,13 +107,14 @@ namespace CraftGate.Services
             try
             {
                 Directory.CreateDirectory(PathManager.DataDir);
-                // 确保当前账户在列表里
-                var cur = CurrentAccount;
-                if (!Accounts.Any(a => a.Id == cur.Id)) Accounts.Add(cur);
+                // 【2026-12-15修复#18】允许账户列表为空（删光场景）——原来无条件把CurrentAccount加回，
+                // 导致删光后Save又写回一个空账户，与"删光"意图不符。
+                var cur = Accounts.FirstOrDefault(a => a.Id == _currentId) ?? Accounts.FirstOrDefault();
+                if (cur != null && !Accounts.Any(a => a.Id == cur.Id)) Accounts.Add(cur);
                 var json = JsonConvert.SerializeObject(Accounts, Formatting.Indented);
                 File.WriteAllText(AccountFile, json);
-                // 记住当前选中的账户，下次启动恢复
-                File.WriteAllText(CurrentIdFile, cur.Id ?? "");
+                // 记住当前选中的账户，下次启动恢复（无账户时写空）
+                File.WriteAllText(CurrentIdFile, cur?.Id ?? "");
             }
             catch { }
         }
@@ -142,7 +143,9 @@ namespace CraftGate.Services
         public static bool RemoveAccount(string id)
         {
             var acc = Accounts.FirstOrDefault(a => a.Id == id);
-            if (acc == null || Accounts.Count <= 1) return false;
+            // 【2026-12-15修复#18】允许删光所有账户——用户明确要求过(VM有"删光"分支但这里Count<=1拒绝，
+            // 导致删最后一个账户静默失败)。去掉 Count<=1 限制。
+            if (acc == null) return false;
             Accounts.Remove(acc);
             if (_currentId == id)
             {

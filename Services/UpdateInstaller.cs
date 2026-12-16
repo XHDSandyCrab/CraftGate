@@ -19,8 +19,12 @@ namespace CraftGate.Services
     {
         private static readonly HttpClient _client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
 
-        /// <summary>下载新版 exe。progress: 0~100。返回保存路径。</summary>
-        public static async Task<string> DownloadAsync(string url, string fileName, Action<double, string> progress)
+        /// <summary>
+        /// 下载新版 exe。progress: 0~100。返回保存路径。
+        /// 【2026-12-15修复#9】expectedSize/GitHub Release 声明的字节数，下载后校验长度+PE头(MZ)，
+        /// 防止截断文件或错误页被当作更新包覆盖正在运行的 exe。
+        /// </summary>
+        public static async Task<string> DownloadAsync(string url, string fileName, Action<double, string> progress, long expectedSize = 0)
         {
             string tempDir = Path.Combine(Path.GetTempPath(), "CraftGateUpdate");
             Directory.CreateDirectory(tempDir);
@@ -44,6 +48,20 @@ namespace CraftGate.Services
                         progress?.Invoke(pct, $"{read / 1024 / 1024} / {total / 1024 / 1024} MB");
                     }
                 }
+            }
+
+            // 【2026-12-15修复#9】校验下载包：长度 + PE头(MZ)，防止损坏文件覆盖exe
+            var fi = new FileInfo(savePath);
+            if (!fi.Exists || fi.Length < 1024)
+                throw new IOException("更新包下载失败：文件为空或过小");
+            if (expectedSize > 0 && fi.Length != expectedSize)
+                throw new IOException($"更新包大小不符：下载 {fi.Length} 字节，应为 {expectedSize} 字节，请重试");
+            // Windows 可执行文件以 "MZ" 开头；错误页(HTML)会以 "<" 开头被识破
+            using (var fs = File.OpenRead(savePath))
+            {
+                int b0 = fs.ReadByte(), b1 = fs.ReadByte();
+                if (b0 != 'M' || b1 != 'Z')
+                    throw new IOException("更新包格式错误：不是有效的 Windows 程序，请重试或从发布页手动下载");
             }
             return savePath;
         }

@@ -526,6 +526,11 @@ namespace CraftGate.ViewModels
             string versionForDir = null;
             if (ConfigManager.Settings.EnableVersionIsolation)
                 versionForDir = FindDirForVersion(wantedMc, wantedLoader);
+            else
+                // 【2026-12-15修复#14】关闭版本隔离时，mods 装在 .minecraft/accounts/{账户}/mods，
+                // 与版本无关。之前 versionForDir 恒 null → 无条件弹文件夹选择器，不自动装到账户目录。
+                // 传一个占位版本即可（GetAccountGameDir 关隔离时忽略该参数）。
+                versionForDir = "global";
 
             // 找不到匹配版本目录 → 返回null，让调用方弹文件夹选择器让用户自己选
             if (string.IsNullOrEmpty(versionForDir)) return null;
@@ -698,6 +703,10 @@ namespace CraftGate.ViewModels
         }
 
         // 分析单个依赖（供并行调用）；返回 null 表示该依赖无需/无法下载
+        // 【2026-12-15修复#15】依赖分析失败原因（网络/API错误），用于向用户提示"有依赖未识别"，
+        // 避免必需依赖被静默丢弃导致只装主mod崩溃。
+        private readonly System.Collections.Generic.List<string> _dependencyErrors = new System.Collections.Generic.List<string>();
+
         private async Task<DependencyDisplayItem> AnalyzeDependencyAsync(ModrinthDependency dep)
         {
             try
@@ -740,7 +749,15 @@ namespace CraftGate.ViewModels
                     TargetPath = GetTargetDir(projInfo, bestVersion)
                 };
             }
-            catch { return null; }
+            catch (Exception depEx)
+            {
+                // 【2026-12-15修复#15】记录失败原因，不再静默吞掉必需依赖的解析错误
+                string label = !string.IsNullOrEmpty(dep.ProjectId) ? dep.ProjectId : dep.VersionId;
+                lock (_dependencyErrors)
+                    _dependencyErrors.Add($"{label}: {depEx.Message}");
+                DbgLog($"  [依赖分析失败] {label}: {depEx.Message}");
+                return null;
+            }
         }
 
         private async Task PrepareDownloadAsync(ModrinthVersion version)
@@ -800,10 +817,21 @@ namespace CraftGate.ViewModels
                         .Where(d => seen.Add(!string.IsNullOrEmpty(d.ProjectId) ? d.ProjectId : d.VersionId))
                         .ToList();
 
-                    var depTasks = requiredDeps.Select(dep => AnalyzeDependencyAsync(dep));
-                    DbgLog($"  依赖数 {depTasks.Count()}, 开始并发分析...");
+                    lock (_dependencyErrors) _dependencyErrors.Clear();
+                    var depTasks = requiredDeps.Select(dep => AnalyzeDependencyAsync(dep)).ToList();
+                    DbgLog($"  依赖数 {depTasks.Count}, 开始并发分析...");
                     var depResults = await Task.WhenAll(depTasks);
                     DbgLog($"  依赖分析完成");
+                    // 【2026-12-15修复#15】有依赖解析失败要明确提示，避免只装主mod缺依赖崩溃
+                    lock (_dependencyErrors)
+                    {
+                        if (_dependencyErrors.Count > 0)
+                        {
+                            string detail = string.Join("；", _dependencyErrors.Take(3));
+                            StatusText = $"⚠ 有 {_dependencyErrors.Count} 个必需依赖未能识别（{detail}）。强行安装主模组可能因缺依赖崩溃，请检查网络后重试。";
+                            DbgLog($"  [警告] 依赖分析失败 {_dependencyErrors.Count} 个");
+                        }
+                    }
 
                     // 二次去重：按 ProjectId（显示名可能相同但 id 不同 → 重复识别），并标记已安装
                     var addedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)

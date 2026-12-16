@@ -54,6 +54,44 @@ namespace CraftGate.Services
             return 8;
         }
 
+        /// <summary>
+        /// 【2026-12-15修复#10】实际探测某个 java.exe 的主版本(如 8/17/21/25)，失败返回 -1。
+        /// 用于回退到系统Java时校验版本是否满足游戏要求，避免Java8启动Java21游戏崩溃。
+        /// </summary>
+        public static int GetJavaMajorVersion(string javaExe)
+        {
+            if (string.IsNullOrEmpty(javaExe) || !File.Exists(javaExe)) return -1;
+            try
+            {
+                var psi = new System.Diagnostics.ProcessStartInfo(javaExe, "-version")
+                {
+                    RedirectStandardError = true,
+                    RedirectStandardOutput = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
+                using (var p = System.Diagnostics.Process.Start(psi))
+                {
+                    string output = p.StandardError.ReadToEnd() + p.StandardOutput.ReadToEnd();
+                    p.WaitForExit(5000);
+                    // java version "21.0.5" / openjdk version "17.0.9" / java version "1.8.0_312"
+                    var m = System.Text.RegularExpressions.Regex.Match(output, "version\\s+\"([^\"]+)\"");
+                    if (!m.Success) return -1;
+                    string ver = m.Groups[1].Value;
+                    var vm = System.Text.RegularExpressions.Regex.Match(ver, @"^(\d+)");
+                    if (!vm.Success) return -1;
+                    int first = int.Parse(vm.Groups[1].Value);
+                    if (first == 1) // 老式 1.8.0 → Java 8
+                    {
+                        var mm = System.Text.RegularExpressions.Regex.Match(ver, @"^1\.(\d+)");
+                        return mm.Success ? int.Parse(mm.Groups[1].Value) : -1;
+                    }
+                    return first; // 新式 21.0.5 / 25.0.1 → 21/25
+                }
+            }
+            catch { return -1; }
+        }
+
         public static string DetectJava()
         {
             // 1. 优先检查环境变量 JAVA_HOME

@@ -108,9 +108,14 @@ namespace CraftGate.Core.Game
         /// </summary>
         public static void EnsurePack(string gameDir, string version, string skinPath, string capePath, Action<string> log)
         {
-            if (string.IsNullOrEmpty(skinPath) || !File.Exists(skinPath))
+            // 【2026-12-15修复#12】不再要求 skinPath 必须存在——只上传披风(无自定义皮肤)的账号
+            // 也需要生成资源包写披风贴图。之前 skinPath 空直接 return，但调用方已清理了 CSL 配置，
+            // 导致这类账号披风完全失效。改为：皮肤/披风至少有一个才继续（调用方已保证）。
+            bool hasSkin = !string.IsNullOrEmpty(skinPath) && File.Exists(skinPath);
+            bool hasCapeOnly = !hasSkin && !string.IsNullOrEmpty(capePath) && File.Exists(capePath);
+            if (!hasSkin && !hasCapeOnly)
             {
-                log?.Invoke("[皮肤] 皮肤文件不存在，跳过换肤资源包生成");
+                log?.Invoke("[皮肤] 皮肤/披风文件都不存在，跳过换肤资源包生成");
                 return;
             }
 
@@ -124,12 +129,15 @@ namespace CraftGate.Core.Game
                 File.WriteAllText(Path.Combine(rpDir, "pack.mcmeta"),
                     mcmeta, new UTF8Encoding(false));
 
-                // 皮肤原样复制到 18 个路径（保留 PNG 透明，不变黑）
-                foreach (string rel in SkinTexturePaths)
+                // 皮肤原样复制到 18 个路径（保留 PNG 透明，不变黑）——【修复#12】仅当有自定义皮肤时
+                if (hasSkin)
                 {
-                    string dest = Path.Combine(rpDir, rel.Replace('/', Path.DirectorySeparatorChar));
-                    Directory.CreateDirectory(Path.GetDirectoryName(dest));
-                    File.Copy(skinPath, dest, true);
+                    foreach (string rel in SkinTexturePaths)
+                    {
+                        string dest = Path.Combine(rpDir, rel.Replace('/', Path.DirectorySeparatorChar));
+                        Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                        File.Copy(skinPath, dest, true);
+                    }
                 }
 
                 // 披风：写入 cape.png（若有）。没有披风时删除旧的，避免残留上一次的披风

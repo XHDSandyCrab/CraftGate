@@ -266,6 +266,9 @@ namespace CraftGate.Services
         public void UpdateProgress()
         {
             Progress = Tasks.Count > 0 ? Tasks.Average(t => t.Progress) : 0;
+            // 【2026-12-15修复#13】TitleText 是计算属性(显示 x/y 完成数)，必须主动通知刷新，
+            // 否则下载中心分组计数永远停在初始值。放在 _sortedOnce return 之前确保每次 tick 都刷。
+            OnPropertyChanged(nameof(TitleText));
 
             // 【性能】原来的逐个 Tasks.Move 排序是 O(n²)，且被 100ms timer 反复触发 → UI 假死。
             // 改为：只在任务列表完成后做一次稳定排序；之后仅更新 Progress 数值，不再移动项。

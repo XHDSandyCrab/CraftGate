@@ -56,6 +56,10 @@ namespace CraftGate.Views
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             };
             SlideTransform.BeginAnimation(TranslateTransform.XProperty, anim);
+
+            // 【2026-12-15修复#8】普通通知(检查更新/成功/失败等)也要自动收起。
+            // 之前 Show() 只 Stop 计时器从不 Start → 这类通知永远挂着直到被下一条替换。
+            _hideTimer.Start();
         }
 
         public void UpdateProgress(double percent, string message)

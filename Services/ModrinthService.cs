@@ -99,7 +99,9 @@ namespace CraftGate.Services
                 string cacheDir = Path.Combine(PathManager.CacheDir, "ModrinthSearch");
                 Directory.CreateDirectory(cacheDir);
                 // 用稳定哈希替代 GetHashCode()——后者跨进程随机，会让缓存每次重启都失效
-                string cacheKey = $"{projectType}_{mcVersion}_{loader}_{offset}_{StableHash(searchQuery ?? "")}.json";
+                // 【2026-12-15修复#16】缓存键加入 limit——不同页面取5条/50条是不同结果，
+                // 之前缺 limit 导致命中错误条数的缓存。
+                string cacheKey = $"{projectType}_{mcVersion}_{loader}_{offset}_{limit}_{StableHash(searchQuery ?? "")}.json";
                 string cacheFile = Path.Combine(cacheDir, SafeFileName(cacheKey));
 
                 // 缓存 7 天过期：模组会持续更新，旧缓存会漏掉新版本

@@ -131,7 +131,8 @@ namespace CraftGate.Views
                         ProgressBarFill.Width = 340 * pct / 100.0;   // 进度条容器宽 340
                         DownloadDetailText.Text = $"正在下载 {pct:0}%";
                         DownloadStatusText.Text = detail;
-                    }));
+                    }),
+                    _result.AssetSize);   // 【2026-12-15修复#9】传入更新包大小用于校验完整性
 
                 DownloadDetailText.Text = "下载完成，准备重启...";
                 DownloadStatusText.Text = "即将自动替换并重新启动 CraftGate";

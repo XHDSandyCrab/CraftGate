@@ -363,6 +363,17 @@ namespace CraftGate.Core.Game
                         logCallback("[错误] 系统 Java 环境也无效，启动中止！");
                         return false;
                     }
+                    // 【2026-12-15修复#10】校验系统Java版本是否满足要求，不满足明确报错而不是让它崩溃。
+                    int sysMajor = JavaDetector.GetJavaMajorVersion(actualJavaPath);
+                    if (sysMajor > 0 && sysMajor < requiredJava)
+                    {
+                        logCallback($"[错误] 系统 Java 版本过低：检测到 Java {sysMajor}，但游戏需要 Java {requiredJava}。请先安装/配置 Java {requiredJava} 或联网让启动器自动下载。");
+                        return false;
+                    }
+                    if (sysMajor < 0)
+                        logCallback($"[警告] 无法确定系统 Java 版本，尝试启动（若版本不符会失败）");
+                    else
+                        logCallback($"[Java] 系统 Java {sysMajor} 满足要求（需 {requiredJava}）");
                 }
 
                 string versionDir = PathManager.GetVersionDir(version);
@@ -723,7 +734,24 @@ namespace CraftGate.Core.Game
                 }
                 return string.Join(" ", parts);
             }
-            if (!string.IsNullOrEmpty(legacyMcArgs)) return ReplacePlaceholders(legacyMcArgs, placeholders);
+            if (!string.IsNullOrEmpty(legacyMcArgs))
+            {
+                // 【2026-12-15修复#11】老版本(≤1.12.2)用 minecraftArguments 字符串，
+                // 之前只做占位符替换不逐参数加引号 → --gameDir 含空格路径被拆成多个参数 → 启动失败。
+                // 先展开占位符，再按 "--key value" 结构逐参数 QuoteArgument。
+                string expanded = ReplacePlaceholders(legacyMcArgs, placeholders);
+                var legacyParts = new List<string>();
+                // 匹配 "--key" 后跟的值（值可能含空格，取到下一个 "--" 之前）
+                var m = System.Text.RegularExpressions.Regex.Match(expanded, @"(?:^|\s)(--\S+)(?:\s+(.*?))?(?=\s+--|$)");
+                while (m.Success)
+                {
+                    legacyParts.Add(m.Groups[1].Value); // --key
+                    string val = m.Groups[2].Value.Trim();
+                    if (!string.IsNullOrEmpty(val)) legacyParts.Add(QuoteArgument(val));
+                    m = m.NextMatch();
+                }
+                return legacyParts.Count > 0 ? string.Join(" ", legacyParts) : expanded;
+            }
             return null;
         }
 
@@ -791,7 +819,9 @@ namespace CraftGate.Core.Game
 
         private static bool CheckRulesAllowed(JToken rules)
         {
-            bool allowed = false;
+            // 【2026-12-15修复#20】默认 true：Windows 平台无匹配规则时应允许该库，
+            // 原默认 false 导致"只 disallow linux"这类规则的库在 Windows 上被跳过→启动缺库。
+            bool allowed = true;
             bool is64 = System.Environment.Is64BitProcess;
             string currentArch = is64 ? "x64" : "x86";
             foreach (var rule in rules)
