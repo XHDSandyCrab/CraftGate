@@ -540,27 +540,49 @@ namespace CraftGate.Core.Game
         }
 
         /// <summary>
-        /// 【2026-12-15 二修】NeoForge 2.0 启动器扫 classpath 找 patched MC jar + universal 本体。
-        /// 关键：版本目录的主 jar（CopyPatchedJar 复制的）已经是 patched MC jar 了，作为 -cp 最后一项加入。
-        /// 所以【只注入 universal】补 NeoForge 类即可；若再注入 minecraft-client-patched 会出现
-        /// 两个 modid=minecraft 的 jar → 启动器当 dev 环境 → 报 "Minecraft-Dists attribute" 错。
+        /// 【2026-12-16 三修】NeoForge 注入本体库到 JSON，兼容新旧两种架构：
+        /// - 老架构(1.20.2~1.21.x, BootstrapLauncher+FML4)：data.PATCHED=[net.neoforged:neoforge:x:client]。
+        ///   启动器 -DignoreList 会忽略版本目录jar，必须把 client 库(含MC类+NeoForge mod)注入JSON进classpath，
+        ///   否则报 "neoforge [MISSING]" + "NoClassDefFoundError: LoadingOverlay"。
+        /// - 新架构(26.x, FML11)：data.PATCHED=[minecraft-client-patched]，版本目录主jar已是它，
+        ///   只注入 universal 补 NeoForge 类；再注入 patched 会出现两个 modid=minecraft 的 dev 误判。
+        /// 判断依据：PATCHED 坐标是否形如 net.neoforged:neoforge:*:client。
         /// </summary>
         private static void InjectPatchedLibrary(JObject installProfile, JObject launchProfile)
         {
             try
             {
                 var coords = new List<string>();
-                // 【不要注入 data.PATCHED】版本目录主 jar 已是它的副本，注入会重复 modid=minecraft。
-                // 只注入 install_profile.libraries 里的 neoforge universal（含 NeoForgeMod 类）
+                var patched = (installProfile["data"]?["PATCHED"] as JObject)?["client"]?.ToString() ?? "";
+                // 【判断架构】PATCHED 是 neoforge:client → 老架构，需要注入 client
+                bool oldArch = patched.Contains("net.neoforged:neoforge:") && patched.Contains(":client");
+
                 if (installProfile["libraries"] is JArray ipLibs)
                 {
                     foreach (var l in ipLibs)
                     {
                         string n = l["name"]?.ToString() ?? "";
-                        // 只要 neoforge 本体（带 classifier universal 或纯本体），不要 installertools 等
-                        if (n.StartsWith("net.neoforged:neoforge:", StringComparison.OrdinalIgnoreCase)
-                            && n.Contains("universal"))
-                            coords.Add(n);
+                        if (oldArch)
+                        {
+                            // 老架构：注入 neoforge:client（本体，含 MC 类）——这是从 PATCHED 推出来的坐标
+                            if (n.StartsWith("net.neoforged:neoforge:", StringComparison.OrdinalIgnoreCase)
+                                && n.EndsWith(":universal", StringComparison.OrdinalIgnoreCase))
+                                coords.Add(n); // universal 也要（API）
+                        }
+                        else
+                        {
+                            // 新架构(26.x)：只注入 universal
+                            if (n.StartsWith("net.neoforged:neoforge:", StringComparison.OrdinalIgnoreCase)
+                                && n.Contains("universal"))
+                                coords.Add(n);
+                        }
+                    }
+                    // 老架构：额外注入 client（PATCHED 坐标本身，去掉方括号）
+                    if (oldArch && patched.StartsWith("["))
+                    {
+                        string clientCoord = patched.Trim('[', ']');
+                        if (!coords.Any(c => string.Equals(c, clientCoord, StringComparison.OrdinalIgnoreCase)))
+                            coords.Add(clientCoord);
                     }
                 }
 
