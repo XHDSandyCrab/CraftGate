@@ -57,6 +57,15 @@ namespace CraftGate.Controls
             set => SetValue(ContentMaxHeightProperty, value);
         }
 
+        public static readonly DependencyProperty EnableScrollProperty = DependencyProperty.Register(
+            nameof(EnableScroll), typeof(bool), typeof(DropDownSection), new PropertyMetadata(true));
+        /// <summary>是否限制展开区高度并显示滚动条。false=展开到底（不滚动），用于生物群系等短列表。</summary>
+        public bool EnableScroll
+        {
+            get => (bool)GetValue(EnableScrollProperty);
+            set => SetValue(EnableScrollProperty, value);
+        }
+
         public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(
             nameof(ItemsSource), typeof(System.Collections.IEnumerable), typeof(DropDownSection), new PropertyMetadata(null));
         public System.Collections.IEnumerable ItemsSource
@@ -71,6 +80,15 @@ namespace CraftGate.Controls
         {
             get => (DataTemplate)GetValue(ItemTemplateProperty);
             set => SetValue(ItemTemplateProperty, value);
+        }
+
+        public static readonly DependencyProperty ShowItemCheckBoxProperty = DependencyProperty.Register(
+            nameof(ShowItemCheckBox), typeof(bool), typeof(DropDownSection), new PropertyMetadata(true));
+        /// <summary>子项右侧勾选框是否显示（子项模板可绑此属性控制 Visibility）</summary>
+        public bool ShowItemCheckBox
+        {
+            get => (bool)GetValue(ShowItemCheckBoxProperty);
+            set => SetValue(ShowItemCheckBoxProperty, value);
         }
     }
 }

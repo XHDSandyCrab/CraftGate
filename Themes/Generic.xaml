@@ -175,8 +175,18 @@
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
-                            <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                          MaxHeight="{Binding ContentMaxHeight, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ScrollViewer.Style>
+                                    <Style TargetType="ScrollViewer">
+                                        <Setter Property="MaxHeight" Value="{Binding ContentMaxHeight, RelativeSource={RelativeSource AncestorType={x:Type ctrl:DropDownSection}}}"/>
+                                        <Style.Triggers>
+                                            <!-- 不滚动：展开到底（去掉进度条） -->
+                                            <DataTrigger Binding="{Binding EnableScroll, RelativeSource={RelativeSource AncestorType={x:Type ctrl:DropDownSection}}}" Value="False">
+                                                <Setter Property="MaxHeight" Value="100000"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ScrollViewer.Style>
                                 <ItemsControl ItemsSource="{Binding ItemsSource, RelativeSource={RelativeSource TemplatedParent}}"
                                               ItemTemplate="{Binding ItemTemplate, RelativeSource={RelativeSource TemplatedParent}}"
                                               helpers:StaggerPanel.Enabled="True"

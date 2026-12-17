@@ -305,6 +305,7 @@
                     <CheckBox HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0"
                               IsChecked="{Binding IsChecked, Mode=OneWay}"
                               IsEnabled="{Binding DataContext.IsSingleBiome, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                              Visibility="{Binding ShowItemCheckBox, RelativeSource={RelativeSource AncestorType={x:Type ctrl:DropDownSection}}, Converter={StaticResource BoolToVis}}"
                               Style="{StaticResource AppCheckBoxStyle}"/>
                 </Grid>
                 <Border.Triggers>
@@ -481,7 +482,8 @@
                                                           ItemsSource="{Binding BiomeOptionList}"
                                                           ItemTemplate="{StaticResource BiomeItemTemplate}"
                                                           IsEnabled="{Binding IsSingleBiome}"
-                                                          ContentMaxHeight="300"
+                                                          EnableScroll="False"
+                                                          ShowItemCheckBox="True"
                                                           Margin="0,0,0,20"/>
                                 </StackPanel>
 
