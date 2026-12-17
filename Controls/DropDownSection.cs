@@ -58,8 +58,8 @@ namespace CraftGate.Controls
         }
 
         public static readonly DependencyProperty EnableScrollProperty = DependencyProperty.Register(
-            nameof(EnableScroll), typeof(bool), typeof(DropDownSection), new PropertyMetadata(true));
-        /// <summary>是否限制展开区高度并显示滚动条。false=展开到底（不滚动），用于生物群系等短列表。</summary>
+            nameof(EnableScroll), typeof(bool), typeof(DropDownSection), new PropertyMetadata(false));
+        /// <summary>是否限制展开区高度并显示滚动条。默认 false=一铺到底（跟原来的版本列表一样，无内层滚动条）。true 才限高滚动。</summary>
         public bool EnableScroll
         {
             get => (bool)GetValue(EnableScrollProperty);

@@ -175,13 +175,15 @@
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
-                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ScrollViewer>
                                 <ScrollViewer.Style>
                                     <Style TargetType="ScrollViewer">
+                                        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
                                         <Setter Property="MaxHeight" Value="{Binding ContentMaxHeight, RelativeSource={RelativeSource AncestorType={x:Type ctrl:DropDownSection}}}"/>
                                         <Style.Triggers>
-                                            <!-- 不滚动：展开到底（去掉进度条） -->
+                                            <!-- 不滚动（默认）：一铺到底，彻底隐藏滚动条 -->
                                             <DataTrigger Binding="{Binding EnableScroll, RelativeSource={RelativeSource AncestorType={x:Type ctrl:DropDownSection}}}" Value="False">
+                                                <Setter Property="VerticalScrollBarVisibility" Value="Disabled"/>
                                                 <Setter Property="MaxHeight" Value="100000"/>
                                             </DataTrigger>
                                         </Style.Triggers>
