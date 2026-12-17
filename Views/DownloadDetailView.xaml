@@ -214,7 +214,7 @@
                                              VerticalContentAlignment="Center" FontSize="13" Style="{StaticResource AccentTextBoxStyle}"
                                              ToolTip="实例名称"/>
                                     <ctrl:CraftButton Text="本地图片" Icon="&#xE8B7;" Tone="Secondary"
-                                              Command="{Binding PickLocalIconCommand}" Width="100" Height="32" Margin="12,0,0,0"/>
+                                              Command="{Binding PickLocalIconCommand}" Width="120" Height="36" Margin="12,0,0,0"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -258,25 +258,8 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="{Binding DownloadStatus}" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                <Button Grid.Column="1" Command="{Binding StartDownloadCommand}" Background="{StaticResource AccentBrush}" Width="160" Height="44" BorderThickness="0" Cursor="Hand">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border Background="{TemplateBinding Background}" CornerRadius="8">
-                                <TextBlock x:Name="Txt" Text="创建实例" FontSize="15" FontWeight="Bold" Foreground="#15161A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter Property="Background" Value="{StaticResource AccentHoverBrush}"/>
-                                </Trigger>
-                                <Trigger Property="IsEnabled" Value="False">
-                                    <Setter Property="Background" Value="#3A3D44"/>
-                                    <Setter TargetName="Txt" Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
-                                    <Setter TargetName="Txt" Property="Text" Value="创建中..."/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Button.Template>
-                </Button>
+                <ctrl:CraftButton Grid.Column="1" Command="{Binding StartDownloadCommand}" Text="创建实例" DisabledText="创建中..."
+                                      Icon="&#xE7F4;" Tone="Primary" Width="160" Height="44" IconFontSize="24"/>
             </Grid>
         </Border>
 

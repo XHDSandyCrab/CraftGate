@@ -176,6 +176,7 @@
     </Compile>
     <Compile Include="Controls\CraftButton.cs" />
     <Compile Include="Helpers\InverseBoolToBoolConverter.cs" />
+    <Compile Include="Helpers\CraftButtonTextConverter.cs" />
     <Compile Include="Core\Auth\MicrosoftAuth.cs" />
     <Compile Include="Core\Game\AuthlibService.cs" />
     <Compile Include="Core\Game\GameLauncher.cs" />

@@ -67,6 +67,15 @@ namespace CraftGate.Controls
             get => (bool)GetValue(SelectedProperty);
             set => SetValue(SelectedProperty, value);
         }
+
+        public static readonly DependencyProperty DisabledTextProperty = DependencyProperty.Register(
+            nameof(DisabledText), typeof(string), typeof(CraftButton), new PropertyMetadata(""));
+        /// <summary>禁用时显示的文字（如"创建中..."），留空则沿用 Text</summary>
+        public string DisabledText
+        {
+            get => (string)GetValue(DisabledTextProperty);
+            set => SetValue(DisabledTextProperty, value);
+        }
     }
 
     /// <summary>CraftButton 配色</summary>
