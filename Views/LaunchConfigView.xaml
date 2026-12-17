@@ -494,8 +494,7 @@
                                         <TextBlock Text="世界生成器的种子" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
                                         <TextBlock Text="留空则随机生成" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
                                         <Border Background="#141820" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="8">
-                                            <TextBox Text="{Binding NewWorldSeed, UpdateSourceTrigger=PropertyChanged}"
-                                                     Style="{StaticResource PlainTextBoxStyle}" Height="42" Padding="12,0" FontSize="14"/>
+                                            <ctrl:CraftTextBox Text="{Binding NewWorldSeed, UpdateSourceTrigger=PropertyChanged}" Height="42" Padding="12,0" FontSize="14" Placeholder="种子（留空随机）" />
                                         </Border>
                                     </StackPanel>
                                 </Border>
@@ -630,8 +629,7 @@
                     <TextBlock Grid.Row="0" Text="自定义单一生物群系" FontSize="18" FontWeight="Bold"
                                Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,16"/>
                     <Border Grid.Row="1" Background="#0A000000" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="8" Margin="0,0,0,12">
-                        <TextBox Text="{Binding BiomeSearch, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource PlainTextBoxStyle}"
-                                 Height="40" Padding="12,0" FontSize="14"/>
+                        <ctrl:CraftTextBox Text="{Binding BiomeSearch, UpdateSourceTrigger=PropertyChanged}" Height="40" Padding="12,0" FontSize="14" Placeholder="搜索生物群系" />
                     </Border>
                     <Border Grid.Row="2" Background="#0A000000" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="4">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -684,8 +682,7 @@
                         <TextBlock Text="将文件拖放到这个窗口内来添加包" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                     </StackPanel>
                     <Border Grid.Row="1" Background="#0A000000" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="8" Margin="0,10,0,12">
-                        <TextBox Text="{Binding DataPackSearch, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource PlainTextBoxStyle}"
-                                 Height="38" Padding="12,0" FontSize="13"/>
+                        <ctrl:CraftTextBox Text="{Binding DataPackSearch, UpdateSourceTrigger=PropertyChanged}" Height="38" Padding="12,0" FontSize="13" Placeholder="搜索数据包" />
                     </Border>
                     <Grid Grid.Row="2">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>

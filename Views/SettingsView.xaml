@@ -267,7 +267,7 @@
                             <TextBlock Text="最大下载线程数" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
                             <TextBlock Text="多线程分块下载数量（推荐 8-16，最大 64）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
-                        <TextBox Grid.Column="1" Text="{Binding DownloadThreads, UpdateSourceTrigger=LostFocus}" Style="{StaticResource DarkTextBoxStyle}" Width="80" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" TextAlignment="Center"/>
+                        <ctrl:CraftTextBox Grid.Column="1" Text="{Binding DownloadThreads, UpdateSourceTrigger=LostFocus}" Width="80" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" TextAlignment="Center" Placeholder="下载线程数" />
                     </Grid>
                     <!-- 4. 国内镜像 -->
                     <Grid Margin="0,0,0,32">
@@ -333,7 +333,7 @@
                             <TextBlock Text="最大内存分配 (MB)" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
                             <TextBlock Text="分配给游戏的最大运行内存（推荐 4096 或 8192）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
-                        <TextBox Grid.Column="1" Text="{Binding MaxMemoryMB, UpdateSourceTrigger=LostFocus}" Style="{StaticResource DarkTextBoxStyle}" Width="100" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" TextAlignment="Center"/>
+                        <ctrl:CraftTextBox Grid.Column="1" Text="{Binding MaxMemoryMB, UpdateSourceTrigger=LostFocus}" Width="100" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" TextAlignment="Center" Placeholder="最大内存(MB)" />
                     </Grid>
                         </StackPanel>
                     </Border>
@@ -565,8 +565,7 @@
                             </Style>
                         </StackPanel.Style>
                         <TextBlock Text="间隔天数：" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <TextBox Text="{Binding ConfigCustomDays, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource AccentTextBoxStyle}"
-                                 Width="70" Height="34" Padding="8,0" VerticalContentAlignment="Center"/>
+                        <ctrl:CraftTextBox Text="{Binding ConfigCustomDays, UpdateSourceTrigger=PropertyChanged}" Width="70" Height="34" Padding="8,0" VerticalContentAlignment="Center" Placeholder="天数" />
                     </StackPanel>
                         </StackPanel>
                     </Border>
@@ -996,8 +995,7 @@
                     </Grid>
 
                     <TextBlock Text="名称" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                    <TextBox Text="{Binding NewLaunchName, UpdateSourceTrigger=PropertyChanged}" MaxLength="16"
-                             Style="{StaticResource AccentTextBoxStyle}" FontSize="14" Padding="12,8" Margin="0,0,0,20"/>
+                    <ctrl:CraftTextBox Text="{Binding NewLaunchName, UpdateSourceTrigger=PropertyChanged}" MaxLength="16" Margin="0,0,0,20" Padding="12,8" FontSize="14" Placeholder="输入实例名称" />
 
                     <TextBlock Text="类型（勾选选择）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
                     <StackPanel>

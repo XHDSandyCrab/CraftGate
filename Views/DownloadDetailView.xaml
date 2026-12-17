@@ -210,9 +210,7 @@
 
                                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                     <TextBlock Text="实例名称：" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBox Text="{Binding InstanceName, UpdateSourceTrigger=PropertyChanged}" Width="260" Height="38"
-                                             VerticalContentAlignment="Center" FontSize="13" Style="{StaticResource AccentTextBoxStyle}"
-                                             ToolTip="实例名称"/>
+                                    <ctrl:CraftTextBox Text="{Binding InstanceName, UpdateSourceTrigger=PropertyChanged}" Width="260" Height="38" FontSize="13" VerticalContentAlignment="Center" ToolTip="实例名称" Placeholder="输入实例名称" />
                                     <ctrl:CraftButton Text="本地图片" Icon="&#xE8B7;" Tone="Secondary"
                                               Command="{Binding PickLocalIconCommand}" Width="120" Height="36" Margin="12,0,0,0"/>
                                 </StackPanel>

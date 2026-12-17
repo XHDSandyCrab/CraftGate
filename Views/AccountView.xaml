@@ -430,7 +430,7 @@
                                    Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
                     </Border>
                     <TextBlock Text="打开下面的网址，登录后输入这串验证码：" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                    <TextBox Text="{Binding VerifyUri, Mode=OneWay}" IsReadOnly="True" Style="{StaticResource DarkTextBoxStyle}" Height="34" VerticalContentAlignment="Center" Margin="0,0,0,16"/>
+                    <ctrl:CraftTextBox Text="{Binding VerifyUri, Mode=OneWay}" Height="34" Margin="0,0,0,16" VerticalContentAlignment="Center" IsReadOnly="True" Placeholder="验证网址" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <ctrl:CraftButton Text="复制验证码" Icon="&#xE8C8;" Tone="Secondary" Command="{Binding CopyCodeCommand}" Width="110" Height="36" Margin="0,0,10,0" />
                         <ctrl:CraftButton Text="取消" Icon="&#xE711;" Tone="Secondary" Command="{Binding CancelLoginCommand}" Width="80" Height="36" />

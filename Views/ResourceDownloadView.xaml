@@ -276,16 +276,7 @@
                                 </Grid.ColumnDefinitions>
 
                                 <Grid Grid.Column="0">
-                                    <TextBox x:Name="SearchBox" 
-                                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" 
-                                             Height="40" 
-                                             VerticalContentAlignment="Center"
-                                             Background="Transparent"
-                                             BorderThickness="0"
-                                             Foreground="White"
-                                             CaretBrush="{StaticResource AccentBrush}"
-                                             Padding="16,0,0,0"
-                                             KeyDown="SearchBox_KeyDown" />
+                                    <ctrl:CraftTextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Height="40" Padding="16,0,0,0" VerticalContentAlignment="Center" KeyDown="SearchBox_KeyDown" Placeholder="搜索" />
 
                                     <TextBlock x:Name="Placeholder" 
                                                Text="支持中文搜索（如 钠、机械动力）..." 
