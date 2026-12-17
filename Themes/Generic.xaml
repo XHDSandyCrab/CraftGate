@@ -109,76 +109,67 @@
     <helpers:NonEmptyStringToVisibilityConverter x:Key="CardNonEmptyVis"/>
     <helpers:CommandToVisibilityConverter x:Key="CardCmdVis"/>
 
-    <Style TargetType="{x:Type ctrl:CheckCardGrid}">
-        <Setter Property="ItemsPanel">
-            <Setter.Value>
-                <ItemsPanelTemplate>
-                    <WrapPanel Orientation="Horizontal"/>
-                </ItemsPanelTemplate>
-            </Setter.Value>
-        </Setter>
-        <Setter Property="ItemTemplate">
-            <Setter.Value>
-                <DataTemplate DataType="{x:Type models:CheckCardItem}">
-                    <Border Width="{Binding CardWidth, RelativeSource={RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}}"
-                            Height="{Binding CardHeight, RelativeSource={RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}}"
-                            Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" Margin="0,0,16,16"
-                            BorderThickness="2" BorderBrush="Transparent" helpers:BorderTraceBehavior.Enabled="True">
-                        <Border.Style>
-                            <Style TargetType="Border">
-                                <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
-                                <Setter Property="Opacity" Value="{Binding State, Converter={StaticResource CardOpacity}}"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsChecked}" Value="True">
-                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
-                        <Grid>
-                            <!-- 左上勾选框：ShowCheckBox=false 时隐藏（如原版默认下载） -->
-                            <CheckBox HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,8,0,0" Panel.ZIndex="2"
-                                      IsChecked="{Binding IsChecked, Mode=TwoWay}"
-                                      IsEnabled="{Binding State, Converter={StaticResource CardCheckEnabled}}"
-                                      Style="{DynamicResource AppCheckBoxStyle}">
-                                <CheckBox.Visibility>
-                                    <MultiBinding Converter="{StaticResource CardCheckVisibility}">
-                                        <Binding Path="State"/>
-                                        <Binding Path="ShowCheckBox"/>
-                                    </MultiBinding>
-                                </CheckBox.Visibility>
-                            </CheckBox>
-                            <!-- 居中：图标 + 主文字 + 副标题/编辑笔 -->
-                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,10,0,0">
-                                <Border Background="#14FFFFFF" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
-                                    <Image Source="{Binding IconPath}" Width="44" Height="44" Stretch="Uniform"/>
-                                </Border>
-                                <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold"
-                                           Foreground="{DynamicResource TextPrimaryBrush}"
-                                           HorizontalAlignment="Center" Margin="0,8,0,0"/>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
-                                    <TextBlock Text="{Binding Subtitle}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"
-                                               MaxWidth="80" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
-                                               Visibility="{Binding Subtitle, Converter={StaticResource CardNonEmptyVis}}"/>
-                                    <Button Command="{Binding EditCommand}" CommandParameter="{Binding EditCommandParameter}"
-                                            Width="18" Height="18" Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="2,0,0,0"
-                                            ToolTip="选择版本"
-                                            Visibility="{Binding EditCommand, Converter={StaticResource CardCmdVis}}">
-                                        <Button.Template>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border CornerRadius="4" Background="#1AFFFFFF">
-                                                    <Image Source="{DynamicResource Icon编辑}" Width="14" Height="14"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Button.Template>
-                                    </Button>
-                                </StackPanel>
-                            </StackPanel>
-                        </Grid>
+    <!-- 内置卡片模板：带 x:Key，调用方按需显式指定 ItemTemplate="{StaticResource CheckCardItemTemplate}"。
+         【关键】不要放进 CheckCardGrid 的隐式 Style.Setter——那会和你页面指定的 ItemTemplate 冲突导致卡片空白。 -->
+    <DataTemplate x:Key="CheckCardItemTemplate" DataType="{x:Type models:CheckCardItem}">
+        <Border Width="{Binding CardWidth, RelativeSource={RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}}"
+                Height="{Binding CardHeight, RelativeSource={RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}}"
+                Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" Margin="0,0,16,16"
+                BorderThickness="2" BorderBrush="Transparent" helpers:BorderTraceBehavior.Enabled="True">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+                    <Setter Property="Opacity" Value="{Binding State, Converter={StaticResource CardOpacity}}"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsChecked}" Value="True">
+                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <Grid>
+                <CheckBox HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,8,0,0" Panel.ZIndex="2"
+                          IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                          IsEnabled="{Binding State, Converter={StaticResource CardCheckEnabled}}"
+                          Style="{DynamicResource AppCheckBoxStyle}">
+                    <CheckBox.Visibility>
+                        <MultiBinding Converter="{StaticResource CardCheckVisibility}">
+                            <Binding Path="State"/>
+                            <Binding Path="ShowCheckBox"/>
+                        </MultiBinding>
+                    </CheckBox.Visibility>
+                </CheckBox>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,10,0,0">
+                    <Border Background="#14FFFFFF" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
+                        <Image Source="{Binding IconPath}" Width="44" Height="44" Stretch="Uniform"/>
                     </Border>
-                </DataTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
+                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
+                        <TextBlock Text="{Binding Subtitle}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   MaxWidth="80" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                   Visibility="{Binding Subtitle, Converter={StaticResource CardNonEmptyVis}}"/>
+                        <Button Command="{Binding EditCommand}" CommandParameter="{Binding EditCommandParameter}"
+                                Width="18" Height="18" Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="2,0,0,0"
+                                ToolTip="选择版本"
+                                Visibility="{Binding EditCommand, Converter={StaticResource CardCmdVis}}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border CornerRadius="4" Background="#1AFFFFFF">
+                                        <Image Source="{DynamicResource Icon编辑}" Width="14" Height="14"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <!-- CheckCardGrid 的 WrapPanel 排版在其构造函数里直接设置（不在这里放隐式 Style：
+         自定义控件的主题样式必须带完整 ControlTemplate+ItemsPresenter，否则卡片不渲染）。
+         内置卡片模板 CheckCardItemTemplate 保留，供调用方按需 ItemTemplate="{StaticResource CheckCardItemTemplate}"。 -->
 </ResourceDictionary>

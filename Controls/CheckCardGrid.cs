@@ -16,10 +16,15 @@ namespace CraftGate.Controls
     /// </summary>
     public class CheckCardGrid : ItemsControl
     {
-        static CheckCardGrid()
+        public CheckCardGrid()
         {
-            DefaultStyleKeyProperty.OverrideMetadata(typeof(CheckCardGrid),
-                new FrameworkPropertyMetadata(typeof(CheckCardGrid)));
+            // 【关键修复】不通过 DefaultStyleKey + Generic.xaml 默认样式来设 ItemsPanel——
+            // 自定义控件一旦关联主题样式，就必须提供完整 ControlTemplate(含 ItemsPresenter)，
+            // 否则 ItemsControl 不渲染任何内容(卡片全空)。
+            // 直接在构造函数里设 WrapPanel，复用 ItemsControl 自带的完整模板，零副作用。
+            var factory = new FrameworkElementFactory(typeof(WrapPanel));
+            factory.SetValue(WrapPanel.OrientationProperty, Orientation.Horizontal);
+            ItemsPanel = new ItemsPanelTemplate(factory);
         }
 
         public static readonly DependencyProperty CardWidthProperty = DependencyProperty.Register(
@@ -38,19 +43,6 @@ namespace CraftGate.Controls
         {
             get => (double)GetValue(CardHeightProperty);
             set => SetValue(CardHeightProperty, value);
-        }
-
-        public static readonly DependencyProperty UseDefaultTemplateProperty = DependencyProperty.Register(
-            nameof(UseDefaultTemplate), typeof(bool), typeof(CheckCardGrid), new PropertyMetadata(true));
-        /// <summary>
-        /// 是否使用内置的 CheckCardItem 卡片模板。默认 true。
-        /// 设为 false 并自行指定 ItemTemplate 时，本控件只提供 WrapPanel 自动换行布局，
-        /// 可无缝替换现有 ItemsControl（业务数据模型不用改）。
-        /// </summary>
-        public bool UseDefaultTemplate
-        {
-            get => (bool)GetValue(UseDefaultTemplateProperty);
-            set => SetValue(UseDefaultTemplateProperty, value);
         }
     }
 }
