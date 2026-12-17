@@ -224,8 +224,11 @@
                             <StackPanel>
                                 <TextBlock Text="模组加载器" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
                                 <TextBlock Text="选择一个加载器（安装附带模块必须先选加载器）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
-                                <ctrl:CheckCardGrid ItemsSource="{Binding Loaders}" ItemTemplate="{StaticResource LoaderBlockTemplate}"
-                                                    UseDefaultTemplate="False"/>
+                                <ItemsControl ItemsSource="{Binding Loaders}" ItemTemplate="{StaticResource LoaderBlockTemplate}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
                             </StackPanel>
                         </Border>
 
@@ -234,8 +237,11 @@
                             <StackPanel>
                                 <TextBlock Text="附带模块" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
                                 <TextBlock Text="勾选后随实例一起安装（钠/虹膜/光影、小地图、模组菜单）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
-                                <ctrl:CheckCardGrid ItemsSource="{Binding Modules}" ItemTemplate="{StaticResource ModuleBlockTemplate}"
-                                                    UseDefaultTemplate="False"/>
+                                <ItemsControl ItemsSource="{Binding Modules}" ItemTemplate="{StaticResource ModuleBlockTemplate}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
                             </StackPanel>
                         </Border>
                     </StackPanel>
