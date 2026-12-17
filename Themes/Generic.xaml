@@ -1,7 +1,8 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:ctrl="clr-namespace:CraftGate.Controls"
-                    xmlns:helpers="clr-namespace:CraftGate.Helpers">
+                    xmlns:helpers="clr-namespace:CraftGate.Helpers"
+                    xmlns:models="clr-namespace:CraftGate.Models">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary>
             <helpers:CraftButtonTextConverter x:Key="CraftBtnTextConv"/>
@@ -93,6 +94,90 @@
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        CheckCardGrid 卡片网格 —— 传 CheckCardItem 列表生成一整片卡片，WrapPanel 自动换行往下排。
+        用法：<ctrl:CheckCardGrid ItemsSource="{Binding Loaders}" CardWidth="160" CardHeight="160"/>
+        标准来源：创建实例-模组加载器页。
+    -->
+    <helpers:CardStateToCheckEnabledConverter x:Key="CardCheckEnabled"/>
+    <helpers:CardStateToOpacityConverter x:Key="CardOpacity"/>
+    <helpers:CardStateToCheckVisibilityConverter x:Key="CardCheckVisibility"/>
+    <helpers:NonEmptyStringToVisibilityConverter x:Key="CardNonEmptyVis"/>
+    <helpers:CommandToVisibilityConverter x:Key="CardCmdVis"/>
+
+    <Style TargetType="{x:Type ctrl:CheckCardGrid}">
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal"/>
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemTemplate">
+            <Setter.Value>
+                <DataTemplate DataType="{x:Type models:CheckCardItem}">
+                    <Border Width="{Binding CardWidth, RelativeSource={RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}}"
+                            Height="{Binding CardHeight, RelativeSource={RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}}"
+                            Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" Margin="0,0,16,16"
+                            BorderThickness="2" BorderBrush="Transparent" helpers:BorderTraceBehavior.Enabled="True">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+                                <Setter Property="Opacity" Value="{Binding State, Converter={StaticResource CardOpacity}}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsChecked}" Value="True">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Grid>
+                            <!-- 左上勾选框：ShowCheckBox=false 时隐藏（如原版默认下载） -->
+                            <CheckBox HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,8,0,0" Panel.ZIndex="2"
+                                      IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                      IsEnabled="{Binding State, Converter={StaticResource CardCheckEnabled}}"
+                                      Style="{DynamicResource AppCheckBoxStyle}">
+                                <CheckBox.Visibility>
+                                    <MultiBinding Converter="{StaticResource CardCheckVisibility}">
+                                        <Binding Path="State"/>
+                                        <Binding Path="ShowCheckBox"/>
+                                    </MultiBinding>
+                                </CheckBox.Visibility>
+                            </CheckBox>
+                            <!-- 居中：图标 + 主文字 + 副标题/编辑笔 -->
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,10,0,0">
+                                <Border Background="#14FFFFFF" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
+                                    <Image Source="{Binding IconPath}" Width="44" Height="44" Stretch="Uniform"/>
+                                </Border>
+                                <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
+                                    <TextBlock Text="{Binding Subtitle}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"
+                                               MaxWidth="80" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                               Visibility="{Binding Subtitle, Converter={StaticResource CardNonEmptyVis}}"/>
+                                    <Button Command="{Binding EditCommand}" CommandParameter="{Binding EditCommandParameter}"
+                                            Width="18" Height="18" Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="2,0,0,0"
+                                            ToolTip="选择版本"
+                                            Visibility="{Binding EditCommand, Converter={StaticResource CardCmdVis}}">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border CornerRadius="4" Background="#1AFFFFFF">
+                                                    <Image Source="{DynamicResource Icon编辑}" Width="14" Height="14"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
             </Setter.Value>
         </Setter>
     </Style>
