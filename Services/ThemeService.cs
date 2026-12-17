@@ -112,6 +112,7 @@ namespace CraftGate.Services
                         // 通用控件底板/叠加/边框（深色原值）
                         SetBrush(d, "SurfaceBrush", Hex("#1E222A"));
                         SetBrush(d, "SubtleOverlayBrush", Hex("#2D3036")); // 实灰，不再透明透壁纸
+                        SetBrush(d, "IconTileBrush", Hex("#454B54")); // 图标底板浅灰块
                         SetBrush(d, "StrokeBrush", Hex("#33363E"));
                         SetBrush(d, "HoverHighlightBrush", Hex("#3A4048")); // hover 稍亮灰
                     }
@@ -142,6 +143,7 @@ namespace CraftGate.Services
                         // 次级叠加：淡主题灰
                         SetBrush(d, "SubtleOverlayBrush", Color.FromArgb(0x99,
                             Blend(0xEE, accent.R, 0.08), Blend(0xEE, accent.G, 0.08), Blend(0xEE, accent.B, 0.08)));
+                        SetBrush(d, "IconTileBrush", Hex("#D8DCE2"));
                         // 边框：淡主题色边
                         SetBrush(d, "StrokeBrush", Color.FromArgb(0x80,
                             Blend(0xB0, accent.R, 0.20), Blend(0xB0, accent.G, 0.20), Blend(0xB0, accent.B, 0.20)));

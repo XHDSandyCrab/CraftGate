@@ -45,6 +45,8 @@
     <SolidColorBrush x:Key="SurfaceBrush" Color="#1E222A"/>
     <!-- 次级叠加层（内嵌块/标签）：深色=半透明白，浅色=淡主题灰 -->
     <SolidColorBrush x:Key="SubtleOverlayBrush" Color="#2D3036"/>
+    <!-- 图标底板专用：比列表项稍亮的浅灰块，让图标区域有区分 -->
+    <SolidColorBrush x:Key="IconTileBrush" Color="#454B54"/>
     <!-- 控件边框：深色=#33363E，浅色=淡主题边框 -->
     <SolidColorBrush x:Key="StrokeBrush" Color="#33363E"/>
     <!-- 悬浮高亮：深色=半透明白，浅色=淡主题色 -->
@@ -688,7 +690,7 @@
                     </CheckBox.Visibility>
                 </CheckBox>
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,10,0,0">
-                    <Border Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
+                    <Border Background="{DynamicResource IconTileBrush}" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
                         <Image Source="{Binding IconPath}" Width="44" Height="44" Stretch="Uniform"/>
                     </Border>
                     <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold"
@@ -755,7 +757,7 @@
                     </CheckBox.IsChecked>
                 </CheckBox>
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,10,0,0">
-                    <Border Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
+                    <Border Background="{DynamicResource IconTileBrush}" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
                         <Image Width="44" Height="44" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
                             <Image.Style>
                                 <Style TargetType="Image">

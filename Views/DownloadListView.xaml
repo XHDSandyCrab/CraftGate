@@ -132,7 +132,7 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <Border Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="6,0,0,6" Padding="12">
+                                            <Border Background="{DynamicResource IconTileBrush}" CornerRadius="6,0,0,6" Padding="12">
                                                 <!-- 版本类型图标：原版/远古=草方块，快照/愚人节=命令方块 -->
                                                 <Image Source="{Binding IconPath}" Width="36" Height="36" Stretch="Uniform"/>
                                             </Border>
