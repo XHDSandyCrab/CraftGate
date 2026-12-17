@@ -208,6 +208,9 @@
     <Compile Include="Views\AboutView.xaml.cs">
       <DependentUpon>AboutView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\ManageView.xaml.cs">
+      <DependentUpon>ManageView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Helpers\EmbeddedDllExtractor.cs" />
     <Compile Include="Helpers\InverseBoolConverter.cs" />
     <Compile Include="Helpers\PercentageToWidthConverter.cs" />
@@ -352,6 +355,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\ManageView.xaml" />
     <Page Include="Views\AboutView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -431,6 +435,7 @@
     <None Include="Assets\forge_installer.jar">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <Resource Include="Assets\管理.png" />
     <Resource Include="Assets\steve_head.png" />
     <Resource Include="Assets\microsoft_logo.png" />
     <Resource Include="Assets\Forge.png" />

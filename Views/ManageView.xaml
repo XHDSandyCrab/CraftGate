@@ -1,0 +1,22 @@
+﻿<UserControl x:Class="CraftGate.Views.ManageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="48,40">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Text="管理" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock Text="这里将集中管理你的实例与资源" FontSize="14" Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,24"/>
+
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="32"
+                    BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,40">
+                    <TextBlock Text="&#xE9F9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="56"
+                               Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                    <TextBlock Text="功能开发中" FontSize="18" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="这个页面还在搭建，敬请期待" FontSize="13"
+                               Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>

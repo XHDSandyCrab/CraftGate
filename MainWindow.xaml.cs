@@ -27,6 +27,7 @@ namespace CraftGate
         private AccountEditView _accountEditView;
         private LaunchConfigView _launchConfigView;
         private AboutView _aboutView;
+        private ManageView _manageView;
         private ViewModels.AccountViewModel _accountVm;
         private SettingsView _settingsView;
         private ToastNotification _currentToast;
@@ -60,7 +61,7 @@ namespace CraftGate
             {
                 // 默认收起：启动时文字必须隐藏（XAML里Opacity默认1，不设会闪一下文字溢出窄栏）
                 if (!_navExpanded)
-                    foreach (var tb in new[] { NavTextLaunch, NavTextDownload, NavTextResource, NavTextAccount, NavTextSettings, NavTextAbout })
+                    foreach (var tb in new[] { NavTextLaunch, NavTextManage, NavTextDownload, NavTextResource, NavTextAccount, NavTextSettings, NavTextAbout })
                     { tb.Opacity = 0; tb.Width = 0; tb.Margin = new Thickness(0); }
 
                 ShowPage("launch");
@@ -683,7 +684,7 @@ namespace CraftGate
             double canvasW = 60 + 140 * t;
             NavIndicatorCanvas.Width = canvasW;
             foreach (var rb in FindNavRadios()) rb.Width = btnW;
-            foreach (var tb in new[] { NavTextLaunch, NavTextDownload, NavTextResource, NavTextAccount, NavTextSettings, NavTextAbout })
+            foreach (var tb in new[] { NavTextLaunch, NavTextManage, NavTextDownload, NavTextResource, NavTextAccount, NavTextSettings, NavTextAbout })
             {
                 tb.Opacity = t;
                 tb.Width = 28 * t;
@@ -872,6 +873,10 @@ namespace CraftGate
                         _ = launchVm.RefreshAccountAsync();
                     }
                     ContentHost.Content = _launchView;
+                    break;
+                case "manage":
+                    if (_manageView == null) _manageView = new ManageView();
+                    ContentHost.Content = _manageView;
                     break;
                 case "download":
                     if (_downloadListView == null)
