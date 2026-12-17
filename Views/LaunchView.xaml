@@ -6,16 +6,17 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <!-- 分类胶囊标签（同下载页样式：选中绿底、未选中灰底、hover 绿描边） -->
+        <!-- 【2026-12-17】胶囊按钮统一样式（与资源下载页 CategoryTabStyle 一致） -->
         <Style x:Key="TabCapsuleStyle" TargetType="RadioButton">
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Bg" Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="14" Padding="10,6"
+                        <Border x:Name="Bg" Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="16" Padding="16,8"
                                 BorderBrush="Transparent" BorderThickness="2"
                                 helpers:BorderTraceBehavior.Enabled="True">
-                            <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
+                            <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" FontWeight="SemiBold" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -38,7 +39,7 @@
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="40,40,20,40" Padding="22">
+        <Border Grid.Column="0" Style="{StaticResource CardStyleSolid}" Margin="40,40,20,40" Padding="22">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -130,7 +131,7 @@
             </Grid>
         </Border>
 
-        <Border Grid.Column="1" Style="{StaticResource CardStyle}" Width="380" Margin="20,40,40,40">
+        <Border Grid.Column="1" Style="{StaticResource CardStyleSolid}" Width="380" Margin="20,40,40,40">
             <Grid Margin="24">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>

@@ -33,7 +33,7 @@
     </UserControl.Resources>
 
     <Grid>
-        <Border Style="{StaticResource CardStyle}" Margin="40">
+        <Border Style="{StaticResource CardStyleSolid}" Margin="40">
             <Grid Margin="24">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>

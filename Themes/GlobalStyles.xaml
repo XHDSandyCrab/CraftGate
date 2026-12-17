@@ -56,8 +56,16 @@
     <CornerRadius x:Key="ProgressCornerRadius" TopLeft="4" TopRight="4" BottomRight="4" BottomLeft="4"/>
 
     <!-- ============ 卡片 ============ -->
-    <!-- 恢复黑地板：不透明深灰底板（磨砂/隐藏效果已废弃） -->
+    <!-- 【2026-12-17】默认隐藏黑地板：内容直接浮在背景上；启动/账户/游戏下载页用 CardStyleSolid 保留底板 -->
     <Style x:Key="CardStyle" TargetType="Border">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}"/>
+    </Style>
+
+    <!-- 保留黑地板的卡片（启动页/账户页/游戏下载页用）：不透明深灰 -->
+    <Style x:Key="CardStyleSolid" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>

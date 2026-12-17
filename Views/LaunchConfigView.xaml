@@ -172,25 +172,27 @@
 
         <!-- ===== 原版创建世界界面样式（2026-12-05）===== -->
         <!-- 顶部药丸tab：选中绿底，未选中深灰 -->
+        <!-- 【2026-12-17】胶囊按钮统一样式（与资源下载页 CategoryTabStyle 一致） -->
         <Style x:Key="WorldTabStyle" TargetType="RadioButton">
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="B" Background="{DynamicResource SurfaceBrush}" CornerRadius="18" Padding="22,9" BorderThickness="2" BorderBrush="Transparent">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="Bg" Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="16" Padding="16,8"
+                                BorderBrush="Transparent" BorderThickness="2"
+                                helpers:BorderTraceBehavior.Enabled="True">
+                            <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" FontWeight="SemiBold"/>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HoverHighlightBrush}"/>
+                                <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                            </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </Trigger>
-                            <Trigger Property="IsChecked" Value="False">
-                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
