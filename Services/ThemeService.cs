@@ -107,7 +107,7 @@ namespace CraftGate.Services
                         SetBrush(d, "TextMutedBrush", Hex("#6A6F77"));
                         SetBrush(d, "ProgressTrackBrush", Hex("#2B2E35"));
                         SetBrush(d, "OnAccentTextBrush", Hex("#0E2419"));
-                        SetBrush(d, "ListItemBackgroundBrush", Hex("#0AFFFFFF"));
+                        SetBrush(d, "ListItemBackgroundBrush", Hex("#2D3036"));
                         SetBrush(d, "CardItemBackgroundBrush", Hex("#1E2025"));
                         // 通用控件底板/叠加/边框（深色原值）
                         SetBrush(d, "SurfaceBrush", Hex("#1E222A"));
