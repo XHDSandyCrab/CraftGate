@@ -34,7 +34,7 @@
             <Border.Effect><BlurEffect Radius="24"/></Border.Effect>
         </Border>
 
-        <Border x:Name="RootBorder" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+        <Border x:Name="RootBorder" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition x:Name="NavColumn" Width="60"/>
@@ -139,7 +139,7 @@
                     </Grid>
                 </Border>
 
-                <Border Grid.Column="0" Width="1" Background="{StaticResource CardBorderBrush}" HorizontalAlignment="Right" Margin="0,70,0,70" />
+                <Border Grid.Column="0" Width="1" Background="{DynamicResource CardBorderBrush}" HorizontalAlignment="Right" Margin="0,70,0,70" />
 
                 <!-- 右侧主内容区 -->
                 <Border x:Name="RightContentBorder" Grid.Column="1" Background="#15161A">

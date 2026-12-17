@@ -229,19 +229,25 @@ namespace CraftGate
             // 侧边栏：【始终毛玻璃】有壁纸(模糊层可见)时半透明磨砂透出模糊壁纸；
             // 无壁纸时用系统材质透出/原始纯色兜底。与窗口材质无关。
             // 【2026-12-05 17:35修】图片模式壁纸太亮：侧栏加深色遮罩(88%)，不再全透出
+            // 【2026-12-17】浅色模式：背景只虚化不加暗色遮罩（壁纸靠 BlurBackground 已虚化）
+            bool light = !ConfigManager.Settings.IsDarkMode;
             if (imageMode || BlurBackground.Visibility == Visibility.Visible)
-                LeftNavBorder.Background = new SolidColorBrush(Color.FromArgb(0xE6, 0x14, 0x15, 0x19));
+                LeftNavBorder.Background = light
+                    ? new SolidColorBrush(Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF)) // 浅色：轻微白蒙版，主要靠虚化
+                    : new SolidColorBrush(Color.FromArgb(0xE6, 0x14, 0x15, 0x19));
             else
                 LeftNavBorder.Background = translucent
                     ? Brushes.Transparent
-                    : new SolidColorBrush(Color.FromArgb(0xFF, 0x1A, 0x1C, 0x21));
+                    : new SolidColorBrush(light ? Color.FromRgb(0xF5, 0xF6, 0xF8) : Color.FromRgb(0x1A, 0x1C, 0x21));
 
-            // 主内容区：保持原逻辑（系统材质透明/图片模式半透明/原始不透明）
-            RightContentBorder.Background = imageMode
-                ? new SolidColorBrush(Color.FromArgb(0xC4, 0x15, 0x16, 0x1A)) // 图片模式 ~77%
-                : translucent
-                    ? Brushes.Transparent
-                    : new SolidColorBrush(Color.FromArgb(0xFF, 0x15, 0x16, 0x1A));
+            // 主内容区：浅色模式不用暗遮罩，只虚化；深色模式维持原逻辑
+            RightContentBorder.Background = light
+                ? (imageMode ? new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF)) : Brushes.Transparent)
+                : imageMode
+                    ? new SolidColorBrush(Color.FromArgb(0xC4, 0x15, 0x16, 0x1A)) // 图片模式 ~77%
+                    : translucent
+                        ? Brushes.Transparent
+                        : new SolidColorBrush(Color.FromArgb(0xFF, 0x15, 0x16, 0x1A));
 
             // 【2026-12-05】只有导航栏是毛玻璃，其它区域（卡片/主内容）保持原来的样子。
             // 若之前调用过ApplyCardTransparency改过资源，这里恢复原画刷，避免残留半透明。

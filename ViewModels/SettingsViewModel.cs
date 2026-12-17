@@ -203,6 +203,7 @@ namespace CraftGate.ViewModels
         {
             Services.ThemeService.Apply(_isDarkMode, _accentColor);
             ApplyIconColors(); // 图标强调色跟随新主题色刷新
+            IsThemeRestartNoticeVisible = true; // 提示：部分界面需重启程序才完全生效
         }
 
         /// <summary>
@@ -523,6 +524,11 @@ namespace CraftGate.ViewModels
             = new System.Collections.ObjectModel.ObservableCollection<LaunchManageItem>();
         public ICommand SetDefaultLaunchOptionCommand { get; }
         public ICommand DeleteLaunchOptionCommand { get; }
+        // 【2026-12-17】主题重启提示弹窗（切换主题色/深浅模式时提示重启才完全生效）
+        private bool _isThemeRestartNoticeVisible;
+        public bool IsThemeRestartNoticeVisible { get => _isThemeRestartNoticeVisible; set => Set(ref _isThemeRestartNoticeVisible, value); }
+        public ICommand CloseThemeRestartNoticeCommand { get; }
+
         // 删除启动项确认弹窗（自定义美化弹窗，替代丑陋的系统MessageBox）
         private bool _isDeleteLaunchConfirmVisible;
         public bool IsDeleteLaunchConfirmVisible { get => _isDeleteLaunchConfirmVisible; set => Set(ref _isDeleteLaunchConfirmVisible, value); }
@@ -892,6 +898,8 @@ namespace CraftGate.ViewModels
                 OnPropertyChanged(nameof(DeleteLaunchConfirmText));
                 IsDeleteLaunchConfirmVisible = true;
             });
+
+            CloseThemeRestartNoticeCommand = new RelayCommand(_ => IsThemeRestartNoticeVisible = false);
 
             CancelDeleteLaunchCommand = new RelayCommand(_ =>
             {

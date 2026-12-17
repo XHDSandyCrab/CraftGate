@@ -30,7 +30,7 @@
                 <Border Background="#2A4A3A" CornerRadius="{StaticResource CardCornerRadius}" />
 
                 <!-- 进度条本体：默认左端圆角贴合卡片、右端直线（进度头）；填满时由代码切换成两端圆角 -->
-                <Border x:Name="ProgressFill" Background="{StaticResource AccentBrush}" HorizontalAlignment="Left"
+                <Border x:Name="ProgressFill" Background="{DynamicResource AccentBrush}" HorizontalAlignment="Left"
                         Width="0" CornerRadius="8,0,0,8"/>
             </Grid>
 
@@ -46,7 +46,7 @@
 
                     <!-- 图标 -->
                     <TextBlock x:Name="TxtIcon" Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" 
-                               FontSize="20" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0"/>
+                               FontSize="20" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0"/>
 
                     <StackPanel Grid.Column="1" Margin="12,0,0,0">
                         <TextBlock x:Name="TxtTitle" Text="下载任务" Foreground="White" FontSize="14" FontWeight="Bold"/>

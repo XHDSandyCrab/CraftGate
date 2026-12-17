@@ -10,12 +10,12 @@
                        RenderOptions.BitmapScalingMode="HighQuality"/>
 
                 <!-- 名称 + 标语 -->
-                <TextBlock Text="CraftGate" FontSize="32" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                <TextBlock Text="一个简洁、年轻的 Minecraft 启动器" FontSize="14" Foreground="{StaticResource AccentBrush}"
+                <TextBlock Text="CraftGate" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock Text="一个简洁、年轻的 Minecraft 启动器" FontSize="14" Foreground="{DynamicResource AccentBrush}"
                            Margin="0,8,0,28"/>
 
                 <!-- 详细介绍（纯文字块，无卡片、无悬浮、无互动） -->
-                <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="24">
+                <TextBlock FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="24">
                     CraftGate 是一款专为 Minecraft 玩家设计的桌面启动器，致力于让启动游戏与管理资源变得简单、直观。
                     <LineBreak/>
                     <LineBreak/>
@@ -29,7 +29,7 @@
                 </TextBlock>
 
                 <!-- 结尾：绿色、粗体、左对齐 -->
-                <TextBlock Text="请永远铭记PCL" FontSize="18" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"
+                <TextBlock Text="请永远铭记PCL" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
                            HorizontalAlignment="Left" Margin="0,32,0,0"/>
             </StackPanel>
         </ScrollViewer>

@@ -14,15 +14,15 @@
                         <Border x:Name="Bg" Background="#1AFFFFFF" CornerRadius="16" Padding="16,8"
                                 BorderBrush="Transparent" BorderThickness="2"
                                 helpers:BorderTraceBehavior.Enabled="True">
-                            <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" FontWeight="SemiBold" />
+                            <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" FontWeight="SemiBold" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bg" Property="Background" Value="#2DFFFFFF"/>
-                                <Setter TargetName="Txt" Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                 <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -43,8 +43,8 @@
 
                 <!-- 标题区 -->
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                    <TextBlock Text="游戏版本下载" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                    <TextBlock Text=" (自动缓存)" FontSize="14" VerticalAlignment="Bottom" Margin="8,0,0,2" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock Text="游戏版本下载" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text=" (自动缓存)" FontSize="14" VerticalAlignment="Bottom" Margin="8,0,0,2" Foreground="{DynamicResource TextSecondaryBrush}"/>
                 </StackPanel>
 
                 <!-- 👇 分类选项卡 -->
@@ -62,7 +62,7 @@
                 <!-- 列表区 -->
                 <Grid Grid.Row="2">
                     <!-- Loading -->
-                    <TextBlock Text="正在获取版本列表..." Foreground="{StaticResource TextSecondaryBrush}"
+                    <TextBlock Text="正在获取版本列表..." Foreground="{DynamicResource TextSecondaryBrush}"
                                HorizontalAlignment="Center" VerticalAlignment="Center">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
@@ -118,7 +118,7 @@
                                             <Setter Property="BorderBrush" Value="Transparent"/>
                                             <Style.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                                 </Trigger>
                                             </Style.Triggers>
                                         </Style>
@@ -138,8 +138,8 @@
                                             </Border>
 
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
-                                                <TextBlock Text="{Binding Id}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                                <TextBlock Text="{Binding Time, StringFormat='{}{0:yyyy-MM-dd}'}" FontSize="12" Margin="0,2,0,0" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                <TextBlock Text="{Binding Id}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="{Binding Time, StringFormat='{}{0:yyyy-MM-dd}'}" FontSize="12" Margin="0,2,0,0" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                             </StackPanel>
 
                                         </Grid>

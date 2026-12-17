@@ -25,7 +25,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsBuiltinTab}" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </DataTrigger>
                             <EventTrigger RoutedEvent="MouseEnter">
@@ -61,7 +61,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding SliderIsMicrosoft}" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
@@ -97,7 +97,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding SliderIsMicrosoft}" Value="False">
-                                <Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
@@ -138,7 +138,7 @@
                                 <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </DataTrigger>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
                             <EventTrigger RoutedEvent="MouseEnter">
                                 <BeginStoryboard><Storyboard>
                                     <DoubleAnimation Storyboard.TargetName="CardContent" Storyboard.TargetProperty="(UIElement.Effect).(BlurEffect.Radius)" To="6" Duration="0:0:0.2"/>
@@ -174,7 +174,7 @@
                                 <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </DataTrigger>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
                             <EventTrigger RoutedEvent="MouseEnter">
                                 <BeginStoryboard><Storyboard>
                                     <DoubleAnimation Storyboard.TargetName="CardContent" Storyboard.TargetProperty="(UIElement.Effect).(BlurEffect.Radius)" To="6" Duration="0:0:0.2"/>
@@ -207,7 +207,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsBuiltinTab}" Value="False">
-                                <Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </DataTrigger>
                             <EventTrigger RoutedEvent="MouseEnter">
@@ -231,7 +231,7 @@
         <!-- 加载中占位：渲染快照未就绪时显示转圈+文字，统一三卡使用 -->
         <DataTemplate x:Key="LoadingPlaceholder">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.65">
-                <TextBlock Text="◌" FontSize="30" Foreground="{StaticResource AccentBrush}"
+                <TextBlock Text="◌" FontSize="30" Foreground="{DynamicResource AccentBrush}"
                            HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
                     <TextBlock.RenderTransform><RotateTransform x:Name="Spin"/></TextBlock.RenderTransform>
                     <TextBlock.Triggers>
@@ -244,14 +244,14 @@
                         </EventTrigger>
                     </TextBlock.Triggers>
                 </TextBlock>
-                <TextBlock Text="加载中" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"
+                <TextBlock Text="加载中" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"
                            HorizontalAlignment="Center" Margin="0,2,0,0"/>
             </StackPanel>
         </DataTemplate>
 
         <Style x:Key="SoftButton" TargetType="Button">
             <Setter Property="Background" Value="#2D3036"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -371,7 +371,7 @@
                                     </Image.Style>
                                 </Image>
                             </Grid>
-                            <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{StaticResource TextPrimaryBrush}"
+                            <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
                                        HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
@@ -385,13 +385,13 @@
                             </TextBlock>
                         </StackPanel>
                         <!-- 上传占位项：虚线框 + 上传图标 + 文字 -->
-                        <Border CornerRadius="10" Background="#1424272D" BorderBrush="{StaticResource AccentBrush}"
+                        <Border CornerRadius="10" Background="#1424272D" BorderBrush="{DynamicResource AccentBrush}"
                                 BorderThickness="1.5" Width="100" Height="128" VerticalAlignment="Bottom"
                                 Visibility="{Binding IsUpload, Converter={StaticResource BoolToVis}}">
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                           FontSize="40" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
-                                <TextBlock Text="上传皮肤" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}"
+                                           FontSize="40" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="上传皮肤" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"
                                            HorizontalAlignment="Center" Margin="0,10,0,0"/>
                             </StackPanel>
                         </Border>
@@ -462,9 +462,9 @@
                                 </Image.Style>
                             </Image>
                         </Grid>
-                        <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
+                        <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
                                    HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" MaxWidth="104"/>
-                        <TextBlock Text="{Binding Source}" FontSize="9" Foreground="{StaticResource TextMutedBrush}"
+                        <TextBlock Text="{Binding Source}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
                                    HorizontalAlignment="Center" Margin="0,1,0,0"/>
                     </StackPanel>
                 </Button>
@@ -533,9 +533,9 @@
                                 </Image.Style>
                             </Image>
                         </Grid>
-                        <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
+                        <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
                                    HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" MaxWidth="104"/>
-                        <TextBlock Text="{Binding Source}" FontSize="9" Foreground="{StaticResource TextMutedBrush}"
+                        <TextBlock Text="{Binding Source}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
                                    HorizontalAlignment="Center" Margin="0,1,0,0"/>
                     </StackPanel>
                 </Button>
@@ -559,7 +559,7 @@
                                 <ControlTemplate TargetType="Button">
                                     <Border Background="{TemplateBinding Background}" CornerRadius="20">
                                         <TextBlock Text="&#xE72B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                                   FontSize="16" Foreground="{StaticResource TextPrimaryBrush}"
+                                                   FontSize="16" Foreground="{DynamicResource TextPrimaryBrush}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <ControlTemplate.Triggers>
@@ -571,12 +571,12 @@
                             </Button.Template>
                         </Button>
                         <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="账户编辑" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock Text="账户编辑" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                         </StackPanel>
                     </Grid>
 
                     <!-- 基本信息 子卡片 -->
-                    <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="24">
+                    <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="24">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -596,7 +596,7 @@
                             <!-- 右侧：账户类型 + 名称 -->
                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                 <!-- 账户类型：两个按钮 -->
-                                <TextBlock Text="账户类型" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                <TextBlock Text="账户类型" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
                                     <!-- 正版/离线 tab（效果1+绿色描边+选中绿底） -->
                                     <ctrl:CraftButton Text="正版" Icon="&#xE7E8;" Tone="Secondary" Selected="{Binding SliderIsMicrosoft}" Command="{Binding RequestSwitchToMicrosoftCommand}" Width="90" Height="34" Margin="0,0,10,0" />
@@ -604,7 +604,7 @@
                                 </StackPanel>
 
                                 <!-- 账户名称：可直接输入的 TextBox + 正版登录按钮 -->
-                                <TextBlock Text="账户名称" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                <TextBlock Text="账户名称" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -624,13 +624,13 @@
                     </Border>
 
                     <!-- 选择皮肤 子卡片 -->
-                    <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                    <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                             CornerRadius="12" Padding="24" Margin="0,20,0,0">
                         <StackPanel>
                             <Grid Margin="0,0,0,14">
-                                <TextBlock Text="选择皮肤" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="选择皮肤" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                 <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12"
-                                           Foreground="{StaticResource TextSecondaryBrush}">
+                                           Foreground="{DynamicResource TextSecondaryBrush}">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Text" Value="{Binding BuiltinSkinCountText}"/>
@@ -686,7 +686,7 @@
                                                                 <Setter TargetName="B" Property="Background" Value="#3A4048"/>
                                                             </Trigger>
                                                             <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                                                                <Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                                                <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                                             </DataTrigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>
@@ -737,7 +737,7 @@
                                                                 <Setter TargetName="B" Property="Background" Value="#3A4048"/>
                                                             </Trigger>
                                                             <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                                                                <Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                                                <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                                             </DataTrigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>
@@ -754,7 +754,7 @@
                     </Border>
 
                     <!-- 选择披风：离线账户不显示按钮，只显示提示 -->
-                    <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                    <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                             CornerRadius="12" Padding="24" Margin="0,20,0,0">
                         <Border.Style>
                             <Style TargetType="Border">
@@ -768,9 +768,9 @@
                         </Border.Style>
                         <StackPanel>
                             <Grid Margin="0,0,0,14">
-                                <TextBlock Text="选择披风" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="选择披风" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                 <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12"
-                                           Foreground="{StaticResource TextSecondaryBrush}">
+                                           Foreground="{DynamicResource TextSecondaryBrush}">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Text" Value="{Binding BuiltinCapeCountText}"/>
@@ -821,7 +821,7 @@
                                                                 <Setter TargetName="B" Property="Background" Value="#2D3036"/>
                                                             </DataTrigger>
                                                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#3A4048"/></Trigger>
-                                                            <DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/></DataTrigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>
                                                 </Button.Template>
@@ -865,7 +865,7 @@
                                                                 <Setter TargetName="B" Property="Background" Value="#2D3036"/>
                                                             </DataTrigger>
                                                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#3A4048"/></Trigger>
-                                                            <DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/></DataTrigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>
                                                 </Button.Template>
@@ -881,7 +881,7 @@
                     </Border>
 
                     <!-- 离线账户：披风区域只显示这一行提示，不显示任何按钮 -->
-                    <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                    <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                             CornerRadius="12" Padding="24" Margin="0,20,0,0">
                         <Border.Style>
                             <Style TargetType="Border">
@@ -893,18 +893,18 @@
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
-                        <TextBlock Text="离线账户不支持皮肤" FontSize="14" Foreground="{StaticResource TextMutedBrush}"
+                        <TextBlock Text="离线账户不支持皮肤" FontSize="14" Foreground="{DynamicResource TextMutedBrush}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" Padding="0,8"/>
                     </Border>
 
                     <!-- 选择鞘翅（双tab：内置 / 鞘翅网站，样式和披风一致） -->
-                    <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                    <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                             CornerRadius="12" Padding="24" Margin="0,20,0,0">
                         <StackPanel>
                             <Grid Margin="0,0,0,14">
-                                <TextBlock Text="选择鞘翅" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="选择鞘翅" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                 <TextBlock Text="{Binding ElytraCountText}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                           FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
                             </Grid>
 
                             <!-- 两栏切换：内置鞘翅 / 鞘翅网站 -->
@@ -917,10 +917,10 @@
                             <StackPanel Visibility="{Binding IsBuiltinElytraTab, Converter={StaticResource BoolToVis}}">
                                 <Border Background="#0AFFFFFF" CornerRadius="8" Padding="24" HorizontalAlignment="Center">
                                     <StackPanel>
-                                        <TextBlock Text="暂无内置鞘翅" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}"
+                                        <TextBlock Text="暂无内置鞘翅" FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}"
                                                    HorizontalAlignment="Center"/>
                                         <TextBlock Text="可到「鞘翅网站」挑选，自定义上传后续支持" FontSize="11"
-                                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,6,0,0" HorizontalAlignment="Center"/>
+                                                   Foreground="{DynamicResource TextMutedBrush}" Margin="0,6,0,0" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -949,12 +949,12 @@
                                                     <Button.Template>
                                                         <ControlTemplate TargetType="Button">
                                                             <Border x:Name="B" Background="Transparent" CornerRadius="8"
-                                                                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+                                                                    BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
                                                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                             </Border>
                                                             <ControlTemplate.Triggers>
                                                                 <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#3A4048"/></Trigger>
-                                                                <DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/></DataTrigger>
                                                             </ControlTemplate.Triggers>
                                                         </ControlTemplate>
                                                     </Button.Template>
@@ -975,12 +975,12 @@
         <!-- 皮肤命名弹窗（上传后输入名称）-->
         <Grid Panel.ZIndex="100" Background="#B3000000"
               Visibility="{Binding IsSkinNameModalOpen, Converter={StaticResource BoolToVis}}">
-            <Border Background="#1E2025" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+            <Border Background="#1E2025" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                     CornerRadius="12" Padding="28" Width="380" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Text="皮肤已上传" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                    <TextBlock Text="皮肤已上传" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
                                HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                    <TextBlock Text="给这个皮肤起个名字吧" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                    <TextBlock Text="给这个皮肤起个名字吧" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
                                HorizontalAlignment="Center" Margin="0,0,0,20"/>
                             <!-- 下划线输入框（去掉原绿色圆角框） -->
                             <ctrl:CraftTextBox Text="{Binding NewSkinName, UpdateSourceTrigger=PropertyChanged}" MaxLength="16" Padding="12,0" FontSize="14" VerticalContentAlignment="Center" KeyDown="SkinNameBox_KeyDown" Placeholder="输入皮肤名称" Height="40" Margin="0,0,0,20"/>

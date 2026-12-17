@@ -11,7 +11,7 @@
         <!-- 通用：深色圆角按钮（hover 只变色，不模糊） -->
         <Style x:Key="SoftButton" TargetType="Button">
             <Setter Property="Background" Value="#2D3036"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -165,8 +165,8 @@
             </Grid.Style>
 
         <!-- ============ 左侧：账户列表 / 创建入口 ============ -->
-        <Border Margin="0,0,20,0" Padding="28" Background="{StaticResource CardBackgroundBrush}"
-                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8">
+        <Border Margin="0,0,20,0" Padding="28" Background="{DynamicResource CardBackgroundBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -175,7 +175,7 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Text="账户" FontSize="22" FontWeight="Bold"
-                           Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,20"/>
+                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,20"/>
 
                 <!-- 有账户：账户列表 -->
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
@@ -201,8 +201,8 @@
                                         </Border>
                                         <!-- 名字 + 类型 -->
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
-                                            <TextBlock Text="{Binding Username}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                            <TextBlock Text="{Binding TypeLabel}" FontSize="11" Foreground="{StaticResource AccentBrush}" Margin="0,3,0,0"/>
+                                            <TextBlock Text="{Binding Username}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="{Binding TypeLabel}" FontSize="11" Foreground="{DynamicResource AccentBrush}" Margin="0,3,0,0"/>
                                         </StackPanel>
                                         <!-- 悬浮删除叉叉：右上角，圆形背景，鼠标悬浮才浮现 -->
                                         <Button Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top"
@@ -255,14 +255,14 @@
                 <!-- 无账户：大的创建入口 -->
                 <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center"
                             Visibility="{Binding HasAccount, Converter={StaticResource InvBool}}">
-                    <Border Width="120" Height="120" CornerRadius="60" Background="#2D3036" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2"
+                    <Border Width="120" Height="120" CornerRadius="60" Background="#2D3036" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2"
                             HorizontalAlignment="Center">
-                        <TextBlock Text="+" FontSize="72" FontWeight="Light" Foreground="{StaticResource AccentBrush}"
+                        <TextBlock Text="+" FontSize="72" FontWeight="Light" Foreground="{DynamicResource AccentBrush}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,8"/>
                     </Border>
-                    <TextBlock Text="还没有账户" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                    <TextBlock Text="还没有账户" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
                                HorizontalAlignment="Center" Margin="0,20,0,6"/>
-                    <TextBlock Text="创建一个账户开始游戏" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                    <TextBlock Text="创建一个账户开始游戏" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
                                HorizontalAlignment="Center"/>
                     <ctrl:CraftButton Text="创建账户" Icon="&#xE7F4;" Tone="Primary" Command="{Binding OpenCreateWindowCommand}" Width="160" Height="42" Margin="0,24,0,0" />
                 </StackPanel>
@@ -282,7 +282,7 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,16">
-                    <TextBlock Text="账户详情" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <TextBlock Text="账户详情" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                     <Border Background="#2D3036" CornerRadius="12" Padding="10,4" Margin="14,0,0,0" VerticalAlignment="Center">
                         <Border.Style>
                             <Style TargetType="Border">
@@ -294,13 +294,13 @@
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
-                        <TextBlock Text="{Binding AccountTypeText}" FontSize="12" Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock Text="{Binding AccountTypeText}" FontSize="12" Foreground="{DynamicResource AccentBrush}"/>
                     </Border>
                 </StackPanel>
 
                 <!-- 没有账户时的占位提示 -->
                 <TextBlock Grid.Row="1" Text="还没有账户，请先在左侧创建一个" FontSize="14"
-                           Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                           Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -330,7 +330,7 @@
                 </controls:SkinPreview3D>
 
                 <!-- 皮肤加载中提示 -->
-                <TextBlock Grid.Row="1" Text="正在加载皮肤..." FontSize="13" Foreground="{StaticResource AccentBrush}"
+                <TextBlock Grid.Row="1" Text="正在加载皮肤..." FontSize="13" Foreground="{DynamicResource AccentBrush}"
                            HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
@@ -349,7 +349,7 @@
 
                 <!-- 玩家名称（只显示，不编辑）-->
                 <TextBlock Grid.Row="2" Text="{Binding PlayerName}" FontSize="16" FontWeight="Bold"
-                           Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,8,0,0">
+                           Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,8,0,0">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Visible"/>
@@ -370,9 +370,9 @@
               Visibility="{Binding IsCreateWindowVisible, Converter={StaticResource BoolToVis}}">
             <Border Style="{StaticResource ModalCardStyle}" Width="560" Padding="32" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Text="创建账户" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                    <TextBlock Text="创建账户" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
                                HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                    <TextBlock Text="选择登录方式" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"
+                    <TextBlock Text="选择登录方式" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
                                HorizontalAlignment="Center" Margin="0,0,0,28"/>
 
                     <Grid>
@@ -388,9 +388,9 @@
                                 <Border Width="80" Height="80" CornerRadius="12" Background="#1E2025" HorizontalAlignment="Center">
                                     <Image Source="pack://application:,,,/CraftGate;component/Assets/microsoft_logo.png" Width="56" Height="56"/>
                                 </Border>
-                                <TextBlock Text="正版登录" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                                <TextBlock Text="正版登录" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
                                            HorizontalAlignment="Center" Margin="0,16,0,6"/>
-                                <TextBlock Text="微软账号 · 需 Client ID" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
+                                <TextBlock Text="微软账号 · 需 Client ID" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
                                            HorizontalAlignment="Center" TextWrapping="Wrap" Height="30" Margin="0,0,0,18"/>
                                 <ctrl:CraftButton Text="登录" Icon="&#xE7E8;" Tone="Primary" Command="{Binding StartMicrosoftCommand}" Width="120" Height="38" Margin="0,0,0,0" />
                             </StackPanel>
@@ -402,9 +402,9 @@
                                 <Border Width="80" Height="80" CornerRadius="12" Background="#1E2025" HorizontalAlignment="Center">
                                     <Image Source="pack://application:,,,/CraftGate;component/Assets/steve_head.png" Width="72" Height="72"/>
                                 </Border>
-                                <TextBlock Text="离线登录" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                                <TextBlock Text="离线登录" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
                                            HorizontalAlignment="Center" Margin="0,16,0,6"/>
-                                <TextBlock Text="无需账号 · 创建后编辑" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
+                                <TextBlock Text="无需账号 · 创建后编辑" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
                                            HorizontalAlignment="Center" TextWrapping="Wrap" Height="30" Margin="0,0,0,18"/>
                                 <ctrl:CraftButton Text="创建" Icon="&#xE7F4;" Tone="Primary" Command="{Binding CreateOfflineCommand}" Width="120" Height="38" Margin="0,0,0,0" />
                             </StackPanel>
@@ -422,14 +422,14 @@
               Visibility="{Binding IsDeviceLoginVisible, Converter={StaticResource BoolToVis}}">
             <Border Style="{StaticResource ModalCardStyle}" Width="460" Padding="32" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Text="微软正版登录" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                    <TextBlock Text="{Binding LoginStatus}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,20"/>
-                    <TextBlock Text="你的验证码" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                    <Border Background="#1E2025" CornerRadius="8" Padding="16" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" Margin="0,0,0,16">
+                    <TextBlock Text="微软正版登录" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                    <TextBlock Text="{Binding LoginStatus}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,20"/>
+                    <TextBlock Text="你的验证码" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                    <Border Background="#1E2025" CornerRadius="8" Padding="16" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Margin="0,0,0,16">
                         <TextBlock Text="{Binding DeviceCode}" FontSize="28" FontWeight="Bold" FontFamily="Consolas"
-                                   Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
+                                   Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"/>
                     </Border>
-                    <TextBlock Text="打开下面的网址，登录后输入这串验证码：" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                    <TextBlock Text="打开下面的网址，登录后输入这串验证码：" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                     <ctrl:CraftTextBox Text="{Binding VerifyUri, Mode=OneWay}" Height="34" Margin="0,0,0,16" VerticalContentAlignment="Center" IsReadOnly="True" Placeholder="验证网址" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <ctrl:CraftButton Text="复制验证码" Icon="&#xE8C8;" Tone="Secondary" Command="{Binding CopyCodeCommand}" Width="110" Height="36" Margin="0,0,10,0" />
@@ -444,8 +444,8 @@
               Visibility="{Binding IsNoticeVisible, Converter={StaticResource BoolToVis}}">
             <Border Style="{StaticResource ModalCardStyle}" Width="440" Padding="28" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Text="{Binding NoticeTitle}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,16"/>
-                    <TextBlock Text="{Binding NoticeMessage}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"
+                    <TextBlock Text="{Binding NoticeTitle}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,16"/>
+                    <TextBlock Text="{Binding NoticeMessage}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
                                TextWrapping="Wrap" LineHeight="22" Margin="0,0,0,24"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <ctrl:CraftButton Text="取消" Icon="&#xE711;" Tone="Secondary" Command="{Binding CloseNoticeCommand}" Width="90" Height="36" Margin="0,0,10,0" Visibility="{Binding IsNoticeConfirm, Converter={StaticResource BoolToVis}}" />

@@ -37,11 +37,11 @@
                 <Grid Grid.Row="0" Margin="0,0,0,14">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                   FontSize="20" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+                                   FontSize="20" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
                         <TextBlock Text="下载详情" FontSize="18" FontWeight="Bold" Foreground="White" Margin="10,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                     <TextBlock Text="{Binding OverallSpeed, Source={x:Static services:DownloadManager.Instance}}"
-                               HorizontalAlignment="Right" Foreground="{StaticResource AccentBrush}"
+                               HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}"
                                FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
                 </Grid>
 
@@ -83,7 +83,7 @@
                             <Grid>
                                 <!-- 分组标题行 -->
                                 <TextBlock x:Name="HeaderText" Text="{Binding HeaderText}"
-                                           FontSize="14" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"
+                                           FontSize="14" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
                                            Margin="0,12,0,6" Visibility="Collapsed"/>
                                 <!-- 任务行：名字(超长省略) + 8px高圆角4进度条 -->
                                 <Grid x:Name="TaskRow" Margin="0,4,0,4" Visibility="Visible">
@@ -109,15 +109,15 @@
                                                     <ColumnDefinition Width="{Binding Task.DisplayProgress, Converter={StaticResource ProgressToGridLength}}"/>
                                                     <ColumnDefinition Width="{Binding Task.DisplayProgress, Converter={StaticResource ProgressRemainGridLength}}"/>
                                                 </Grid.ColumnDefinitions>
-                                                <Border Grid.Column="0" Background="{StaticResource AccentBrush}" CornerRadius="4"
+                                                <Border Grid.Column="0" Background="{DynamicResource AccentBrush}" CornerRadius="4"
                                                         HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
                                             </Grid>
                                         </Border>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
-                                            <TextBlock Text="{Binding Task.SpeedText}" Foreground="{StaticResource TextSecondaryBrush}"
+                                            <TextBlock Text="{Binding Task.SpeedText}" Foreground="{DynamicResource TextSecondaryBrush}"
                                                        FontSize="10" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                             <TextBlock Text="{Binding Task.DisplayProgress, StringFormat={}{0:F0}%}"
-                                                       Foreground="{StaticResource AccentBrush}" FontSize="11"
+                                                       Foreground="{DynamicResource AccentBrush}" FontSize="11"
                                                        VerticalAlignment="Center" MinWidth="34" TextAlignment="Right"/>
                                         </StackPanel>
                                     </Grid>

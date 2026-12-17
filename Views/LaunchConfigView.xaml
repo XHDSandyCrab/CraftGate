@@ -10,7 +10,7 @@
 
         <!-- 主题化下拉框（照抄启动选版本的绿边深色风格） -->
         <Style x:Key="CfgComboBoxStyle" TargetType="ComboBox">
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -25,13 +25,13 @@
                                         <ControlTemplate TargetType="ToggleButton">
                                             <Border Background="Transparent">
                                                 <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                                           FontSize="12" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                           FontSize="12" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
                                         </ControlTemplate>
                                     </ToggleButton.Template>
                                 </ToggleButton>
                                 <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
-                                    <Border Background="#1E222A" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" CornerRadius="8"
+                                    <Border Background="#1E222A" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="8"
                                             MinWidth="{TemplateBinding ActualWidth}" Margin="0,4,0,0" Padding="4">
                                         <ScrollViewer MaxHeight="200"><ItemsPresenter/></ScrollViewer>
                                     </Border>
@@ -44,7 +44,7 @@
             <Setter Property="ItemContainerStyle">
                 <Setter.Value>
                     <Style TargetType="ComboBoxItem">
-                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                         <Setter Property="Background" Value="Transparent"/>
                         <Setter Property="Padding" Value="10,6"/>
                         <Setter Property="Template">
@@ -68,8 +68,8 @@
         <!-- 卡片内的无边框输入框：用默认TextBox模板，只去掉Border，避免自定义模板导致高度塌陷看不见 -->
         <Style x:Key="PlainTextBoxStyle" TargetType="TextBox">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-            <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="FontSize" Value="13"/>
@@ -98,7 +98,7 @@
                                 <Style TargetType="Border">
                                     <Setter Property="BorderBrush" Value="Transparent"/>
                                     <Style.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
@@ -140,7 +140,7 @@
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Style.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
@@ -184,13 +184,13 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="False">
-                                <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
                             </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -209,7 +209,7 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -233,7 +233,7 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                 <Trigger.EnterActions><BeginStoryboard><Storyboard>
                                     <DoubleAnimation Storyboard.TargetName="ThumbTransform" Storyboard.TargetProperty="X" To="22" Duration="0:0:0.18">
                                         <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
@@ -257,7 +257,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="B" Width="160" Height="160" Background="{StaticResource CardBackgroundBrush}"
+                        <Border x:Name="B" Width="160" Height="160" Background="{DynamicResource CardBackgroundBrush}"
                                 CornerRadius="12" Margin="0,0,16,16" BorderThickness="2" BorderBrush="Transparent"
                                 helpers:BorderTraceBehavior.Enabled="True">
                             <Grid>
@@ -271,7 +271,7 @@
                                                Width="44" Height="44" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                                     </Border>
                                     <ContentPresenter HorizontalAlignment="Center" Margin="0,8,0,0" TextElement.FontSize="14"
-                                                      TextElement.FontWeight="Bold" TextElement.Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                      TextElement.FontWeight="Bold" TextElement.Foreground="{DynamicResource TextPrimaryBrush}"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -289,8 +289,8 @@
                     <Style TargetType="Border">
                         <Setter Property="BorderBrush" Value="Transparent"/>
                         <Style.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
-                            <DataTrigger Binding="{Binding IsChecked}" Value="True"><Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/></DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+                            <DataTrigger Binding="{Binding IsChecked}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </Border.Style>
@@ -298,8 +298,8 @@
                     <Grid x:Name="CardContent">
                         <Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" LineHeight="20"/>
-                            <TextBlock Text="{Binding Id}" FontSize="10" Foreground="{StaticResource AccentBrush}" Margin="0,6,0,0" LineHeight="14"/>
+                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" LineHeight="20"/>
+                            <TextBlock Text="{Binding Id}" FontSize="10" Foreground="{DynamicResource AccentBrush}" Margin="0,6,0,0" LineHeight="14"/>
                         </StackPanel>
                     </Grid>
                     <CheckBox HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0"
@@ -339,7 +339,7 @@
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="Bg" Background="#1AFFFFFF" CornerRadius="18">
                                         <TextBlock Text="&#xE72B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"
-                                                   Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="Background" Value="#2D3036"/></Trigger>
@@ -347,8 +347,8 @@
                                 </ControlTemplate>
                             </Button.Template>
                         </Button>
-                        <TextBlock Text="新建启动项" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding NewLaunchName}" FontSize="13" Foreground="{StaticResource AccentBrush}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="新建启动项" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding NewLaunchName}" FontSize="13" Foreground="{DynamicResource AccentBrush}" Margin="12,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Grid>
 
@@ -364,7 +364,7 @@
                                     <Style TargetType="Border">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding NewLaunchUseBaseTemplate}" Value="True">
-                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                                 <Setter Property="Background" Value="{DynamicResource AccentBrush20}"/>
                                             </DataTrigger>
                                         </Style.Triggers>
@@ -373,22 +373,22 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <TextBlock Text="使用基础模板" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                        <TextBlock Text="勾选后在命令框顶部加入一段绿色只读默认参数，不可删除" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0"/>
+                                        <TextBlock Text="使用基础模板" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        <TextBlock Text="勾选后在命令框顶部加入一段绿色只读默认参数，不可删除" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0"/>
                                     </StackPanel>
                                     <CheckBox Grid.Column="1" IsChecked="{Binding NewLaunchUseBaseTemplate}" Style="{StaticResource AppCheckBoxStyle}"
                                               HorizontalAlignment="Right" VerticalAlignment="Center" IsHitTestVisible="False"/>
                                 </Grid>
                             </Border>
 
-                            <TextBlock Text="完整启动命令" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="完整启动命令" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6"/>
                             <!-- 输入框卡片 -->
-                            <Border Background="#0A000000" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="10"
+                            <Border Background="#0A000000" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" CornerRadius="10"
                                     MinHeight="180" MaxHeight="320" helpers:BorderTraceBehavior.Enabled="True">
                                 <Grid>
                                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                                     <TextBlock Grid.Row="0" Text="{Binding DefaultLaunchCommandPrefix}" TextWrapping="Wrap"
-                                               FontFamily="Consolas" FontSize="13" Foreground="{StaticResource AccentBrush}"
+                                               FontFamily="Consolas" FontSize="13" Foreground="{DynamicResource AccentBrush}"
                                                Padding="12,10,12,0" IsHitTestVisible="False">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
@@ -402,10 +402,10 @@
                                         </TextBlock.Style>
                                     </TextBlock>
                                     <TextBox Grid.Row="1" Text="{Binding NewLaunchCommand, UpdateSourceTrigger=PropertyChanged}"
-                                             Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}"
+                                             Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimaryBrush}"
                                              AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontSize="13" FontFamily="Consolas"
                                              Padding="12,4,12,12" VerticalContentAlignment="Top" TextAlignment="Left"
-                                             CaretBrush="{StaticResource AccentBrush}" FlowDirection="LeftToRight"/>
+                                             CaretBrush="{DynamicResource AccentBrush}" FlowDirection="LeftToRight"/>
                                 </Grid>
                             </Border>
                         </StackPanel>
@@ -428,32 +428,32 @@
                             <!-- ===== 游戏 tab（下载详情页卡片风格）===== -->
                             <StackPanel Visibility="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=game}">
                                 <!-- 模式卡片 -->
-                                <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
+                                <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
                                     <StackPanel>
-                                        <TextBlock Text="游戏模式" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
-                                        <TextBlock Text="选择世界的游玩模式" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
+                                        <TextBlock Text="游戏模式" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="选择世界的游玩模式" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,14"/>
                                         <ctrl:CheckCardGrid IsMultiSelect="False" ItemsSource="{Binding GameModeCards}" SelectedValue="{Binding NewWorldGameMode}"
                                                      ItemTemplate="{StaticResource RadioCardItemTemplate}" CardWidth="160" CardHeight="160"/>
                                     </StackPanel>
                                 </Border>
 
                                 <!-- 难度大卡片 -->
-                                <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
+                                <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
                                     <StackPanel>
-                                        <TextBlock Text="难度" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
-                                        <TextBlock Text="选择世界的挑战难度" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
+                                        <TextBlock Text="难度" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="选择世界的挑战难度" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,14"/>
                                         <ctrl:CheckCardGrid IsMultiSelect="False" ItemsSource="{Binding DifficultyCards}" SelectedValue="{Binding NewWorldDifficulty}"
                                                      ItemTemplate="{StaticResource RadioCardItemTemplate}" CardWidth="160" CardHeight="160"/>
                                     </StackPanel>
                                 </Border>
 
                                 <!-- 允许命令：滑块开关 -->
-                                <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
+                                <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
                                     <Grid>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="允许命令" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                            <TextBlock Text="启用后可在世界中使用作弊指令" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                            <TextBlock Text="允许命令" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="启用后可在世界中使用作弊指令" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                                         </StackPanel>
                                         <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
                                                   IsChecked="{Binding NewWorldAllowCommands}" VerticalAlignment="Center"/>
@@ -464,11 +464,11 @@
                             <!-- ===== 世界 tab（卡片式）===== -->
                             <StackPanel Visibility="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=world}">
                                 <!-- 世界类型：5个正方形图标卡（单选） -->
-                                <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
+                                <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}"
                                         BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
                                     <StackPanel>
-                                        <TextBlock Text="世界类型" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
-                                        <TextBlock Text="选择世界的生成类型" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
+                                        <TextBlock Text="世界类型" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="选择世界的生成类型" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,14"/>
                                         <ctrl:CheckCardGrid IsMultiSelect="False" ItemsSource="{Binding WorldTypeCards}" SelectedValue="{Binding NewWorldType}"
                                                      ItemTemplate="{StaticResource RadioCardItemTemplate}" CardWidth="160" CardHeight="160"/>
                                     </StackPanel>
@@ -476,7 +476,7 @@
 
                                                                 <!-- 群系下拉：直接复制模组下载的版本选择弹窗结构，只改内容 -->
                                 <StackPanel Margin="0,0,0,20">
-                                    <TextBlock Text="生物群系" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,10"/>
+                                    <TextBlock Text="生物群系" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,10"/>
                                     <ctrl:DropDownSection HeaderText="选择群系"
                                                           GreenNote="{Binding NewWorldBiome}"
                                                           ItemsSource="{Binding BiomeOptionList}"
@@ -488,32 +488,32 @@
                                 </StackPanel>
 
 <!-- 种子 -->
-                                <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
+                                <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}"
                                         BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
                                     <StackPanel>
-                                        <TextBlock Text="世界生成器的种子" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
-                                        <TextBlock Text="留空则随机生成" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
+                                        <TextBlock Text="世界生成器的种子" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="留空则随机生成" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,14"/>
                                         <ctrl:CraftTextBox Text="{Binding NewWorldSeed, UpdateSourceTrigger=PropertyChanged}" Height="42" Padding="12,0" FontSize="14" Placeholder="种子（留空随机）" />
                                     </StackPanel>
                                 </Border>
 
                                 <!-- 生成结构 / 奖励箱：滑块 -->
-                                <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
+                                <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}"
                                         BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,20">
                                     <StackPanel>
                                         <Grid Margin="0,0,0,14">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="生成结构" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                                <TextBlock Text="生成村庄、要塞等自然建筑" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                <TextBlock Text="生成结构" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="生成村庄、要塞等自然建筑" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                             </StackPanel>
                                             <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding NewWorldStructures}" VerticalAlignment="Center"/>
                                         </Grid>
                                         <Grid>
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="奖励箱" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                                <TextBlock Text="出生点附带一个补给箱" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                <TextBlock Text="奖励箱" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="出生点附带一个补给箱" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                             </StackPanel>
                                             <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding NewWorldBonusChest}" VerticalAlignment="Center"/>
                                         </Grid>
@@ -522,7 +522,7 @@
                             </StackPanel>
                                                         <!-- ===== 更多 tab：只留数据包（和下载菜单版本项一样的卡片）===== -->
                             <StackPanel Visibility="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=more}">
-                                <TextBlock Text="数据包" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,10"/>
+                                <TextBlock Text="数据包" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,10"/>
                                 <ItemsControl ItemsSource="{Binding AllDataPacks}"
                                               helpers:StaggerPanel.Enabled="True"
                                               helpers:StaggerPanel.ItemDelay="0:0:0.04"
@@ -536,8 +536,8 @@
                                                     <Style TargetType="Border">
                                                         <Setter Property="BorderBrush" Value="Transparent"/>
                                                         <Style.Triggers>
-                                                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
-                                                            <DataTrigger Binding="{Binding IsChecked}" Value="True"><Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/></DataTrigger>
+                                                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+                                                            <DataTrigger Binding="{Binding IsChecked}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Border.Style>
@@ -546,12 +546,12 @@
                                                     <Grid x:Name="CardContent" Grid.Column="1" Margin="14,0,0,0">
                                                         <Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
                                                         <StackPanel VerticalAlignment="Center">
-                                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" LineHeight="20"/>
+                                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" LineHeight="20"/>
                                                             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                                                 <Border Background="{DynamicResource AccentBrush1F}" CornerRadius="4" Padding="4,2" Margin="0,0,8,0">
-                                                                    <TextBlock Text="数据包" FontSize="10" Foreground="{StaticResource AccentBrush}" LineHeight="14"/>
+                                                                    <TextBlock Text="数据包" FontSize="10" Foreground="{DynamicResource AccentBrush}" LineHeight="14"/>
                                                                 </Border>
-                                                                <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" LineHeight="14"
+                                                                <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" LineHeight="14"
                                                                            MaxWidth="400" TextTrimming="CharacterEllipsis"/>
                                                             </StackPanel>
                                                         </StackPanel>
@@ -614,7 +614,7 @@
         <!-- ===== 生物群系选择弹窗（原版风格：搜索框+列表+勾选）===== -->
         <Grid Grid.RowSpan="3" Background="#CC000000" Visibility="{Binding IsBiomePickerOpen, Converter={StaticResource BoolToVis}}" Panel.ZIndex="100">
             <Border Width="520" Height="520" MaxHeight="520" Background="#1E222A" CornerRadius="14"
-                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Padding="24"
+                    BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" Padding="24"
                     VerticalAlignment="Center" HorizontalAlignment="Center">
                 <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="6" Opacity="0.5" Color="Black"/></Border.Effect>
                 <Grid>
@@ -625,16 +625,16 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <TextBlock Grid.Row="0" Text="自定义单一生物群系" FontSize="18" FontWeight="Bold"
-                               Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                               Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,16"/>
                     <ctrl:CraftTextBox Grid.Row="1" Text="{Binding BiomeSearch, UpdateSourceTrigger=PropertyChanged}" Height="40" Padding="12,0" FontSize="14" Placeholder="搜索生物群系" Margin="0,0,0,12"/>
-                    <Border Grid.Row="2" Background="#0A000000" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="4">
+                    <Border Grid.Row="2" Background="#0A000000" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="4">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding FilteredBiomes}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Button Content="{Binding}" Command="{Binding DataContext.SelectBiomeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}" HorizontalContentAlignment="Left" Cursor="Hand"
-                                                Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}"
+                                                Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimaryBrush}"
                                                 FontSize="14" Padding="10,6" Margin="0,0,0,2">
                                             <Button.Template>
                                                 <ControlTemplate TargetType="Button">
@@ -663,7 +663,7 @@
         <!-- ===== 数据包选择弹窗（原版：左可用 / 右已选 双栏）===== -->
         <Grid Grid.RowSpan="3" Background="#CC000000" Visibility="{Binding IsDataPackPickerOpen, Converter={StaticResource BoolToVis}}" Panel.ZIndex="101">
             <Border Width="720" Height="520" Background="#1E222A" CornerRadius="14"
-                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Padding="24"
+                    BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" Padding="24"
                     VerticalAlignment="Center" HorizontalAlignment="Center">
                 <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="6" Opacity="0.5" Color="Black"/></Border.Effect>
                 <Grid>
@@ -674,25 +674,25 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,4">
-                        <TextBlock Text="选择数据包" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="将文件拖放到这个窗口内来添加包" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                        <TextBlock Text="选择数据包" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="将文件拖放到这个窗口内来添加包" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                     </StackPanel>
                     <ctrl:CraftTextBox Grid.Row="1" Text="{Binding DataPackSearch, UpdateSourceTrigger=PropertyChanged}" Height="38" Padding="12,0" FontSize="13" Placeholder="搜索数据包" Margin="0,10,0,12"/>
                     <Grid Grid.Row="2">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <!-- 左：可用 -->
-                        <Border Grid.Column="0" Background="#0A000000" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="6">
+                        <Border Grid.Column="0" Background="#0A000000" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="6">
                             <Grid>
                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                                <TextBlock Text="可用" FontSize="14" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" Margin="0,4,0,8"/>
+                                <TextBlock Text="可用" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" Margin="0,4,0,8"/>
                                 <ListBox Grid.Row="1" ItemsSource="{Binding AvailableDataPacks}" SelectedItem="{Binding SelectedAvailablePack}"
-                                         Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}"
+                                         Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimaryBrush}"
                                          MouseDoubleClick="AvailablePack_DoubleClick">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
                                             <StackPanel Margin="6,4">
-                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                                <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
                                             </StackPanel>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
@@ -702,23 +702,23 @@
                         <!-- 中间箭头 -->
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0">
                             <Button Content="▶" Command="{Binding AddDataPackCommand}" Width="36" Height="36" Margin="0,0,0,10"
-                                    Background="#2D3036" Foreground="{StaticResource AccentBrush}" FontSize="14" Cursor="Hand"/>
+                                    Background="#2D3036" Foreground="{DynamicResource AccentBrush}" FontSize="14" Cursor="Hand"/>
                             <Button Content="◀" Command="{Binding RemoveDataPackCommand}" Width="36" Height="36"
-                                    Background="#2D3036" Foreground="{StaticResource AccentBrush}" FontSize="14" Cursor="Hand"/>
+                                    Background="#2D3036" Foreground="{DynamicResource AccentBrush}" FontSize="14" Cursor="Hand"/>
                         </StackPanel>
                         <!-- 右：已选 -->
-                        <Border Grid.Column="2" Background="#0A000000" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="6">
+                        <Border Grid.Column="2" Background="#0A000000" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="6">
                             <Grid>
                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                                <TextBlock Text="已选" FontSize="14" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" Margin="0,4,0,8"/>
+                                <TextBlock Text="已选" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" Margin="0,4,0,8"/>
                                 <ListBox Grid.Row="1" ItemsSource="{Binding SelectedDataPacks}" SelectedItem="{Binding SelectedChosenPack}"
-                                         Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}"
+                                         Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimaryBrush}"
                                          MouseDoubleClick="ChosenPack_DoubleClick">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
                                             <StackPanel Margin="6,4">
-                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                                <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
                                             </StackPanel>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>

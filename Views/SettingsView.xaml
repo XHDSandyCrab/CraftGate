@@ -10,12 +10,12 @@
         <helpers:IconKeyConverter x:Key="IconKeySelectedConv" Selected="True"/>
         <!-- 主题化下拉框：深色圆角绿边，避免系统白色 -->
         <Style x:Key="ThemeComboBoxStyle" TargetType="ComboBox">
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBox">
-                        <Border x:Name="B" Background="#141820" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1.5" CornerRadius="10">
+                        <Border x:Name="B" Background="#141820" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10">
                             <Grid>
                                 <ContentPresenter x:Name="ContentSite" Margin="12,0,28,0" VerticalAlignment="Center"
                                                   Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
@@ -24,12 +24,12 @@
                                     <ToggleButton.Template>
                                         <ControlTemplate TargetType="ToggleButton">
                                             <Border Background="Transparent"><TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                                       FontSize="12" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                       FontSize="12" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
                                         </ControlTemplate>
                                     </ToggleButton.Template>
                                 </ToggleButton>
                                 <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
-                                    <Border Background="#1E222A" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" CornerRadius="8"
+                                    <Border Background="#1E222A" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="8"
                                             MinWidth="{TemplateBinding ActualWidth}" Margin="0,4,0,0" Padding="4">
                                         <ScrollViewer MaxHeight="200"><ItemsPresenter/></ScrollViewer>
                                     </Border>
@@ -45,7 +45,7 @@
             <Setter Property="ItemContainerStyle">
                 <Setter.Value>
                     <Style TargetType="ComboBoxItem">
-                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                         <Setter Property="Background" Value="Transparent"/>
                         <Setter Property="Padding" Value="10,6"/>
                         <Setter Property="Template">
@@ -74,7 +74,7 @@
             <Setter Property="Width" Value="112"/>
             <Setter Property="Height" Value="72"/>
             <Setter Property="Margin" Value="0,0,12,0"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -96,10 +96,10 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Card" Property="Background" Value="#2DFFFFFF"/>
                                 <!-- 效果1要素①：描边瞬间变色（选中态 DataTrigger 在后面，选中时仍保持绿框） -->
-                                <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                             </Trigger>
                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                 <Setter TargetName="Card" Property="Background" Value="{DynamicResource AccentBrush20}"/>
                             </DataTrigger>
                             <!-- 效果1：MouseEnter/MouseLeave 动模糊和图标 -->
@@ -131,7 +131,7 @@
             <Setter Property="Background" Value="#1AFFFFFF"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -156,25 +156,25 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <!-- 👇 使用 StackPanel 垂直排列，绝对不会重叠 -->
                 <StackPanel>
-                    <TextBlock Text="启动器设置" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,24"/>
+                    <TextBlock Text="启动器设置" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,24"/>
                     <!-- 启动 子卡片 -->
-                    <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
+                    <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}"
                             BorderThickness="1" CornerRadius="12" Padding="24" Margin="0,0,0,20">
                         <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                         <TextBlock Text="&#xE768;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
-                                   Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <TextBlock Text="启动" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                   Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="启动" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                     </StackPanel>
                     <!-- 1. 启动项管理：内置启动项方块 + 勾选框 + 垃圾桶 -->
                     <StackPanel Margin="0,0,0,32">
-                        <TextBlock Text="启动项管理" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                        <TextBlock Text="勾选的启动项会显示在启动页；点方块标题可设为默认。正常启动必须保留。" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+                        <TextBlock Text="启动项管理" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="勾选的启动项会显示在启动页；点方块标题可设为默认。正常启动必须保留。" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
                         <ItemsControl ItemsSource="{Binding LaunchManageItems}">
                             <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#141820" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                                    <Border Background="#141820" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                                             CornerRadius="10" Padding="12,10" Margin="0,0,10,10">
                                         <Grid VerticalAlignment="Center">
                                             <Grid.ColumnDefinitions>
@@ -186,18 +186,18 @@
                                             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                                 <Border Width="40" Height="40" CornerRadius="8" Background="#1E2A22" Margin="0,0,10,0">
                                                     <TextBlock Text="{Binding IconCode}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                                               FontSize="20" Foreground="{StaticResource AccentBrush}"
+                                                               FontSize="20" Foreground="{DynamicResource AccentBrush}"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Cursor="Hand">
+                                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Cursor="Hand">
                                                             <TextBlock.InputBindings>
                                                                 <MouseBinding MouseAction="LeftClick" Command="{Binding DataContext.SetDefaultLaunchOptionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
                                                             </TextBlock.InputBindings>
                                                         </TextBlock>
                                                         <!-- 默认标记（圆角） -->
-                                                        <Border Background="{StaticResource AccentBrush}" CornerRadius="4" Padding="5,1"
+                                                        <Border Background="{DynamicResource AccentBrush}" CornerRadius="4" Padding="5,1"
                                                                 Margin="6,0,0,0" VerticalAlignment="Center">
                                                             <Border.Style>
                                                                 <Style TargetType="Border">
@@ -212,7 +212,7 @@
                                                             <TextBlock Text="默认" FontSize="9" Foreground="{DynamicResource OnAccentTextBrush}"/>
                                                         </Border>
                                                     </StackPanel>
-                                                    <TextBlock Text="{Binding ButtonText}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding ButtonText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
                                                 </StackPanel>
                                             </StackPanel>
                                             <!-- 列1：勾选框（最右侧区域） -->
@@ -249,13 +249,13 @@
                         </StackPanel>
                     </Border>
                     <!-- 下载 子卡片 -->
-                    <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
+                    <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}"
                             BorderThickness="1" CornerRadius="12" Padding="24" Margin="0,0,0,20">
                         <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                         <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
-                                   Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <TextBlock Text="下载" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                   Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="下载" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                     </StackPanel>
                     <!-- 3. 最大下载线程数 -->
                     <Grid Margin="0,0,0,32">
@@ -264,8 +264,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="最大下载线程数" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="多线程分块下载数量（推荐 8-16，最大 64）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="最大下载线程数" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="多线程分块下载数量（推荐 8-16，最大 64）" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                         <ctrl:CraftTextBox Grid.Column="1" Text="{Binding DownloadThreads, UpdateSourceTrigger=LostFocus}" Width="80" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" TextAlignment="Center" Placeholder="下载线程数" />
                     </Grid>
@@ -276,8 +276,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="使用国内镜像加速" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="下载游戏和资源时使用 BMCLAPI 镜像" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="使用国内镜像加速" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="下载游戏和资源时使用 BMCLAPI 镜像" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                         <CheckBox Grid.Column="1" IsChecked="{Binding UseMirror}" VerticalAlignment="Center">
                             <CheckBox.Template>
@@ -330,26 +330,26 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="最大内存分配 (MB)" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="分配给游戏的最大运行内存（推荐 4096 或 8192）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="最大内存分配 (MB)" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="分配给游戏的最大运行内存（推荐 4096 或 8192）" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                         <ctrl:CraftTextBox Grid.Column="1" Text="{Binding MaxMemoryMB, UpdateSourceTrigger=LostFocus}" Width="100" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" TextAlignment="Center" Placeholder="最大内存(MB)" />
                     </Grid>
                         </StackPanel>
                     </Border>
                     <!-- 游戏 子卡片 -->
-                    <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
+                    <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}"
                             BorderThickness="1" CornerRadius="12" Padding="24" Margin="0,0,0,20">
                         <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                         <TextBlock Text="&#xE7FC;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
-                                   Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <TextBlock Text="游戏" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                   Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="游戏" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                     </StackPanel>
                     <!-- 2.5 打开文件夹 -->
                     <StackPanel Margin="0,0,0,32">
-                        <TextBlock Text="游戏文件夹" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                        <TextBlock Text="存档、模组、配置按账户隔离，位于 版本/accounts/账户ID/ 下" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                        <TextBlock Text="游戏文件夹" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="存档、模组、配置按账户隔离，位于 版本/accounts/账户ID/ 下" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" TextWrapping="Wrap"/>
                         <TextBlock Text="💡 温馨提示：不同游戏版本、不同账户的文件夹是分开的，请确认打开的是你当前使用的版本与账户。" FontSize="11" Foreground="#FFD47A" Margin="0,0,0,14" TextWrapping="Wrap"/>
                         <WrapPanel>
                             <ctrl:CraftButton Text="账户文件夹" Icon="&#xE77B;" Tone="Primary" Command="{Binding OpenAccountFolderCommand}" Width="130" MinWidth="130" Margin="0,0,10,10" Padding="12,10" />
@@ -366,8 +366,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="版本隔离" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="将存档、模组和配置文件独立保存在各自版本目录下" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="版本隔离" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="将存档、模组和配置文件独立保存在各自版本目录下" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                         <CheckBox Grid.Column="1" IsChecked="{Binding EnableVersionIsolation}" VerticalAlignment="Center">
                             <CheckBox.Template>
@@ -420,10 +420,10 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="缓存自动更新" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap">
+                            <TextBlock Text="缓存自动更新" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap">
                                 <Run Text="按间隔清理本地缓存（版本列表 / 加载器分析 / 模组光影），当前："/>
-                                <Run Text="{Binding ConfigUpdateStatusText, Mode=OneWay}" Foreground="{StaticResource AccentBrush}"/>
+                                <Run Text="{Binding ConfigUpdateStatusText, Mode=OneWay}" Foreground="{DynamicResource AccentBrush}"/>
                             </TextBlock>
                         </StackPanel>
                         <!-- 右侧：立即更新按钮 + 下拉箭头（照抄"关于与更新"的组合） -->
@@ -465,7 +465,7 @@
                             <Popup x:Name="ConfigMenuPopup" PlacementTarget="{Binding ElementName=ConfigMenuBtn}"
                                    Placement="Top" HorizontalOffset="-96" VerticalOffset="-8" StaysOpen="False"
                                    AllowsTransparency="True" IsOpen="{Binding IsConfigMenuOpen, Mode=TwoWay}" PopupAnimation="None">
-                                <Border Background="#1E2025" BorderBrush="{StaticResource CardBorderBrush}"
+                                <Border Background="#1E2025" BorderBrush="{DynamicResource CardBorderBrush}"
                                         BorderThickness="1" CornerRadius="8" Width="260" Padding="6" RenderTransformOrigin="0.5,1">
                                     <Border.RenderTransform><TranslateTransform Y="20"/></Border.RenderTransform>
                                     <Border.Effect><DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.5" Color="Black"/></Border.Effect>
@@ -485,8 +485,8 @@
                                             <Button.Template><ControlTemplate TargetType="Button">
                                                 <Border x:Name="Mi" Background="Transparent" CornerRadius="6" Padding="10,8">
                                                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                        <TextBlock Grid.Column="0" Text="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                                        <StackPanel Grid.Column="1"><TextBlock Text="关闭" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="不自动清理缓存" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
+                                                        <TextBlock Grid.Column="0" Text="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                                        <StackPanel Grid.Column="1"><TextBlock Text="关闭" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="不自动清理缓存" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
                                                     </Grid>
                                                 </Border>
                                                 <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Mi" Property="Background" Value="#2D3036"/></Trigger></ControlTemplate.Triggers>
@@ -496,8 +496,8 @@
                                             <Button.Template><ControlTemplate TargetType="Button">
                                                 <Border x:Name="Mi" Background="Transparent" CornerRadius="6" Padding="10,8">
                                                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                        <TextBlock Grid.Column="0" Text="&#xE768;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                                        <StackPanel Grid.Column="1"><TextBlock Text="每次启动" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="每次启动游戏时清理" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
+                                                        <TextBlock Grid.Column="0" Text="&#xE768;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                                        <StackPanel Grid.Column="1"><TextBlock Text="每次启动" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="每次启动游戏时清理" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
                                                     </Grid>
                                                 </Border>
                                                 <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Mi" Property="Background" Value="#2D3036"/></Trigger></ControlTemplate.Triggers>
@@ -507,8 +507,8 @@
                                             <Button.Template><ControlTemplate TargetType="Button">
                                                 <Border x:Name="Mi" Background="Transparent" CornerRadius="6" Padding="10,8">
                                                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                        <TextBlock Grid.Column="0" Text="&#xE823;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                                        <StackPanel Grid.Column="1"><TextBlock Text="每天" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="每隔一天自动清理" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
+                                                        <TextBlock Grid.Column="0" Text="&#xE823;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                                        <StackPanel Grid.Column="1"><TextBlock Text="每天" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="每隔一天自动清理" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
                                                     </Grid>
                                                 </Border>
                                                 <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Mi" Property="Background" Value="#2D3036"/></Trigger></ControlTemplate.Triggers>
@@ -518,8 +518,8 @@
                                             <Button.Template><ControlTemplate TargetType="Button">
                                                 <Border x:Name="Mi" Background="Transparent" CornerRadius="6" Padding="10,8">
                                                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                        <TextBlock Grid.Column="0" Text="&#xE9D5;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                                        <StackPanel Grid.Column="1"><TextBlock Text="每周" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="每隔7天自动清理" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
+                                                        <TextBlock Grid.Column="0" Text="&#xE9D5;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                                        <StackPanel Grid.Column="1"><TextBlock Text="每周" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="每隔7天自动清理" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
                                                     </Grid>
                                                 </Border>
                                                 <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Mi" Property="Background" Value="#2D3036"/></Trigger></ControlTemplate.Triggers>
@@ -529,8 +529,8 @@
                                             <Button.Template><ControlTemplate TargetType="Button">
                                                 <Border x:Name="Mi" Background="Transparent" CornerRadius="6" Padding="10,8">
                                                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                        <TextBlock Grid.Column="0" Text="&#xE787;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                                        <StackPanel Grid.Column="1"><TextBlock Text="每月" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="每隔30天自动清理" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
+                                                        <TextBlock Grid.Column="0" Text="&#xE787;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                                        <StackPanel Grid.Column="1"><TextBlock Text="每月" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="每隔30天自动清理" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
                                                     </Grid>
                                                 </Border>
                                                 <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Mi" Property="Background" Value="#2D3036"/></Trigger></ControlTemplate.Triggers>
@@ -540,8 +540,8 @@
                                             <Button.Template><ControlTemplate TargetType="Button">
                                                 <Border x:Name="Mi" Background="Transparent" CornerRadius="6" Padding="10,8">
                                                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                        <TextBlock Grid.Column="0" Text="&#xE9E9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                                        <StackPanel Grid.Column="1"><TextBlock Text="自定义天数" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="自己指定间隔天数" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
+                                                        <TextBlock Grid.Column="0" Text="&#xE9E9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                                        <StackPanel Grid.Column="1"><TextBlock Text="自定义天数" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="自己指定间隔天数" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
                                                     </Grid>
                                                 </Border>
                                                 <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Mi" Property="Background" Value="#2D3036"/></Trigger></ControlTemplate.Triggers>
@@ -564,41 +564,41 @@
                                 </Style.Triggers>
                             </Style>
                         </StackPanel.Style>
-                        <TextBlock Text="间隔天数：" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="间隔天数：" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <ctrl:CraftTextBox Text="{Binding ConfigCustomDays, UpdateSourceTrigger=PropertyChanged}" Width="70" Height="34" Padding="8,0" VerticalContentAlignment="Center" Placeholder="天数" />
                     </StackPanel>
                         </StackPanel>
                     </Border>
                     <!-- 应用 子卡片 -->
-                    <Border Background="#1AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}"
+                    <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}"
                             BorderThickness="1" CornerRadius="12" Padding="24" Margin="0,0,0,20">
                         <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                         <TextBlock Text="&#xE71D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
-                                   Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <TextBlock Text="应用" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                   Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="应用" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                     </StackPanel>
                     <!-- 6.5 图标强调色（2026-12-05）：关=图标白/选中绿，开=图标主题绿/选中深绿 -->
                     <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="图标强调色" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                        <TextBlock Text="开启后图标使用主题绿色，选中项变为深绿色；关闭则图标为白色、选中项为绿色" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+                        <TextBlock Text="图标强调色" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="开启后图标使用主题绿色，选中项变为深绿色；关闭则图标为白色、选中项为绿色" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
                         <CheckBox IsChecked="{Binding UseAccentColor, Mode=TwoWay}" Style="{StaticResource ToggleSwitchStyle}"
                                   HorizontalAlignment="Left"/>
                     </StackPanel>
 
                     <!-- 6.6 【2026-12-17】外观主题：深色/浅色 + 主题色 -->
                     <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="外观主题" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                        <TextBlock Text="切换深色/浅色模式和主题色，全程序即时生效" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+                        <TextBlock Text="外观主题" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="切换深色/浅色模式和主题色，全程序即时生效" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
 
                         <!-- 深色模式开关 -->
                         <Grid Margin="0,0,0,14">
-                            <TextBlock Text="深色模式（关闭为浅色）" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            <TextBlock Text="深色模式（关闭为浅色）" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
                             <CheckBox IsChecked="{Binding IsDarkMode, Mode=TwoWay}" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right"/>
                         </Grid>
 
                         <!-- 主题色色块 -->
-                        <TextBlock Text="主题色" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="主题色" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
                         <ListBox ItemsSource="{Binding AccentPresets}" SelectedItem="{Binding SelectedAccentPreset, Mode=TwoWay}"
                                  Background="Transparent" BorderThickness="0" Padding="0">
                             <ListBox.ItemsPanel>
@@ -632,8 +632,8 @@
 
                     <!-- 7. 窗口背景材质 -->
                     <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="窗口背景" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                        <TextBlock Text="选择窗口背景材质，云母/亚克力/毛玻璃需要 Windows 11 22H2 及以上" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+                        <TextBlock Text="窗口背景" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="选择窗口背景材质，云母/亚克力/毛玻璃需要 Windows 11 22H2 及以上" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
 
                         <ItemsControl ItemsSource="{Binding MaterialOptions}">
                             <ItemsControl.ItemsPanel>
@@ -654,13 +654,13 @@
                         <!-- 图片背景的选择入口 -->
                         <StackPanel Orientation="Horizontal" Margin="0,14,0,0" VerticalAlignment="Center">
                             <ctrl:CraftButton Text="选择背景图片…" Icon="&#xE8B7;" Tone="Primary" Command="{Binding SelectImageCommand}" Width="140" MinWidth="140" Padding="12,10" HorizontalAlignment="Left" />
-                            <TextBlock Text="{Binding BackgroundImagePath}" FontSize="11" Foreground="{StaticResource TextMutedBrush}"
+                            <TextBlock Text="{Binding BackgroundImagePath}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                        Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="260"/>
                         </StackPanel>
                     </StackPanel>
                     <!-- 关于与更新：左侧状态文字 + 右侧检查更新按钮(照抄游戏启动按钮) + 4项上拉菜单 -->
                     <StackPanel Margin="0,0,0,8">
-                        <TextBlock Text="关于与更新" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+                        <TextBlock Text="关于与更新" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,12"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -670,9 +670,9 @@
                             <!-- 左侧：一行状态文字 + 版本号 -->
                             <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
                                 <TextBlock Text="{Binding UpdateStatusText}" FontSize="14" FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                                           Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
                                 <TextBlock Text="{Binding CurrentVersionText}" FontSize="11"
-                                           Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0"/>
+                                           Foreground="{DynamicResource TextMutedBrush}" Margin="0,4,0,0"/>
                             </StackPanel>
 
                             <!-- 右侧：检查更新按钮 + 下拉箭头（照抄 LaunchView 启动按钮组合） -->
@@ -723,7 +723,7 @@
                                 <Popup x:Name="UpdateModePopup" PlacementTarget="{Binding ElementName=UpdateModeBtn}"
                                        Placement="Top" HorizontalOffset="-96" VerticalOffset="-8" StaysOpen="False"
                                        AllowsTransparency="True" IsOpen="{Binding IsUpdateMenuOpen, Mode=TwoWay}" PopupAnimation="None">
-                                    <Border Background="#1E2025" BorderBrush="{StaticResource CardBorderBrush}"
+                                    <Border Background="#1E2025" BorderBrush="{DynamicResource CardBorderBrush}"
                                             BorderThickness="1" CornerRadius="8" Width="260" Padding="6" RenderTransformOrigin="0.5,1">
                                         <Border.RenderTransform><TranslateTransform Y="20"/></Border.RenderTransform>
                                         <Border.Effect><DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.5" Color="Black"/></Border.Effect>
@@ -751,11 +751,11 @@
                                                                 </Grid.ColumnDefinitions>
                                                                 <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="#0AFFFFFF" CornerRadius="6,0,0,6">
                                                                     <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
-                                                                               Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                               Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                 </Border>
                                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
-                                                                    <TextBlock Text="有新版本自动更新" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
-                                                                    <TextBlock Text="启动时检查，发现新版本自动更新" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/>
+                                                                    <TextBlock Text="有新版本自动更新" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                                                    <TextBlock Text="启动时检查，发现新版本自动更新" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/>
                                                                 </StackPanel>
                                                             </Grid>
                                                         </Border>
@@ -778,11 +778,11 @@
                                                                 </Grid.ColumnDefinitions>
                                                                 <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="#0AFFFFFF" CornerRadius="6,0,0,6">
                                                                     <TextBlock Text="&#xE91C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
-                                                                               Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                               Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                 </Border>
                                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
-                                                                    <TextBlock Text="有新版本仅通知" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
-                                                                    <TextBlock Text="发现新版本仅提示，不自动下载" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/>
+                                                                    <TextBlock Text="有新版本仅通知" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                                                    <TextBlock Text="发现新版本仅提示，不自动下载" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/>
                                                                 </StackPanel>
                                                             </Grid>
                                                         </Border>
@@ -805,11 +805,11 @@
                                                                 </Grid.ColumnDefinitions>
                                                                 <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="#0AFFFFFF" CornerRadius="6,0,0,6">
                                                                     <TextBlock Text="&#xE72E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
-                                                                               Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                               Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                 </Border>
                                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
-                                                                    <TextBlock Text="仅在要求强制更新时更新" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
-                                                                    <TextBlock Text="只有强制更新才自动安装" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/>
+                                                                    <TextBlock Text="仅在要求强制更新时更新" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                                                    <TextBlock Text="只有强制更新才自动安装" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/>
                                                                 </StackPanel>
                                                             </Grid>
                                                         </Border>
@@ -832,11 +832,11 @@
                                                                 </Grid.ColumnDefinitions>
                                                                 <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="#0AFFFFFF" CornerRadius="6,0,0,6">
                                                                     <TextBlock Text="&#xE769;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
-                                                                               Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                               Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                 </Border>
                                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
-                                                                    <TextBlock Text="暂停更新" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
-                                                                    <TextBlock Text="不自动检查，手动检查仍可用" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/>
+                                                                    <TextBlock Text="暂停更新" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                                                    <TextBlock Text="不自动检查，手动检查仍可用" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="10" Margin="0,3,0,0"/>
                                                                 </StackPanel>
                                                             </Grid>
                                                         </Border>
@@ -882,9 +882,9 @@
                     </Style.Triggers>
                 </Style>
             </Grid.Style>
-            <Border Background="{StaticResource CardBackgroundBrush}" Width="460" MaxHeight="560"
+            <Border Background="{DynamicResource CardBackgroundBrush}" Width="460" MaxHeight="560"
                     CornerRadius="12" VerticalAlignment="Center" HorizontalAlignment="Center"
-                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                    BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                     RenderTransformOrigin="0.5,0.5">
                 <Border.RenderTransform>
                     <ScaleTransform ScaleX="1" ScaleY="1"/>
@@ -919,12 +919,12 @@
 
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                         <TextBlock Text="&#xE7F1;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                   FontSize="20" Foreground="{StaticResource AccentBrush}"
+                                   FontSize="20" Foreground="{DynamicResource AccentBrush}"
                                    VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <TextBlock Text="{Binding IsolationDialogTitle}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="{Binding IsolationDialogTitle}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                     </StackPanel>
                     <TextBlock Grid.Row="1" Text="{Binding IsolationDialogHint}"
-                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,20" TextWrapping="Wrap"/>
+                               FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,20" TextWrapping="Wrap"/>
 
                     <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" MaxHeight="340" Margin="0,0,0,20">
                         <ItemsControl ItemsSource="{Binding VersionChoices}">
@@ -944,9 +944,9 @@
                                                    RenderOptions.BitmapScalingMode="HighQuality"/>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding DisplayName}" FontSize="14"
-                                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"/>
                                                 <TextBlock Text="{Binding Version}" FontSize="10"
-                                                           Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0"/>
+                                                           Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0"/>
                                             </StackPanel>
                                             <!-- 勾选框放右边，保留 MaterialDesign 自带涟漪动画 -->
                                             <CheckBox Grid.Column="2" IsChecked="{Binding IsSelected}"
@@ -976,7 +976,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{Binding SelectedVersionName, StringFormat=已选：{0}}"
-                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
                         <ctrl:CraftButton Grid.Column="1" Text="取消" Icon="&#xE711;" Tone="Secondary" Command="{Binding CancelCloseIsolationCommand}" Width="80" Height="36" Margin="0,0,12,0" />
                         <!-- 未勾选版本时不显示确认按钮（带图标悬浮效果） -->
                         <Button Grid.Column="2" Content="{Binding IsolationConfirmText}" Command="{Binding ConfirmCloseIsolationCommand}"
@@ -1006,9 +1006,9 @@
                             </Style>
                         </StackPanel.Style>
                         <TextBlock Text="{Binding MigrateStatus}" FontSize="12"
-                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" TextTrimming="CharacterEllipsis"/>
+                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" TextTrimming="CharacterEllipsis"/>
                         <ProgressBar Height="8" Value="{Binding MigrateProgress}" Maximum="100"
-                                     Foreground="{StaticResource AccentBrush}" Background="#2D3036"/>
+                                     Foreground="{DynamicResource AccentBrush}" Background="#2D3036"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -1020,11 +1020,11 @@
             <Border Style="{StaticResource CardStyle}" Width="480" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="28">
                 <StackPanel>
                     <Grid Margin="0,0,0,20">
-                        <TextBlock Text="新增启动项" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="新增启动项" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                         <Button Content="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"
                                 Command="{Binding CloseAddLaunchPageCommand}" HorizontalAlignment="Right"
                                 Width="32" Height="32" Cursor="Hand" Background="Transparent"
-                                Foreground="{StaticResource TextSecondaryBrush}" BorderThickness="0" ToolTip="关闭">
+                                Foreground="{DynamicResource TextSecondaryBrush}" BorderThickness="0" ToolTip="关闭">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="B" Background="{TemplateBinding Background}" CornerRadius="8">
@@ -1038,10 +1038,10 @@
                         </Button>
                     </Grid>
 
-                    <TextBlock Text="名称" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                    <TextBlock Text="名称" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                     <ctrl:CraftTextBox Text="{Binding NewLaunchName, UpdateSourceTrigger=PropertyChanged}" MaxLength="16" Margin="0,0,0,20" Padding="12,8" FontSize="14" Placeholder="输入实例名称" />
 
-                    <TextBlock Text="类型（勾选选择）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                    <TextBlock Text="类型（勾选选择）" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
                     <StackPanel>
                         <!-- 类型卡：效果2（绿描边发射）+ 勾选框 -->
                         <Border Height="56" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
@@ -1054,7 +1054,7 @@
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding NewLaunchMode}" Value="command">
                                             <Setter Property="Opacity" Value="1"/>
-                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                             <Setter Property="Background" Value="{DynamicResource AccentBrush20}"/>
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -1067,8 +1067,8 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="&#xE756;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20"
-                                           Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                                <TextBlock Grid.Column="1" Text="启动命令" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                                           Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                <TextBlock Grid.Column="1" Text="启动命令" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 <CheckBox Grid.Column="2" IsChecked="{Binding NewLaunchMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=command}"
                                           Style="{StaticResource AppCheckBoxStyle}" HorizontalAlignment="Right" IsHitTestVisible="False"/>
@@ -1084,7 +1084,7 @@
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding NewLaunchMode}" Value="world">
                                             <Setter Property="Opacity" Value="1"/>
-                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                             <Setter Property="Background" Value="{DynamicResource AccentBrush20}"/>
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -1097,8 +1097,8 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="&#xE809;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20"
-                                           Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                                <TextBlock Grid.Column="1" Text="世界模板" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                                           Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                <TextBlock Grid.Column="1" Text="世界模板" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 <CheckBox Grid.Column="2" IsChecked="{Binding NewLaunchMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=world}"
                                           Style="{StaticResource AppCheckBoxStyle}" HorizontalAlignment="Right" IsHitTestVisible="False"/>
@@ -1108,7 +1108,7 @@
 
                     <!-- 创建按钮：效果1（2026-12-05 绿底+描边+深色字） -->
                     <Border Width="200" Height="48" CornerRadius="10" BorderThickness="2" BorderBrush="{DynamicResource AccentBrush}"
-                            Background="{StaticResource AccentBrush}" Margin="0,24,0,0" Cursor="Hand" ClipToBounds="True" HorizontalAlignment="Center">
+                            Background="{DynamicResource AccentBrush}" Margin="0,24,0,0" Cursor="Hand" ClipToBounds="True" HorizontalAlignment="Center">
                         <Border.Style>
                             <Style TargetType="Border">
                                 <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
@@ -1149,7 +1149,7 @@
         <!-- 删除启动项确认弹窗（自定义美化，替代系统MessageBox） -->
         <Grid Background="#B3000000" Visibility="{Binding IsDeleteLaunchConfirmVisible, Converter={StaticResource BoolToVis}}">
             <Border Width="380" Padding="28" Background="#1E222A" CornerRadius="16"
-                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                    BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                     VerticalAlignment="Center" HorizontalAlignment="Center">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="30" ShadowDepth="6" Opacity="0.5" Color="Black"/>
@@ -1160,11 +1160,11 @@
                             <TextBlock Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
                                        Foreground="#E89B3D" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
-                        <TextBlock Text="删除启动项" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                        <TextBlock Text="删除启动项" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
                                    VerticalAlignment="Center"/>
                     </StackPanel>
-                    <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="22" Margin="0,0,0,24">
-                        <Run Text="确定要删除启动项「"/><Run Text="{Binding DeleteLaunchConfirmText, Mode=OneWay}" Foreground="{StaticResource AccentBrush}" FontWeight="Bold"/><Run Text="」吗？"/>
+                    <TextBlock FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="22" Margin="0,0,0,24">
+                        <Run Text="确定要删除启动项「"/><Run Text="{Binding DeleteLaunchConfirmText, Mode=OneWay}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold"/><Run Text="」吗？"/>
                         <LineBreak/><Run Text="删除后无法恢复。"/>
                     </TextBlock>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -1176,6 +1176,36 @@
                                 <Style TargetType="TextBlock"><Setter Property="Foreground" Value="White"/></Style>
                             </Button.Resources>
                         </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 【2026-12-17】主题重启提示弹窗 -->
+        <Grid Background="#B3000000" Visibility="{Binding IsThemeRestartNoticeVisible, Converter={StaticResource BoolToVis}}" Panel.ZIndex="200">
+            <Border Width="400" Padding="28" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="16"
+                    BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="30" ShadowDepth="6" Opacity="0.5" Color="Black"/>
+                </Border.Effect>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentBrush20}" Margin="0,0,12,0">
+                            <TextBlock Text="&#xE7E4;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
+                                       Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="主题已更改" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="22" Margin="0,0,0,24">
+                        <Run Text="主题色和深浅模式已应用。部分界面（如导航图标、背景遮罩）需"/>
+                        <Run Text="重启程序" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold"/>
+                        <Run Text="后才会完全生效。"/>
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <ctrl:CraftButton Text="我知道了" Icon="&#xE8C7;" Tone="Primary"
+                                          Command="{Binding CloseThemeRestartNoticeCommand}" Width="120" Height="38"/>
                     </StackPanel>
                 </StackPanel>
             </Border>

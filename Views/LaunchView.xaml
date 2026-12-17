@@ -15,15 +15,15 @@
                         <Border x:Name="Bg" Background="#1AFFFFFF" CornerRadius="14" Padding="10,6"
                                 BorderBrush="Transparent" BorderThickness="2"
                                 helpers:BorderTraceBehavior.Enabled="True">
-                            <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
+                            <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bg" Property="Background" Value="#2DFFFFFF"/>
-                                <Setter TargetName="Txt" Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                 <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -70,7 +70,7 @@
                     <ItemsControl ItemsSource="{Binding Logs}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding}" Foreground="{StaticResource TextSecondaryBrush}" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" Margin="0,3">
+                                <TextBlock Text="{Binding}" Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" Margin="0,3">
                                     <TextBlock.Triggers>
                                         <EventTrigger RoutedEvent="Loaded">
                                             <BeginStoryboard>
@@ -93,7 +93,7 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock x:Name="ModsCountText" Text="正在扫描..." FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                        <TextBlock x:Name="ModsCountText" Text="正在扫描..." FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                     </StackPanel>
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <ItemsControl x:Name="ModsList">
@@ -107,14 +107,14 @@
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0" MinWidth="0">
-                                                <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"
+                                                <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
                                                            TextTrimming="CharacterEllipsis" ToolTip="{Binding DisplayName}"/>
-                                                <TextBlock Text="{Binding EnglishName}" FontSize="10" Foreground="{StaticResource TextMutedBrush}"
+                                                <TextBlock Text="{Binding EnglishName}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
                                                            TextTrimming="CharacterEllipsis" ToolTip="{Binding EnglishName}"/>
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0">
-                                                <TextBlock Text="{Binding Loader}" FontSize="10" Foreground="{StaticResource AccentBrush}" TextAlignment="Right"/>
-                                                <TextBlock Text="{Binding Version}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" TextAlignment="Right"/>
+                                                <TextBlock Text="{Binding Loader}" FontSize="10" Foreground="{DynamicResource AccentBrush}" TextAlignment="Right"/>
+                                                <TextBlock Text="{Binding Version}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextAlignment="Right"/>
                                             </StackPanel>
                                             <!-- 启用勾选框：取消勾选把文件移入当前目录的.disabled文件夹 -->
                                             <CheckBox Grid.Column="2" IsChecked="{Binding IsEnabled}" Style="{StaticResource AppCheckBoxStyle}"
@@ -157,9 +157,9 @@
                     <Border Background="#23252B" CornerRadius="4">
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                             <TextBlock Text="还没有账户" FontSize="16" FontWeight="Bold"
-                                       Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                                       Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                             <TextBlock Text="请到「账户」页创建一个账户后再启动游戏" FontSize="12"
-                                       Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"
                                        Margin="0,10,0,0" TextWrapping="Wrap" TextAlignment="Center" Width="260"/>
                         </StackPanel>
                     </Border>
@@ -180,7 +180,7 @@
                     </controls:SkinPreview3D.Style>
                 </controls:SkinPreview3D>
 
-                <TextBlock Grid.Row="1" Text="{Binding PlayerName}" HorizontalAlignment="Center" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,14,0,4">
+                <TextBlock Grid.Row="1" Text="{Binding PlayerName}" HorizontalAlignment="Center" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,14,0,4">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Visible"/>
@@ -191,7 +191,7 @@
                     </TextBlock.Style>
                 </TextBlock>
 
-                <TextBlock Grid.Row="2" Text="{Binding SelectedVersion}" HorizontalAlignment="Center" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,4">
+                <TextBlock Grid.Row="2" Text="{Binding SelectedVersion}" HorizontalAlignment="Center" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Visible"/>
@@ -202,12 +202,12 @@
                     </TextBlock.Style>
                 </TextBlock>
 
-                <TextBlock Grid.Row="3" Text="{Binding LatestStatusText}" ToolTip="{Binding LatestStatusText}" HorizontalAlignment="Center" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="320" Margin="0,0,0,16">
+                <TextBlock Grid.Row="3" Text="{Binding LatestStatusText}" ToolTip="{Binding LatestStatusText}" HorizontalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="320" Margin="0,0,0,16">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsLaunching}" Value="False">
-                                    <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding HasAccount}" Value="False">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -283,7 +283,7 @@
                     </ToggleButton>
 
                     <Popup x:Name="VersionPopup" PlacementTarget="{Binding ElementName=DropDownBtn}" Placement="Top" HorizontalOffset="-96" VerticalOffset="-8" StaysOpen="False" AllowsTransparency="True" IsOpen="{Binding IsVersionPopupOpen, Mode=TwoWay}" PopupAnimation="None">
-                        <Border Background="#1E2025" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Width="240" RenderTransformOrigin="0.5,1">
+                        <Border Background="#1E2025" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Width="240" RenderTransformOrigin="0.5,1">
                             <Border.RenderTransform>
                                 <TranslateTransform Y="20"/>
                             </Border.RenderTransform>
@@ -322,8 +322,8 @@
                                                                     <Image Source="{Binding IconImage}" Width="28" Height="28" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                 </Border>
                                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
-                                                                    <TextBlock x:Name="TxtVersion" Text="{Binding DisplayName}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" LineHeight="20"/>
-                                                                    <TextBlock Text="{Binding Version}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" LineHeight="14"/>
+                                                                    <TextBlock x:Name="TxtVersion" Text="{Binding DisplayName}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" LineHeight="20"/>
+                                                                    <TextBlock Text="{Binding Version}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="10" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" LineHeight="14"/>
                                                                 </StackPanel>
                                                             </Grid>
                                                         </Border>
@@ -361,15 +361,15 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="8,0,0,0">
-                        <TextBlock Text="启动进度" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                        <TextBlock Text="启动进度" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                         <TextBlock Text="{Binding DisplayProgressText}" FontSize="26" FontWeight="Bold"
-                                   Foreground="{StaticResource AccentBrush}" Margin="0,2,0,0"/>
+                                   Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,0"/>
                     </StackPanel>
 
                     <!-- GIF 播放区：已按用户要求隐藏加载动画 -->
                     <Grid Grid.Column="1" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0">
                         <Border x:Name="GifPlaceholder" Width="160" Height="44" CornerRadius="6"
-                                Background="#0AFFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+                                Background="#0AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -380,7 +380,7 @@
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
-                            <TextBlock Text="加载动画" FontSize="11" Foreground="{StaticResource TextMutedBrush}"
+                            <TextBlock Text="加载动画" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <Image x:Name="LaunchGif" Width="160" Height="44" Stretch="Uniform"
