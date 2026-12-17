@@ -58,8 +58,16 @@
     <CornerRadius x:Key="ProgressCornerRadius" TopLeft="4" TopRight="4" BottomRight="4" BottomLeft="4"/>
 
     <!-- ============ 卡片 ============ -->
-    <!-- 用 DynamicResource，便于图片模式运行时把卡片背景换成半透明磨砂效果 -->
+    <!-- 【2026-12-17】大卡片底板默认隐藏（内容直接浮在背景上，更通透）；启动页等需要底板的页面用 CardStyleSolid -->
     <Style x:Key="CardStyle" TargetType="Border">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}"/>
+    </Style>
+
+    <!-- 有底板的大卡片（启动页用）：半透明磨砂深灰 -->
+    <Style x:Key="CardStyleSolid" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource MainCardBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
