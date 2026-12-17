@@ -982,11 +982,8 @@
                                HorizontalAlignment="Center" Margin="0,0,0,8"/>
                     <TextBlock Text="给这个皮肤起个名字吧" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
                                HorizontalAlignment="Center" Margin="0,0,0,20"/>
-                            <!-- 圆角由外层 Border 提供，TextBox 保持透明无模板，避免文字被挤扁 -->
-                            <Border Background="#0A000000" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1"
-                                    CornerRadius="8" Height="40" Margin="0,0,0,20">
-                                <ctrl:CraftTextBox Text="{Binding NewSkinName, UpdateSourceTrigger=PropertyChanged}" MaxLength="16" Padding="12,0" FontSize="14" VerticalContentAlignment="Center" KeyDown="SkinNameBox_KeyDown" Placeholder="输入皮肤名称" />
-                            </Border>
+                            <!-- 下划线输入框（去掉原绿色圆角框） -->
+                            <ctrl:CraftTextBox Text="{Binding NewSkinName, UpdateSourceTrigger=PropertyChanged}" MaxLength="16" Padding="12,0" FontSize="14" VerticalContentAlignment="Center" KeyDown="SkinNameBox_KeyDown" Placeholder="输入皮肤名称" Height="40" Margin="0,0,0,20"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <ctrl:CraftButton Text="取消" Icon="&#xE711;" Tone="Secondary" Command="{Binding CancelSkinNameCommand}" Width="100" Height="36" Margin="0,0,10,0" />
                         <ctrl:CraftButton Text="确定" Icon="&#xE8C7;" Tone="Primary" Command="{Binding ConfirmSkinNameCommand}" Width="100" Height="36" />
