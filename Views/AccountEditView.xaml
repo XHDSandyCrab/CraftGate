@@ -50,7 +50,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="B" Background="#2D3036" CornerRadius="8" BorderBrush="#2EA86A" BorderThickness="2">
+                        <Border x:Name="B" Background="#2D3036" CornerRadius="8" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2">
                             <Grid>
                                 <Grid x:Name="CardContent"><Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
                                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -86,7 +86,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="B" Background="#2D3036" CornerRadius="8" BorderBrush="#2EA86A" BorderThickness="2">
+                        <Border x:Name="B" Background="#2D3036" CornerRadius="8" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2">
                             <Grid>
                                 <Grid x:Name="CardContent"><Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
                                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -135,7 +135,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsBuiltinElytraTab}" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="#5AE89B"/>
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
@@ -171,7 +171,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsOnlineElytraTab}" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="#5AE89B"/>
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>

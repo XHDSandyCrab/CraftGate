@@ -92,8 +92,12 @@ namespace CraftGate.Views
             TxtTitle.Text = "操作成功";
             TxtMessage.Text = message;
             TxtIcon.Text = "\uE930";
-            TxtIcon.Foreground = new SolidColorBrush(Color.FromRgb(61, 220, 132));
-            ProgressFill.Background = new SolidColorBrush(Color.FromRgb(61, 220, 132));
+            // 【2026-12-17】成功色跟随主题色
+            var accRes = Application.Current?.Resources;
+            Brush okBrush = accRes != null && accRes.Contains("AccentBrush") && accRes["AccentBrush"] is SolidColorBrush sbOk
+                ? new SolidColorBrush(sbOk.Color) : new SolidColorBrush(Color.FromRgb(61, 220, 132));
+            TxtIcon.Foreground = okBrush;
+            ProgressFill.Background = okBrush;
 
             ProgressFill.CornerRadius = ProgressCornerFull;
             ProgressFill.BeginAnimation(WidthProperty, null);

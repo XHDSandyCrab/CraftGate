@@ -37,7 +37,7 @@
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#5AFFB0"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -1107,11 +1107,11 @@
                     </StackPanel>
 
                     <!-- 创建按钮：效果1（2026-12-05 绿底+描边+深色字） -->
-                    <Border Width="200" Height="48" CornerRadius="10" BorderThickness="2" BorderBrush="#2EA86A"
+                    <Border Width="200" Height="48" CornerRadius="10" BorderThickness="2" BorderBrush="{DynamicResource AccentBrush}"
                             Background="{StaticResource AccentBrush}" Margin="0,24,0,0" Cursor="Hand" ClipToBounds="True" HorizontalAlignment="Center">
                         <Border.Style>
                             <Style TargetType="Border">
-                                <Setter Property="BorderBrush" Value="#2EA86A"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                 <Style.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
                                 </Style.Triggers>

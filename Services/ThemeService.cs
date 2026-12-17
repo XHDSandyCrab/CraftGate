@@ -51,7 +51,21 @@ namespace CraftGate.Services
                 if (appRes == null) return;
                 var preset = GetPreset(accentKey);
 
-                // 找到定义画刷的字典（DynamicResource 查的就是这些字典本体）
+                // ===== MaterialDesign 全局主题色（浅色次色跟着换） =====
+                try
+                {
+                    var helper = new PaletteHelper();
+                    var mdTheme = helper.GetTheme();
+                    mdTheme.SetPrimaryColor(preset.Main);
+                    mdTheme.SetSecondaryColor(preset.Hover);
+                    helper.SetTheme(mdTheme);
+                }
+                catch (Exception ex)
+                {
+                    Log("[ThemeService] MaterialDesign换色失败: " + ex.Message);
+                }
+
+                // 【关键】SetTheme 可能重建字典，必须在其之后重新获取画刷所在字典引用
                 var global = appRes.MergedDictionaries.FirstOrDefault(d => d.Contains("AccentBrush"));
                 var icons = appRes.MergedDictionaries.FirstOrDefault(d => d.Contains("IconBrush"));
                 var dicts = new List<ResourceDictionary> { appRes };
@@ -107,42 +121,8 @@ namespace CraftGate.Services
                     }
                 }
 
-                // ===== MaterialDesign 全局主题色（浅色次色跟着换） =====
-                try
-                {
-                    var helper = new PaletteHelper();
-                    var mdTheme = helper.GetTheme();
-                    mdTheme.SetPrimaryColor(preset.Main);
-                    mdTheme.SetSecondaryColor(preset.Hover);
-                    helper.SetTheme(mdTheme);
-                }
-                catch (Exception ex)
-                {
-                    Log("[ThemeService] MaterialDesign换色失败: " + ex.Message);
-                }
-
-                // ===== DrawingImage 冻结问题：直接改 GeometryDrawing 画刷 =====
-                if (icons != null)
-                {
-                    Brush iconB = new SolidColorBrush(isDark ? Colors.White : Hex("#5A616A"));
-                    Brush selB = new SolidColorBrush(accent);
-                    foreach (var key in icons.Keys.OfType<string>().ToList())
-                    {
-                        if (!key.StartsWith("Icon") || key.EndsWith("Brush")) continue;
-                        if (!(icons[key] is DrawingImage di)) continue;
-                        if (di.IsFrozen) di = di.Clone();
-                        if (di.Drawing is GeometryDrawing gd && !gd.IsFrozen)
-                            gd.Brush = key.EndsWith("On") ? selB : iconB;
-                        icons[key] = di;
-                    }
-                }
-
-                // 图标文字色（导航）
-                foreach (var d in dicts)
-                {
-                    SetBrush(d, "IconBrush", isDark ? Colors.White : Hex("#5A616A"));
-                    SetBrush(d, "NavTextBrush", isDark ? Hex("#F2F3F5") : Hex("#1A1D21"));
-                }
+                // 【图标色交给 ApplyIconColors 统一处理】ThemeService.Apply 之后由 ApplyTheme/启动流程
+                // 调用 ApplyIconColors，它会读 UseAccentColor + 当前主题色，避免两处逻辑冲突覆盖了图标强调色开关。
             }
             catch (Exception ex)
             {

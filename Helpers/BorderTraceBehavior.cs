@@ -72,7 +72,15 @@ namespace CraftGate.Helpers
             if (layer == null) return;
 
             RemoveAdorner(fe);
-            var adorner = new TraceAdorner(fe, GetTraceColor(fe), GetTraceRadius(fe));
+            // 【2026-12-17】描边色跟随主题色：未显式设 TraceColor 时从 AccentBrush 读当前色
+            Color traceColor = GetTraceColor(fe);
+            if (fe.ReadLocalValue(TraceColorProperty) == DependencyProperty.UnsetValue)
+            {
+                var appRes = Application.Current?.Resources;
+                if (appRes != null && appRes.Contains("AccentBrush") && appRes["AccentBrush"] is SolidColorBrush sb)
+                    traceColor = sb.Color;
+            }
+            var adorner = new TraceAdorner(fe, traceColor, GetTraceRadius(fe));
             fe.SetValue(AdornerProperty, adorner);
             layer.Add(adorner);
 

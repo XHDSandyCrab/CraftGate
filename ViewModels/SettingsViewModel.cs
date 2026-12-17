@@ -200,7 +200,10 @@ namespace CraftGate.ViewModels
         }
 
         private void ApplyTheme()
-            => Services.ThemeService.Apply(_isDarkMode, _accentColor);
+        {
+            Services.ThemeService.Apply(_isDarkMode, _accentColor);
+            ApplyIconColors(); // 图标强调色跟随新主题色刷新
+        }
 
         /// <summary>
         /// 把图标画刷切到对应颜色（IconResources.xaml 里的 DynamicResource）。
@@ -222,11 +225,16 @@ namespace CraftGate.ViewModels
                 var dicts = target != null
                     ? new[] { target, appRes }
                     : new[] { appRes };
-                Color icon = accent ? Color.FromRgb(0x3D, 0xDC, 0x84) : Colors.White;
-                Color iconSel = accent ? Color.FromRgb(0x1B, 0x7A, 0x43) : Color.FromRgb(0x3D, 0xDC, 0x84);
-                Color navText = accent ? Color.FromRgb(0x3D, 0xDC, 0x84) : Color.FromRgb(0xF2, 0xF3, 0xF5);
-                Color navTextSel = accent ? Color.FromRgb(0x1B, 0x7A, 0x43) : Color.FromRgb(0x3D, 0xDC, 0x84);
-                Color card = accent ? Color.FromArgb(0x3D, 0x1B, 0x7A, 0x43) : Color.FromArgb(0x1F, 0x3D, 0xDC, 0x84);
+                // 【2026-12-17】用当前主题色（不再是固定绿），图标强调色开关才跟主题色联动
+                var preset = Services.ThemeService.GetPreset(ConfigManager.Settings.AccentColor);
+                Color accentMain = preset.Main;
+                Color accentDark = preset.Dark;
+                Color icon = accent ? accentMain : Colors.White;
+                Color iconSel = accent ? accentDark : accentMain;
+                Color navText = accent ? accentMain : Color.FromRgb(0xF2, 0xF3, 0xF5);
+                Color navTextSel = accent ? accentDark : accentMain;
+                Color card = accent ? Color.FromArgb(0x3D, accentDark.R, accentDark.G, accentDark.B)
+                                    : Color.FromArgb(0x1F, accentMain.R, accentMain.G, accentMain.B);
                 foreach (var dict in dicts)
                 {
                     SetBrush(dict, "IconBrush", icon);
