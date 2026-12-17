@@ -6,6 +6,8 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary>
             <helpers:CraftButtonTextConverter x:Key="CraftBtnTextConv"/>
+            <helpers:CardSelectedConverter x:Key="CardSelectedConv"/>
+            <helpers:IconKeyConverter x:Key="CardIconKeyConv"/>
         </ResourceDictionary>
     </ResourceDictionary.MergedDictionaries>
 
@@ -169,7 +171,73 @@
         </Border>
     </DataTemplate>
 
+    <!--
+        单选图标卡片模板：用于 IsMultiSelect=false 的 CheckCardGrid（游戏模式/难度/世界类型）。
+        图标走 IconKey(矢量)，选中态由 SelectedValue==Value 判断，点击执行 SelectionCommand(Value)。
+        用法：<ctrl:CheckCardGrid IsMultiSelect="False" ItemsSource="{Binding X}" SelectedValue="{Binding NewWorldGameMode}"
+                                  ItemTemplate="{StaticResource RadioCardItemTemplate}"/>
+    -->
+    <DataTemplate x:Key="RadioCardItemTemplate" DataType="{x:Type models:CheckCardItem}">
+        <Border Width="{Binding CardWidth, RelativeSource={RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}}"
+                Height="{Binding CardHeight, RelativeSource={RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}}"
+                Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" Margin="0,0,16,16"
+                BorderThickness="2" BorderBrush="Transparent" helpers:BorderTraceBehavior.Enabled="True"
+                Cursor="Hand">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+                    <Setter Property="BorderBrush" Value="Transparent"/>
+                    <Style.Triggers>
+                        <DataTrigger Value="True">
+                            <DataTrigger.Binding>
+                                <MultiBinding Converter="{StaticResource CardSelectedConv}">
+                                    <Binding Path="Value"/>
+                                    <Binding Path="SelectedValue" RelativeSource="{RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}"/>
+                                </MultiBinding>
+                            </DataTrigger.Binding>
+                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            <Setter Property="Background" Value="#203DDC84"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <Grid Background="Transparent">
+                <Grid.InputBindings>
+                    <MouseBinding Gesture="LeftClick" Command="{Binding SelectionCommand}" CommandParameter="{Binding Value}"/>
+                </Grid.InputBindings>
+                <!-- 左上勾选框：选中态由 SelectedValue==Value 决定，不可直接点(点整卡片) -->
+                <CheckBox HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,8,0,0" Panel.ZIndex="2" IsHitTestVisible="False">
+                    <CheckBox.IsChecked>
+                        <MultiBinding Converter="{StaticResource CardSelectedConv}">
+                            <Binding Path="Value"/>
+                            <Binding Path="SelectedValue" RelativeSource="{RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}"/>
+                        </MultiBinding>
+                    </CheckBox.IsChecked>
+                </CheckBox>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,10,0,0">
+                    <Border Background="#14FFFFFF" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
+                        <Image Width="44" Height="44" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                            <Image.Style>
+                                <Style TargetType="Image">
+                                    <Setter Property="Source" Value="{Binding IconPath, Converter={StaticResource CardIconKeyConv}}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IconKey, Converter={StaticResource CardNonEmptyVis}}" Value="Visible">
+                                            <Setter Property="Source" Value="{Binding IconKey, Converter={StaticResource CardIconKeyConv}}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
+                    </Border>
+                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </DataTemplate>
+
     <!-- CheckCardGrid 的 WrapPanel 排版在其构造函数里直接设置（不在这里放隐式 Style：
          自定义控件的主题样式必须带完整 ControlTemplate+ItemsPresenter，否则卡片不渲染）。
-         内置卡片模板 CheckCardItemTemplate 保留，供调用方按需 ItemTemplate="{StaticResource CheckCardItemTemplate}"。 -->
+         内置卡片模板 CheckCardItemTemplate/RadioCardItemTemplate 保留，供调用方按需 ItemTemplate 指定。 -->
 </ResourceDictionary>

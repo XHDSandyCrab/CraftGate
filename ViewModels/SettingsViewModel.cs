@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -537,6 +538,12 @@ namespace CraftGate.ViewModels
         public string NewWorldGameMode { get => _newWorldGameMode; set => Set(ref _newWorldGameMode, value); }
         private string _newWorldDifficulty = "普通";
         public string NewWorldDifficulty { get => _newWorldDifficulty; set => Set(ref _newWorldDifficulty, value); }
+
+        // 【2026-12-17】单选卡片列表（CheckCardGrid，替代原来 13 个手写 Button）
+        // 图标走 IconKey(矢量)，选中态由 grid.SelectedValue 与 Value 比较，点击执行 SelectionCommand 回写 VM。
+        public ObservableCollection<CheckCardItem> GameModeCards { get; } = new ObservableCollection<CheckCardItem>();
+        public ObservableCollection<CheckCardItem> DifficultyCards { get; } = new ObservableCollection<CheckCardItem>();
+        public ObservableCollection<CheckCardItem> WorldTypeCards { get; } = new ObservableCollection<CheckCardItem>();
         private string _newWorldBiome = "";
         public string NewWorldBiome { get => _newWorldBiome; set => Set(ref _newWorldBiome, value); }
         private bool _newWorldHardcore;
@@ -958,6 +965,26 @@ namespace CraftGate.ViewModels
                 var a = WorldTypeOptions; int i = Array.IndexOf(a, NewWorldType);
                 NewWorldType = a[(i + 1) % a.Length];
             });
+
+            // 【2026-12-17】构建单选卡片列表（CheckCardGrid 数据驱动）
+            void BuildCards(ObservableCollection<CheckCardItem> target, string[] values, string[] iconKeys, ICommand sel)
+            {
+                target.Clear();
+                for (int i = 0; i < values.Length; i++)
+                    target.Add(new CheckCardItem
+                    {
+                        Name = values[i],
+                        Value = values[i],
+                        IconKey = iconKeys != null ? iconKeys[i] : values[i],
+                        SelectionCommand = sel
+                    });
+            }
+            BuildCards(GameModeCards, new[] { "生存", "创造", "冒险", "旁观" }, null, SetGameModeCommand);
+            BuildCards(DifficultyCards, new[] { "和平", "简单", "普通", "困难" }, null, SetDifficultyCommand);
+            BuildCards(WorldTypeCards,
+                new[] { "默认", "超平坦", "巨型生物群系", "单一生物群系（自定义）", "调试模式" },
+                new[] { "默认", "超平坦", "巨型生物群系", "单一生物群系", "调试模式" },
+                SetWorldTypeDirectCommand);
             ToggleAllowCommandsCommand = new RelayCommand(_ => NewWorldAllowCommands = !NewWorldAllowCommands);
             ToggleStructuresCommand = new RelayCommand(_ => NewWorldStructures = !NewWorldStructures);
             ToggleBonusChestCommand = new RelayCommand(_ => NewWorldBonusChest = !NewWorldBonusChest);

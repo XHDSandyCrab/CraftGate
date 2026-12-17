@@ -44,5 +44,26 @@ namespace CraftGate.Controls
             get => (double)GetValue(CardHeightProperty);
             set => SetValue(CardHeightProperty, value);
         }
+
+        public static readonly DependencyProperty IsMultiSelectProperty = DependencyProperty.Register(
+            nameof(IsMultiSelect), typeof(bool), typeof(CheckCardGrid), new PropertyMetadata(true));
+        /// <summary>
+        /// 是否多选。默认 true（加载器卡片，可勾多个）。
+        /// false = 单选：选中态由 SelectedValue 与每项 Value 比较决定，点一项互斥选中并回写。
+        /// </summary>
+        public bool IsMultiSelect
+        {
+            get => (bool)GetValue(IsMultiSelectProperty);
+            set => SetValue(IsMultiSelectProperty, value);
+        }
+
+        public static readonly DependencyProperty SelectedValueProperty = DependencyProperty.Register(
+            nameof(SelectedValue), typeof(string), typeof(CheckCardGrid), new PropertyMetadata(""));
+        /// <summary>单选组当前选中的值（绑到 VM 属性，如 NewWorldGameMode）。</summary>
+        public string SelectedValue
+        {
+            get => (string)GetValue(SelectedValueProperty);
+            set => SetValue(SelectedValueProperty, value);
+        }
     }
 }

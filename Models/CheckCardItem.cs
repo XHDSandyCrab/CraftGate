@@ -29,6 +29,18 @@ namespace CraftGate.Models
         /// <summary>卡片图标：bitmap/pack URI 字符串（如 Assets 里的图标路径或 https 图片）</summary>
         public string IconPath { get; set; } = "";
 
+        /// <summary>
+        /// 矢量图标 key（如 "生存"），非空时优先用它走 IconKeyConverter 取 Icon{key} 资源；
+        /// 与 IconPath 二选一。用于内置矢量图标的单选卡片（游戏模式/难度/世界类型）。
+        /// </summary>
+        public string IconKey { get; set; } = "";
+
+        /// <summary>选项值（如 "生存"）。单选组里点此项时把 Value 传给 SelectionCommand 回写 VM。</summary>
+        public string Value { get; set; } = "";
+
+        /// <summary>点击卡片时执行（单选组回写选中值，参数传 Value）。多选组可不设。</summary>
+        public ICommand SelectionCommand { get; set; }
+
         /// <summary>主文字（如 "NeoForge"）</summary>
         public string Name { get; set; } = "";
 
