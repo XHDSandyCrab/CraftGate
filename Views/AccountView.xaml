@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="CraftGate.Views.AccountView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:CraftGate.Controls"
              xmlns:controls="clr-namespace:CraftGate.Controls"
              xmlns:helpers="clr-namespace:CraftGate.Helpers">
     <UserControl.Resources>
@@ -263,15 +264,11 @@
                                HorizontalAlignment="Center" Margin="0,20,0,6"/>
                     <TextBlock Text="创建一个账户开始游戏" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
                                HorizontalAlignment="Center"/>
-                    <Button Content="创建账户" Command="{Binding OpenCreateWindowCommand}"
-                            Style="{StaticResource SoftButton}" Width="160" Height="42" FontSize="14" FontWeight="Bold"
-                            Margin="0,24,0,0" Background="{StaticResource AccentBrush}" Foreground="#0E2419"/>
+                    <ctrl:CraftButton Text="创建账户" Icon="&#xE7F4;" Tone="Primary" Command="{Binding OpenCreateWindowCommand}" Width="160" Height="42" Margin="0,24,0,0" />
                 </StackPanel>
 
                 <!-- 有账户时底部也有创建按钮 -->
-                <Button Grid.Row="2" Content="+ 创建新账户" Command="{Binding OpenCreateWindowCommand}"
-                        Style="{StaticResource SoftButton}" Height="42" FontSize="13"
-                        Visibility="{Binding HasAccount, Converter={StaticResource BoolToVis}}"/>
+                <ctrl:CraftButton Grid.Row="2" Text="+ 创建新账户" Icon="&#xE7F4;" Tone="Secondary" Command="{Binding OpenCreateWindowCommand}" Height="42" Visibility="{Binding HasAccount, Converter={StaticResource BoolToVis}}" />
             </Grid>
         </Border>
 
@@ -395,8 +392,7 @@
                                            HorizontalAlignment="Center" Margin="0,16,0,6"/>
                                 <TextBlock Text="微软账号 · 需 Client ID" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
                                            HorizontalAlignment="Center" TextWrapping="Wrap" Height="30" Margin="0,0,0,18"/>
-                                <Button Content="登录" Command="{Binding StartMicrosoftCommand}" Style="{StaticResource Effect1GreenButtonStyle}"
-                                        Tag="登录" Width="120" Height="38" FontSize="13" Margin="0,0,0,0"/>
+                                <ctrl:CraftButton Text="登录" Icon="&#xE7E8;" Tone="Primary" Command="{Binding StartMicrosoftCommand}" Width="120" Height="38" Margin="0,0,0,0" />
                             </StackPanel>
                         </Border>
 
@@ -410,14 +406,12 @@
                                            HorizontalAlignment="Center" Margin="0,16,0,6"/>
                                 <TextBlock Text="无需账号 · 创建后编辑" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
                                            HorizontalAlignment="Center" TextWrapping="Wrap" Height="30" Margin="0,0,0,18"/>
-                                <Button Content="创建" Command="{Binding CreateOfflineCommand}" Style="{StaticResource Effect1GreenButtonStyle}"
-                                        Tag="登录" Width="120" Height="38" FontSize="13" Margin="0,0,0,0"/>
+                                <ctrl:CraftButton Text="创建" Icon="&#xE7F4;" Tone="Primary" Command="{Binding CreateOfflineCommand}" Width="120" Height="38" Margin="0,0,0,0" />
                             </StackPanel>
                         </Border>
                     </Grid>
 
-                    <Button Content="取消" Command="{Binding CloseCreateWindowCommand}" Style="{StaticResource SoftButton}"
-                            Width="100" Height="36" Margin="0,24,0,0" HorizontalAlignment="Center"/>
+                    <ctrl:CraftButton Text="取消" Icon="&#xE711;" Tone="Secondary" Command="{Binding CloseCreateWindowCommand}" Width="100" Height="36" Margin="0,24,0,0" HorizontalAlignment="Center" />
                 </StackPanel>
             </Border>
         </Grid>
@@ -438,10 +432,8 @@
                     <TextBlock Text="打开下面的网址，登录后输入这串验证码：" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                     <TextBox Text="{Binding VerifyUri, Mode=OneWay}" IsReadOnly="True" Style="{StaticResource DarkTextBoxStyle}" Height="34" VerticalContentAlignment="Center" Margin="0,0,0,16"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="复制验证码" Command="{Binding CopyCodeCommand}" Width="110" Height="36" Margin="0,0,10,0"
-                                Background="#2D3036" Foreground="{StaticResource TextPrimaryBrush}" Style="{StaticResource SoftButton}"/>
-                        <Button Content="取消" Command="{Binding CancelLoginCommand}" Width="80" Height="36"
-                                Background="#2D3036" Foreground="{StaticResource TextPrimaryBrush}" Style="{StaticResource SoftButton}"/>
+                        <ctrl:CraftButton Text="复制验证码" Icon="&#xE8C8;" Tone="Secondary" Command="{Binding CopyCodeCommand}" Width="110" Height="36" Margin="0,0,10,0" />
+                        <ctrl:CraftButton Text="取消" Icon="&#xE711;" Tone="Secondary" Command="{Binding CancelLoginCommand}" Width="80" Height="36" />
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -456,11 +448,8 @@
                     <TextBlock Text="{Binding NoticeMessage}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"
                                TextWrapping="Wrap" LineHeight="22" Margin="0,0,0,24"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="取消" Command="{Binding CloseNoticeCommand}" Style="{StaticResource SoftButton}"
-                                Width="90" Height="36" Margin="0,0,10,0"
-                                Visibility="{Binding IsNoticeConfirm, Converter={StaticResource BoolToVis}}"/>
-                        <Button Content="确定" Command="{Binding ConfirmNoticeCommand}" Style="{StaticResource SoftButton}"
-                                Width="90" Height="36" Background="{StaticResource AccentBrush}" Foreground="#0E2419"/>
+                        <ctrl:CraftButton Text="取消" Icon="&#xE711;" Tone="Secondary" Command="{Binding CloseNoticeCommand}" Width="90" Height="36" Margin="0,0,10,0" Visibility="{Binding IsNoticeConfirm, Converter={StaticResource BoolToVis}}" />
+                        <ctrl:CraftButton Text="确定" Icon="&#xE8C7;" Tone="Primary" Command="{Binding ConfirmNoticeCommand}" Width="90" Height="36" />
                     </StackPanel>
                 </StackPanel>
             </Border>

@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="CraftGate.Views.DownloadCenterView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:CraftGate.Controls"
              Background="#15161A">
     <Grid>
         <Grid.RowDefinitions>
@@ -226,25 +227,11 @@
                     </StackPanel>
 
                     <Grid Grid.Row="4">
-                        <Button Content="复制网址" Click="BtnCopyUrl_Click" Width="110" Height="36" 
-                                Background="#2B2E35" Foreground="White" 
-                                Style="{StaticResource HoverIconButtonStyle}" Tag="&#xE8C8;">
-                            <Button.Resources>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Foreground" Value="White"/>
-                                </Style>
-                            </Button.Resources>
-                        </Button>
+                        <ctrl:CraftButton Text="复制网址" Icon="&#xE8C8;" Tone="Secondary"
+                                          Click="BtnCopyUrl_Click" Width="110" Height="36"/>
 
-                        <Button Content="关闭" Click="BtnCloseModal_Click" HorizontalAlignment="Right" Width="100" Height="36" 
-                                Background="#3DDC84" Foreground="#0E2419" FontWeight="Bold"
-                                Style="{StaticResource HoverIconButtonStyle}" Tag="&#xE711;">
-                            <Button.Resources>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Foreground" Value="#0E2419"/>
-                                </Style>
-                            </Button.Resources>
-                        </Button>
+                        <ctrl:CraftButton Text="关闭" Icon="&#xE711;" Tone="Primary"
+                                          Click="BtnCloseModal_Click" HorizontalAlignment="Right" Width="100" Height="36"/>
                     </Grid>
                 </Grid>
             </Border>

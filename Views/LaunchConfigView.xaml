@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="CraftGate.Views.LaunchConfigView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:CraftGate.Controls"
              xmlns:helpers="clr-namespace:CraftGate.Helpers">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
@@ -783,9 +784,7 @@
                             <StackPanel Visibility="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=more}">
                                 <TextBlock Text="数据包" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,10"/>
                                 <!-- 打开数据包库按钮 -->
-                                <Button Content="打开数据包文件夹" Tag="根目录" Height="40" Margin="0,0,0,14"
-                                        Background="#1AFFFFFF" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" FontSize="13"
-                                        Style="{StaticResource Fx1ImageButtonStyle}" Click="OpenPackFolder_Click"/>
+                                <ctrl:CraftButton Text="打开数据包文件夹" Icon="&#xE8B7;" Tone="Secondary" Click="OpenPackFolder_Click" Height="40" Margin="0,0,0,14" />
                                 <ItemsControl ItemsSource="{Binding AllDataPacks}"
                                               helpers:StaggerPanel.Enabled="True"
                                               helpers:StaggerPanel.ItemDelay="0:0:0.04"
@@ -864,12 +863,8 @@
 
                 <!-- 底部：取消 + 确定（效果1，自定义矢量图标） -->
                 <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
-                    <Button Content="取消" Tag="取消" Command="{Binding CloseLaunchConfigPageCommand}" Width="140" Height="48" Margin="0,0,16,0"
-                            Background="#2D3036" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" FontSize="15"
-                            Style="{StaticResource Fx1ImageButtonStyle}"/>
-                    <Button Content="确定" Tag="保存" Command="{Binding SaveNewLaunchOptionCommand}" Width="140" Height="48"
-                            Background="{StaticResource AccentBrush}" Foreground="#0E2419" FontWeight="Bold" FontSize="15"
-                            Style="{StaticResource Fx1ImageButtonStyle}"/>
+                    <ctrl:CraftButton Text="取消" Icon="&#xE711;" Tone="Secondary" Command="{Binding CloseLaunchConfigPageCommand}" Width="140" Height="48" Margin="0,0,16,0" />
+                    <ctrl:CraftButton Text="确定" Icon="&#xE8C7;" Tone="Primary" Command="{Binding SaveNewLaunchOptionCommand}" Width="140" Height="48" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -919,12 +914,8 @@
                         </ScrollViewer>
                     </Border>
                     <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
-                        <Button Content="取消" Tag="取消" Command="{Binding CloseBiomePickerCommand}" Width="140" Height="44" Margin="0,0,12,0"
-                                Background="#2D3036" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" FontSize="14"
-                                Style="{StaticResource Fx1ImageButtonStyle}"/>
-                        <Button Content="确定" Tag="保存" Command="{Binding CloseBiomePickerCommand}" Width="140" Height="44"
-                                Background="{StaticResource AccentBrush}" Foreground="#0E2419" FontWeight="Bold" FontSize="14"
-                                Style="{StaticResource Fx1ImageButtonStyle}"/>
+                        <ctrl:CraftButton Text="取消" Icon="&#xE711;" Tone="Secondary" Command="{Binding CloseBiomePickerCommand}" Width="140" Height="44" Margin="0,0,12,0" />
+                        <ctrl:CraftButton Text="确定" Icon="&#xE8C7;" Tone="Primary" Command="{Binding CloseBiomePickerCommand}" Width="140" Height="44" />
                     </StackPanel>
                 </Grid>
             </Border>
@@ -1000,12 +991,8 @@
                         </Border>
                     </Grid>
                     <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
-                        <Button Content="打开包文件夹" Tag="根目录" Width="160" Height="44" Margin="0,0,12,0"
-                                Background="#2D3036" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" FontSize="14"
-                                Style="{StaticResource Fx1ImageButtonStyle}" Click="OpenPackFolder_Click"/>
-                        <Button Content="完成" Tag="保存" Command="{Binding CloseDataPackPickerCommand}" Width="140" Height="44"
-                                Background="{StaticResource AccentBrush}" Foreground="#0E2419" FontWeight="Bold" FontSize="14"
-                                Style="{StaticResource Fx1ImageButtonStyle}"/>
+                        <ctrl:CraftButton Text="打开包文件夹" Icon="&#xE8B7;" Tone="Secondary" Click="OpenPackFolder_Click" Width="160" Height="44" Margin="0,0,12,0" />
+                        <ctrl:CraftButton Text="完成" Icon="&#xE8C7;" Tone="Primary" Command="{Binding CloseDataPackPickerCommand}" Width="140" Height="44" />
                     </StackPanel>
                 </Grid>
             </Border>

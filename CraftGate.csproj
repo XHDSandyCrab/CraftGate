@@ -174,6 +174,8 @@
     <Compile Include="Controls\SkinPreview3D.xaml.cs">
       <DependentUpon>SkinPreview3D.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Controls\CraftButton.cs" />
+    <Compile Include="Helpers\InverseBoolToBoolConverter.cs" />
     <Compile Include="Core\Auth\MicrosoftAuth.cs" />
     <Compile Include="Core\Game\AuthlibService.cs" />
     <Compile Include="Core\Game\GameLauncher.cs" />
@@ -326,6 +328,10 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Themes\GlobalStyles.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Themes\Generic.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

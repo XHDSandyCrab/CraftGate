@@ -60,11 +60,9 @@
                                      Checked="TabResource_Checked" Tag="resourcepacks" Style="{StaticResource TabCapsuleStyle}"/>
                     </WrapPanel>
 
-                    <Button x:Name="CopyLogBtn" HorizontalAlignment="Right" VerticalAlignment="Center" 
-                            Background="Transparent" Cursor="Hand" 
-                            Foreground="{StaticResource TextSecondaryBrush}"
-                            Click="CopyLogBtn_Click" Content="复制日志" FontSize="12"
-                            Tag="&#xE8C8;" Padding="10,4" Style="{StaticResource SubtleHoverButtonStyle}"/>
+                    <controls:CraftButton x:Name="CopyLogBtn" Text="复制日志" Icon="&#xE8C8;" Tone="Secondary"
+                                          HorizontalAlignment="Right" VerticalAlignment="Center"
+                                          Click="CopyLogBtn_Click" Width="96" Height="30"/>
                 </Grid>
 
                 <!-- 运行日志 -->

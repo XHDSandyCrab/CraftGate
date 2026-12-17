@@ -1,11 +1,13 @@
 ﻿<UserControl x:Class="CraftGate.Views.AccountEditView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:CraftGate.Controls"
              xmlns:controls="clr-namespace:CraftGate.Controls"
              xmlns:helpers="clr-namespace:CraftGate.Helpers">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <helpers:IconKeyConverter x:Key="IconKeyConv"/>
+        <helpers:InverseBoolToBoolConverter x:Key="InvBoolBool"/>
 
         <!-- 皮肤切换Tab（效果1：模糊+图标浮现；选中绿底保留） -->
         <Style x:Key="SkinTabBuiltinStyle" TargetType="Button">
@@ -597,12 +599,8 @@
                                 <TextBlock Text="账户类型" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
                                     <!-- 正版/离线 tab（效果1+绿色描边+选中绿底） -->
-                                    <Button Width="90" Height="34" Content="正版" FontSize="13" FontWeight="Bold" Cursor="Hand"
-                                            Command="{Binding RequestSwitchToMicrosoftCommand}" Margin="0,0,10,0"
-                                            Style="{StaticResource AccountTypeMicrosoftStyle}"/>
-                                    <Button Width="90" Height="34" Content="离线" FontSize="13" FontWeight="Bold" Cursor="Hand"
-                                            Command="{Binding RequestSwitchToOfflineCommand}"
-                                            Style="{StaticResource AccountTypeOfflineStyle}"/>
+                                    <ctrl:CraftButton Text="正版" Icon="&#xE7E8;" Tone="Secondary" Selected="{Binding SliderIsMicrosoft}" Command="{Binding RequestSwitchToMicrosoftCommand}" Width="90" Height="34" Margin="0,0,10,0" />
+                                    <ctrl:CraftButton Text="离线" Icon="&#xE7F4;" Tone="Secondary" Selected="{Binding SliderIsMicrosoft, Converter={StaticResource InvBoolBool}}" Command="{Binding RequestSwitchToOfflineCommand}" Width="90" Height="34" />
                                 </StackPanel>
 
                                 <!-- 账户名称：可直接输入的 TextBox + 正版登录按钮 -->
@@ -625,10 +623,7 @@
                                     </Border>
                                     <!-- 正版登录：输入框右边绿色按钮，滑到正版才显示 -->
                                     <!-- 正版登录：输入框右边绿色按钮（2026-12-05效果1+登录图标） -->
-                                    <Button Grid.Column="1" Content="登录" Width="64" Height="38" FontSize="13"
-                                            Command="{Binding LoginNowCommand}" Cursor="Hand" Tag="登录"
-                                            Style="{StaticResource Effect1GreenButtonStyle}"
-                                            Visibility="{Binding NeedMicrosoftLogin, Converter={StaticResource BoolToVis}}"/>
+                                    <ctrl:CraftButton Grid.Column="1" Text="登录" Icon="&#xE7E8;" Tone="Primary" Command="{Binding LoginNowCommand}" Width="64" Height="38" Visibility="{Binding NeedMicrosoftLogin, Converter={StaticResource BoolToVis}}" />
                                 </Grid>
                             </StackPanel>
                         </Grid>
@@ -657,12 +652,8 @@
 
                             <!-- 两栏切换：内置皮肤 / 皮肤网站 -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
-                                <Button Content="内置皮肤" Width="110" Height="34" FontSize="13" FontWeight="Bold" Cursor="Hand"
-                                        Command="{Binding ShowBuiltinTabCommand}" Margin="0,0,10,0"
-                                        Tag="内置" Style="{StaticResource SkinTabBuiltinStyle}"/>
-                                <Button Content="皮肤网站" Width="110" Height="34" FontSize="13" FontWeight="Bold" Cursor="Hand"
-                                        Command="{Binding ShowOnlineTabCommand}" Tag="网站"
-                                        Style="{StaticResource SkinTabOnlineStyle}"/>
+                                <ctrl:CraftButton Text="内置皮肤" Icon="&#xE8B7;" Tone="Secondary" Selected="{Binding IsBuiltinTab}" Command="{Binding ShowBuiltinTabCommand}" Width="110" Height="34" Margin="0,0,10,0" />
+                                <ctrl:CraftButton Text="皮肤网站" Icon="&#xE909;" Tone="Secondary" Selected="{Binding IsBuiltinTab, Converter={StaticResource InvBoolBool}}" Command="{Binding ShowOnlineTabCommand}" Width="110" Height="34" />
                             </StackPanel>
 
                             <!-- 内置皮肤：上传方块 + 内置皮肤（每页两排）+ 页码 -->
@@ -801,62 +792,8 @@
 
                             <!-- 两栏切换：内置披风 / 披风网站 -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
-                                <Button Content="内置披风" Width="110" Height="34" FontSize="13" FontWeight="Bold" Cursor="Hand"
-                                        Command="{Binding ShowBuiltinCapeTabCommand}" Margin="0,0,10,0">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Background" Value="#2D3036"/>
-                                            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
-                                            <Setter Property="BorderThickness" Value="0"/>
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border Background="{TemplateBinding Background}" CornerRadius="8">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsBuiltinCapeTab}" Value="True">
-                                                    <Setter Property="Background" Value="#5AE89B"/>
-                                                    <Setter Property="Foreground" Value="#0E2419"/>
-                                                </DataTrigger>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="#3A4048"/>
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                                <Button Content="披风网站" Width="110" Height="34" FontSize="13" FontWeight="Bold" Cursor="Hand"
-                                        Command="{Binding ShowOnlineCapeTabCommand}">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Background" Value="#2D3036"/>
-                                            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
-                                            <Setter Property="BorderThickness" Value="0"/>
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border Background="{TemplateBinding Background}" CornerRadius="8">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsOnlineCapeTab}" Value="True">
-                                                    <Setter Property="Background" Value="#5AE89B"/>
-                                                    <Setter Property="Foreground" Value="#0E2419"/>
-                                                </DataTrigger>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="#3A4048"/>
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
+                                <ctrl:CraftButton Text="内置披风" Icon="&#xE8B7;" Tone="Secondary" Selected="{Binding IsBuiltinCapeTab}" Command="{Binding ShowBuiltinCapeTabCommand}" Width="110" Height="34" Margin="0,0,10,0"/>
+                                <ctrl:CraftButton Text="披风网站" Icon="&#xE909;" Tone="Secondary" Selected="{Binding IsOnlineCapeTab}" Command="{Binding ShowOnlineCapeTabCommand}" Width="110" Height="34"/>
                             </StackPanel>
 
                             <!-- 内置披风：页码 + 当前页（每页两排） -->
@@ -978,12 +915,8 @@
 
                             <!-- 两栏切换：内置鞘翅 / 鞘翅网站 -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
-                                <Button Content="内置鞘翅" Width="110" Height="34" FontSize="13" FontWeight="Bold" Cursor="Hand"
-                                        Command="{Binding ShowBuiltinElytraTabCommand}" Margin="0,0,10,0"
-                                        Tag="内置" Style="{StaticResource ElytraTabBuiltinStyle}"/>
-                                <Button Content="鞘翅网站" Width="110" Height="34" FontSize="13" FontWeight="Bold" Cursor="Hand"
-                                        Command="{Binding ShowOnlineElytraTabCommand}" Tag="网站"
-                                        Style="{StaticResource ElytraTabOnlineStyle}"/>
+                                <ctrl:CraftButton Text="内置鞘翅" Icon="&#xE7F4;" Tone="Secondary" Selected="{Binding IsBuiltinElytraTab}" Command="{Binding ShowBuiltinElytraTabCommand}" Width="110" Height="34" Margin="0,0,10,0" />
+                                <ctrl:CraftButton Text="鞘翅网站" Icon="&#xE909;" Tone="Secondary" Selected="{Binding IsOnlineElytraTab}" Command="{Binding ShowOnlineElytraTabCommand}" Width="110" Height="34" />
                             </StackPanel>
 
                             <!-- 内置鞘翅：暂无内置，用户可上传自定义（上传功能后续实现） -->
@@ -1065,10 +998,8 @@
                                          KeyDown="SkinNameBox_KeyDown" x:Name="SkinNameBox"/>
                             </Border>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <Button Content="取消" Command="{Binding CancelSkinNameCommand}" Style="{StaticResource SoftButton}"
-                                Width="100" Height="36" Margin="0,0,10,0"/>
-                        <Button Content="确定" Command="{Binding ConfirmSkinNameCommand}" Style="{StaticResource SoftButton}"
-                                Width="100" Height="36" Background="{StaticResource AccentBrush}" Foreground="#0E2419"/>
+                        <ctrl:CraftButton Text="取消" Icon="&#xE711;" Tone="Secondary" Command="{Binding CancelSkinNameCommand}" Width="100" Height="36" Margin="0,0,10,0" />
+                        <ctrl:CraftButton Text="确定" Icon="&#xE8C7;" Tone="Primary" Command="{Binding ConfirmSkinNameCommand}" Width="100" Height="36" />
                     </StackPanel>
                 </StackPanel>
             </Border>
