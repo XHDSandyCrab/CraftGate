@@ -325,7 +325,7 @@
 
     <!-- 独立一页：像账户编辑页那样，整页替换设置页，不重叠 -->
     <Grid Margin="40">
-        <Border Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="1" CornerRadius="8" Padding="32">
+        <Border Style="{StaticResource CardStyle}" Padding="32">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
