@@ -231,10 +231,21 @@ namespace CraftGate
             // 【2026-12-05 17:35修】图片模式壁纸太亮：侧栏加深色遮罩(88%)，不再全透出
             // 【2026-12-17】浅色模式：背景只虚化不加暗色遮罩（壁纸靠 BlurBackground 已虚化）
             bool light = !ConfigManager.Settings.IsDarkMode;
+            // 【2026-12-17】浅色：导航底板=半透明白+淡主题色（跟大卡片呼应），透出虚化壁纸
+            Color lightNav = Color.FromArgb(0xE0, 0xFF, 0xFA, 0xFC);
             if (imageMode || BlurBackground.Visibility == Visibility.Visible)
+            {
+                var acc = Application.Current?.Resources.Contains("AccentBrush") == true
+                    ? Application.Current.Resources["AccentBrush"] as SolidColorBrush : null;
+                if (light && acc != null)
+                    lightNav = Color.FromArgb(0xE0,
+                        (byte)(0xFF * 0.9 + acc.Color.R * 0.1),
+                        (byte)(0xFF * 0.9 + acc.Color.G * 0.1),
+                        (byte)(0xFF * 0.9 + acc.Color.B * 0.1));
                 LeftNavBorder.Background = light
-                    ? new SolidColorBrush(Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF)) // 浅色：轻微白蒙版，主要靠虚化
+                    ? new SolidColorBrush(lightNav)
                     : new SolidColorBrush(Color.FromArgb(0xE6, 0x14, 0x15, 0x19));
+            }
             else
                 LeftNavBorder.Background = translucent
                     ? Brushes.Transparent

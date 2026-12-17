@@ -528,6 +528,7 @@ namespace CraftGate.ViewModels
         private bool _isThemeRestartNoticeVisible;
         public bool IsThemeRestartNoticeVisible { get => _isThemeRestartNoticeVisible; set => Set(ref _isThemeRestartNoticeVisible, value); }
         public ICommand CloseThemeRestartNoticeCommand { get; }
+        public ICommand CloseThemeNoticeOnlyCommand { get; }
 
         // 删除启动项确认弹窗（自定义美化弹窗，替代丑陋的系统MessageBox）
         private bool _isDeleteLaunchConfirmVisible;
@@ -899,7 +900,26 @@ namespace CraftGate.ViewModels
                 IsDeleteLaunchConfirmVisible = true;
             });
 
-            CloseThemeRestartNoticeCommand = new RelayCommand(_ => IsThemeRestartNoticeVisible = false);
+            CloseThemeNoticeOnlyCommand = new RelayCommand(_ => IsThemeRestartNoticeVisible = false);
+
+            // 【2026-12-17】点确定后自动重启程序（主题需重启才完全生效）
+            CloseThemeRestartNoticeCommand = new RelayCommand(_ =>
+            {
+                IsThemeRestartNoticeVisible = false;
+                try
+                {
+                    ConfigManager.Save(); // 确保主题设置已落盘
+                    string exe = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName;
+                    if (!string.IsNullOrEmpty(exe))
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true });
+                    Application.Current.Shutdown();
+                }
+                catch (Exception ex)
+                {
+                    System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_crash.log"),
+                        "[重启失败] " + ex.Message + "\n");
+                }
+            });
 
             CancelDeleteLaunchCommand = new RelayCommand(_ =>
             {

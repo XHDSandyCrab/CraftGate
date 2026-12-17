@@ -110,8 +110,11 @@ namespace CraftGate.Services
                     else
                     {
                         SetBrush(d, "WindowBackgroundBrush", Hex("#F5F6F8"));
-                        SetBrush(d, "CardBackgroundBrush", Hex("#FFFFFF"));
-                        SetBrush(d, "CardBorderBrush", Hex("#DDE1E6"));
+                        // 卡片底板：半透明白 + 一点点主题色（透出虚化壁纸，又和主题呼应）
+                        SetBrush(d, "CardBackgroundBrush", Color.FromArgb(0xE6,
+                            Blend(0xFF, accent.R, 0.08), Blend(0xFF, accent.G, 0.08), Blend(0xFF, accent.B, 0.08)));
+                        SetBrush(d, "CardBorderBrush", Color.FromArgb(0xB3,
+                            Blend(0xFF, accent.R, 0.25), Blend(0xFF, accent.G, 0.25), Blend(0xFF, accent.B, 0.25)));
                         SetBrush(d, "HoverOverlayBrush", Hex("#14000000"));
                         SetBrush(d, "TextPrimaryBrush", Hex("#1A1D21"));
                         SetBrush(d, "TextSecondaryBrush", Hex("#5A616A"));
@@ -141,6 +144,10 @@ namespace CraftGate.Services
         }
 
         private static Color WithAlpha(Color c, byte a) => Color.FromArgb(a, c.R, c.G, c.B);
+
+        /// <summary>base 色与主题色按 ratio 混合（ratio=0.08 即混 8% 主题色）</summary>
+        private static byte Blend(byte baseChannel, byte accentChannel, double ratio)
+            => (byte)System.Math.Round(baseChannel * (1 - ratio) + accentChannel * ratio);
 
         private static void Log(string msg)
             => System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CraftGate_crash.log"), msg + "\n");
