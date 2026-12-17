@@ -299,11 +299,32 @@ namespace CraftGate.Core.Game
             if (procOk) procTask.Progress = 100;
             if (!procOk) throw new Exception("加载器补丁应用失败");
 
-            // 5. 复制 processor 产出的 client.jar（PATCHED 指向的构件）到目标版本目录
+            // 5. 复制补丁产物到目标版本目录
+            // 【2026-12-17 重大修复】两种 NeoForge 架构的版本 jar 完全不同：
+            // - 老架构(1.20.2~1.21.x, BootstrapLauncher)：版本 jar 必须是【原版混淆 client.jar】(8269类)。
+            //   PATCHED(net.neoforged:neoforge:x:client, 仅1613类)是增量补丁，绝不能当版本 jar，
+            //   否则 MC 类不全→LoadingOverlay缺失/模块冲突。真正的MC本体srg.jar由FML的
+            //   ProductionClientProvider从libraries自动加载，不必进JSON。
+            // - 新架构(26.x, fml.startup.Client)：版本 jar 就是 PATCHED 完整jar，保持原逻辑。
             string targetDir = PathManager.GetVersionDir(newVersionName);
             Directory.CreateDirectory(targetDir);
             string targetJar = Path.Combine(targetDir, newVersionName + ".jar");
-            CopyPatchedJar(installProfile, targetJar);
+            var patchedCoord = (installProfile["data"]?["PATCHED"] as JObject)?["client"]?.ToString() ?? "";
+            bool legacyArch = patchedCoord.Contains("net.neoforged:neoforge:") && patchedCoord.Contains(":client");
+            if (legacyArch)
+            {
+                // 老架构：复制原版 client.jar（和 HMCL GameDownloadTask 一致）
+                string vanillaJar = Path.Combine(PathManager.GetVersionDir(mcVersion), mcVersion + ".jar");
+                if (File.Exists(vanillaJar))
+                {
+                    File.Copy(vanillaJar, targetJar, true);
+                    progress?.Invoke($"[{label}] 使用原版客户端作为主 jar（NeoForge 老架构）", 55);
+                }
+                else
+                    CopyPatchedJar(installProfile, targetJar); // 兜底
+            }
+            else
+                CopyPatchedJar(installProfile, targetJar); // 新架构：PATCHED 作主 jar
 
             // 6. 【2026-12-14 NeoForge 关键】把 patched jar 作为 library 注入 JSON。
             // NeoForge 2.0 启动器(net.neoforged.fml.startup.Client → GameLocator)会在 classpath 里
@@ -540,14 +561,13 @@ namespace CraftGate.Core.Game
         }
 
         /// <summary>
-        /// 【2026-12-16 四修】NeoForge 注入库到 JSON，兼容新旧两种架构：
-        /// - 老架构(1.20.2~1.21.x, BootstrapLauncher+FML4)：MC 本体是 data.MC_SRG.client
-        ///   (net.minecraft:client:{neoform}:srg)，必须注入它进 classpath，否则 LoadingOverlay 找不到；
-        ///   NeoForge mod 本体是 universal（含 neoforge.mods.toml，FML-System-Mods: neoforge）。
-        ///   【关键教训】绝不能注入 neoforge:client(PATCHED产物)——它虽含MC类，但与MC_SRG的srg jar
-        ///   形成两个MC本体 → "Modules minecraft and neoforge export package X" 模块冲突。
-        /// - 新架构(26.x, FML11)：data.PATCHED=[minecraft-client-patched]，版本目录主jar已是它，
-        ///   只注入 universal 补 NeoForge 类；注入 patched 会出现两个 modid=minecraft 的 dev 误判。
+        /// 【2026-12-17 最终修复】NeoForge 注入库到 JSON，对照 HMCL 官方行为：
+        /// - 老架构(1.20.2~1.21.x, BootstrapLauncher+FML4)：【什么都不注入】！
+        ///   对照 HMCL 生成的 version.json，其 libraries 里没有 neoforge:client、没有 srg、没有 universal。
+        ///   MC 本体 srg.jar 由 FML 的 ProductionClientProvider(+net.neoforged:neoforge:x:client) 从 libraries 目录自动找；
+        ///   NeoForge mod universal.jar 由 PathBasedLocator[name=neoforge] 自动找。
+        ///   手动注入这些库反而造成"两个MC本体/两个neoforge模块"冲突。版本 jar 用原版 client.jar（见步骤5）。
+        /// - 新架构(26.x, FML11)：版本目录主jar是 PATCHED 完整jar，注入 universal 补 NeoForge 类。
         /// </summary>
         private static void InjectPatchedLibrary(JObject installProfile, JObject launchProfile)
         {
@@ -557,26 +577,18 @@ namespace CraftGate.Core.Game
                 var patched = (installProfile["data"]?["PATCHED"] as JObject)?["client"]?.ToString() ?? "";
                 bool oldArch = patched.Contains("net.neoforged:neoforge:") && patched.Contains(":client");
 
+                // 老架构：不注入任何本体库（FML 自动从 libraries 目录发现 srg/universal）
+                if (oldArch) return;
+
                 if (installProfile["libraries"] is JArray ipLibs)
                 {
                     foreach (var l in ipLibs)
                     {
                         string n = l["name"]?.ToString() ?? "";
-                        // 两种架构都要注入 universal（NeoForge mod 本体）
+                        // 新架构：注入 universal（NeoForge mod 本体）
                         if (n.StartsWith("net.neoforged:neoforge:", StringComparison.OrdinalIgnoreCase)
                             && n.Contains("universal"))
                             coords.Add(n);
-                    }
-                    // 老架构：额外注入 MC_SRG.client（真正的 MC 本体），不是 neoforge:client
-                    if (oldArch)
-                    {
-                        string mcSrg = (installProfile["data"]?["MC_SRG"] as JObject)?["client"]?.ToString() ?? "";
-                        if (mcSrg.StartsWith("["))
-                        {
-                            string mcSrgCoord = mcSrg.Trim('[', ']');
-                            if (!coords.Any(c => string.Equals(c, mcSrgCoord, StringComparison.OrdinalIgnoreCase)))
-                                coords.Add(mcSrgCoord);
-                        }
                     }
                 }
 

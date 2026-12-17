@@ -468,19 +468,10 @@ namespace CraftGate.Core.Game
                     }
                 }
 
-                // 【2026-12-16修复】老架构 NeoForge(1.20.2~1.21.x)：MC 本体是注入的 net.minecraft:client:...:srg，
-                // 版本目录的 {version}.jar(neoforge:client 的副本)含相同MC类，官方 -DignoreList 本就忽略它。
-                // 两个含相同MC类的jar同时进module path会触发 "Modules minecraft and neoforge export package" 冲突，
-                // 故有 MC_SRG 库时跳过版本目录 jar。
-                bool legacyNeoForge = false;
-                if (libraries != null)
-                    legacyNeoForge = libraries.Any(l =>
-                    {
-                        string n = l["name"]?.ToString() ?? "";
-                        return n.StartsWith("net.minecraft:client:", StringComparison.OrdinalIgnoreCase)
-                            && n.EndsWith(":srg", StringComparison.OrdinalIgnoreCase);
-                    });
-                if (File.Exists(jarPath) && !legacyNeoForge) classpathEntries.Add(jarPath);
+                // 【2026-12-17最终修复】版本 jar 无条件加入 classpath，由 jvm 的 -DignoreList 控制
+                // 是否参与 module layer（HMCL 官方行为）。老架构 NeoForge 的 ignoreList 含 ${version_name}.jar，
+                // BootstrapLauncher 会忽略版本 jar 的文件名，让 FML 用 srg.jar 当 MC 本体——不要在这里提前跳过。
+                if (File.Exists(jarPath)) classpathEntries.Add(jarPath);
                 string classPath = string.Join(";", classpathEntries);
 
                 string nativesDir = Path.Combine(versionDir, "natives");
