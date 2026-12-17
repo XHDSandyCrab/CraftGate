@@ -783,8 +783,6 @@
                                                         <!-- ===== 更多 tab：只留数据包（和下载菜单版本项一样的卡片）===== -->
                             <StackPanel Visibility="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=more}">
                                 <TextBlock Text="数据包" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,10"/>
-                                <!-- 打开数据包库按钮 -->
-                                <ctrl:CraftButton Text="打开数据包文件夹" Icon="&#xE8B7;" Tone="Secondary" Click="OpenPackFolder_Click" Height="40" Margin="0,0,0,14" />
                                 <ItemsControl ItemsSource="{Binding AllDataPacks}"
                                               helpers:StaggerPanel.Enabled="True"
                                               helpers:StaggerPanel.ItemDelay="0:0:0.04"
@@ -863,6 +861,10 @@
 
                 <!-- 底部：取消 + 确定（效果1，自定义矢量图标） -->
                 <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
+                    <!-- 打开数据包文件夹：仅"更多"tab 显示，绿色大按钮（从原顶部移来） -->
+                    <ctrl:CraftButton Text="打开数据包文件夹" Icon="&#xE8B7;" Tone="Primary" Click="OpenPackFolder_Click"
+                                      Width="180" Height="48" Margin="0,0,16,0"
+                                      Visibility="{Binding NewWorldTab, Converter={StaticResource StrEq}, ConverterParameter=more}" />
                     <ctrl:CraftButton Text="取消" Icon="&#xE711;" Tone="Secondary" Command="{Binding CloseLaunchConfigPageCommand}" Width="140" Height="48" Margin="0,0,16,0" />
                     <ctrl:CraftButton Text="确定" Icon="&#xE8C7;" Tone="Primary" Command="{Binding SaveNewLaunchOptionCommand}" Width="140" Height="48" />
                 </StackPanel>
