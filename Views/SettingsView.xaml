@@ -589,13 +589,7 @@
                     <!-- 6.6 【2026-12-17】外观主题：深色/浅色 + 主题色 -->
                     <StackPanel Margin="0,0,0,16">
                         <TextBlock Text="外观主题" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                        <TextBlock Text="切换深色/浅色模式和主题色，全程序即时生效" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
-
-                        <!-- 深色模式开关 -->
-                        <Grid Margin="0,0,0,14">
-                            <TextBlock Text="深色模式（关闭为浅色）" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                            <CheckBox IsChecked="{Binding IsDarkMode, Mode=TwoWay}" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right"/>
-                        </Grid>
+                        <TextBlock Text="选择你喜欢的主题色，全程序即时生效" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
 
                         <!-- 主题色色块 -->
                         <TextBlock Text="主题色" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
