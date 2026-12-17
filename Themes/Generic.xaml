@@ -1,13 +1,11 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:ctrl="clr-namespace:CraftGate.Controls"
-                    xmlns:helpers="clr-namespace:CraftGate.Helpers"
-                    xmlns:models="clr-namespace:CraftGate.Models">
+                    xmlns:helpers="clr-namespace:CraftGate.Helpers">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary>
             <helpers:CraftButtonTextConverter x:Key="CraftBtnTextConv"/>
-            <helpers:CardSelectedConverter x:Key="CardSelectedConv"/>
-            <helpers:IconKeyConverter x:Key="CardIconKeyConv"/>
+            <helpers:NonEmptyStringToVisibilityConverter x:Key="GenericNonEmptyVis"/>
         </ResourceDictionary>
     </ResourceDictionary.MergedDictionaries>
 
@@ -101,143 +99,94 @@
     </Style>
 
     <!--
-        CheckCardGrid 卡片网格 —— 传 CheckCardItem 列表生成一整片卡片，WrapPanel 自动换行往下排。
-        用法：<ctrl:CheckCardGrid ItemsSource="{Binding Loaders}" CardWidth="160" CardHeight="160"/>
-        标准来源：创建实例-模组加载器页。
+        DropDownSection 通用下拉菜单 —— 照搬"模组下载-版本选择"下拉，参数可传。
+        用法：
+          <ctrl:DropDownSection HeaderText="1.21.1" GreenNote="Fabric" GrayNote="12 个版本"
+                                ItemsSource="{Binding Versions}" ItemTemplate="{StaticResource VerItem}"
+                                IsExpanded="{Binding IsExpanded, Mode=TwoWay}"/>
+        参数：HeaderText(白大字,必填) / GreenNote(绿备注,选填) / GrayNote(灰备注,选填) /
+              ItemsSource+ItemTemplate(子项往下排) / ContentMaxHeight / IsEnabled / IsExpanded。
     -->
-    <helpers:CardStateToCheckEnabledConverter x:Key="CardCheckEnabled"/>
-    <helpers:CardStateToOpacityConverter x:Key="CardOpacity"/>
-    <helpers:CardStateToCheckVisibilityConverter x:Key="CardCheckVisibility"/>
-    <helpers:NonEmptyStringToVisibilityConverter x:Key="CardNonEmptyVis"/>
-    <helpers:CommandToVisibilityConverter x:Key="CardCmdVis"/>
-
-    <!-- 内置卡片模板：带 x:Key，调用方按需显式指定 ItemTemplate="{StaticResource CheckCardItemTemplate}"。
-         【关键】不要放进 CheckCardGrid 的隐式 Style.Setter——那会和你页面指定的 ItemTemplate 冲突导致卡片空白。 -->
-    <DataTemplate x:Key="CheckCardItemTemplate" DataType="{x:Type models:CheckCardItem}">
-        <Border Width="{Binding CardWidth, RelativeSource={RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}}"
-                Height="{Binding CardHeight, RelativeSource={RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}}"
-                Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" Margin="0,0,16,16"
-                BorderThickness="2" BorderBrush="Transparent" helpers:BorderTraceBehavior.Enabled="True">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
-                    <Setter Property="Opacity" Value="{Binding State, Converter={StaticResource CardOpacity}}"/>
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsChecked}" Value="True">
-                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
-            <Grid>
-                <CheckBox HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,8,0,0" Panel.ZIndex="2"
-                          IsChecked="{Binding IsChecked, Mode=TwoWay}"
-                          IsEnabled="{Binding State, Converter={StaticResource CardCheckEnabled}}"
-                          Style="{DynamicResource AppCheckBoxStyle}">
-                    <CheckBox.Visibility>
-                        <MultiBinding Converter="{StaticResource CardCheckVisibility}">
-                            <Binding Path="State"/>
-                            <Binding Path="ShowCheckBox"/>
-                        </MultiBinding>
-                    </CheckBox.Visibility>
-                </CheckBox>
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,10,0,0">
-                    <Border Background="#14FFFFFF" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
-                        <Image Source="{Binding IconPath}" Width="44" Height="44" Stretch="Uniform"/>
-                    </Border>
-                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold"
-                               Foreground="{DynamicResource TextPrimaryBrush}"
-                               HorizontalAlignment="Center" Margin="0,8,0,0"/>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
-                        <TextBlock Text="{Binding Subtitle}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"
-                                   MaxWidth="80" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
-                                   Visibility="{Binding Subtitle, Converter={StaticResource CardNonEmptyVis}}"/>
-                        <Button Command="{Binding EditCommand}" CommandParameter="{Binding EditCommandParameter}"
-                                Width="18" Height="18" Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="2,0,0,0"
-                                ToolTip="选择版本"
-                                Visibility="{Binding EditCommand, Converter={StaticResource CardCmdVis}}">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border CornerRadius="4" Background="#1AFFFFFF">
-                                        <Image Source="{DynamicResource Icon编辑}" Width="14" Height="14"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <Style TargetType="{x:Type ctrl:DropDownSection}">
+        <Setter Property="IsExpanded" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ctrl:DropDownSection}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <!-- 组头 -->
+                        <ToggleButton x:Name="HeaderSite"
+                                      IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                      IsEnabled="{TemplateBinding IsEnabled}"
+                                      Background="#1AFFFFFF" Cursor="Hand" Margin="0,0,0,8"
+                                      HorizontalContentAlignment="Stretch">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border Background="{TemplateBinding Background}" CornerRadius="8" BorderThickness="2"
+                                            helpers:BorderTraceBehavior.Enabled="True">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="BorderBrush" Value="Transparent"/>
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Grid Margin="16,12">
+                                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                            <Grid>
+                                                <TextBlock x:Name="Title" Text="{Binding HeaderText, RelativeSource={RelativeSource AncestorType={x:Type ctrl:DropDownSection}}}"
+                                                           FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="GreenNote" Text="{Binding GreenNote, RelativeSource={RelativeSource AncestorType={x:Type ctrl:DropDownSection}}}"
+                                                           FontSize="12" Foreground="{DynamicResource AccentBrush}"
+                                                           HorizontalAlignment="Right" Margin="0,0,28,0" VerticalAlignment="Center"
+                                                           Visibility="{Binding GreenNote, RelativeSource={RelativeSource AncestorType={x:Type ctrl:DropDownSection}}, Converter={StaticResource GenericNonEmptyVis}}"/>
+                                            </Grid>
+                                            <TextBlock x:Name="GrayNote" Grid.Row="1" Text="{Binding GrayNote, RelativeSource={RelativeSource AncestorType={x:Type ctrl:DropDownSection}}}"
+                                                       FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"
+                                                       Visibility="{Binding GrayNote, RelativeSource={RelativeSource AncestorType={x:Type ctrl:DropDownSection}}, Converter={StaticResource GenericNonEmptyVis}}"/>
+                                            <TextBlock x:Name="Arrow" Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"
+                                                       HorizontalAlignment="Right" VerticalAlignment="Top"/>
+                                        </Grid>
                                     </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Arrow" Property="Text" Value="&#xE70E;"/>
+                                            <Setter TargetName="Arrow" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
                                 </ControlTemplate>
-                            </Button.Template>
-                        </Button>
-                    </StackPanel>
-                </StackPanel>
-            </Grid>
-        </Border>
-    </DataTemplate>
-
-    <!--
-        单选图标卡片模板：用于 IsMultiSelect=false 的 CheckCardGrid（游戏模式/难度/世界类型）。
-        图标走 IconKey(矢量)，选中态由 SelectedValue==Value 判断，点击执行 SelectionCommand(Value)。
-        用法：<ctrl:CheckCardGrid IsMultiSelect="False" ItemsSource="{Binding X}" SelectedValue="{Binding NewWorldGameMode}"
-                                  ItemTemplate="{StaticResource RadioCardItemTemplate}"/>
-    -->
-    <DataTemplate x:Key="RadioCardItemTemplate" DataType="{x:Type models:CheckCardItem}">
-        <Border Width="{Binding CardWidth, RelativeSource={RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}}"
-                Height="{Binding CardHeight, RelativeSource={RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}}"
-                Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" Margin="0,0,16,16"
-                BorderThickness="2" BorderBrush="Transparent" helpers:BorderTraceBehavior.Enabled="True"
-                Cursor="Hand">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
-                    <Setter Property="BorderBrush" Value="Transparent"/>
-                    <Style.Triggers>
-                        <DataTrigger Value="True">
-                            <DataTrigger.Binding>
-                                <MultiBinding Converter="{StaticResource CardSelectedConv}">
-                                    <Binding Path="Value"/>
-                                    <Binding Path="SelectedValue" RelativeSource="{RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}"/>
-                                </MultiBinding>
-                            </DataTrigger.Binding>
-                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            <Setter Property="Background" Value="#203DDC84"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
-            <Grid Background="Transparent">
-                <Grid.InputBindings>
-                    <MouseBinding Gesture="LeftClick" Command="{Binding SelectionCommand}" CommandParameter="{Binding Value}"/>
-                </Grid.InputBindings>
-                <!-- 左上勾选框：选中态由 SelectedValue==Value 决定，不可直接点(点整卡片) -->
-                <CheckBox HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,8,0,0" Panel.ZIndex="2" IsHitTestVisible="False">
-                    <CheckBox.IsChecked>
-                        <MultiBinding Converter="{StaticResource CardSelectedConv}">
-                            <Binding Path="Value"/>
-                            <Binding Path="SelectedValue" RelativeSource="{RelativeSource AncestorType={x:Type ctrl:CheckCardGrid}}"/>
-                        </MultiBinding>
-                    </CheckBox.IsChecked>
-                </CheckBox>
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,10,0,0">
-                    <Border Background="#14FFFFFF" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
-                        <Image Width="44" Height="44" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
-                            <Image.Style>
-                                <Style TargetType="Image">
-                                    <Setter Property="Source" Value="{Binding IconPath, Converter={StaticResource CardIconKeyConv}}"/>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <!-- 展开内容区：子项往下排 -->
+                        <Border Grid.Row="1" Margin="0,8,0,0">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IconKey, Converter={StaticResource CardNonEmptyVis}}" Value="Visible">
-                                            <Setter Property="Source" Value="{Binding IconKey, Converter={StaticResource CardIconKeyConv}}"/>
+                                        <DataTrigger Binding="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </Image.Style>
-                        </Image>
-                    </Border>
-                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold"
-                               Foreground="{DynamicResource TextPrimaryBrush}"
-                               HorizontalAlignment="Center" Margin="0,8,0,0"/>
-                </StackPanel>
-            </Grid>
-        </Border>
-    </DataTemplate>
-
-    <!-- CheckCardGrid 的 WrapPanel 排版在其构造函数里直接设置（不在这里放隐式 Style：
-         自定义控件的主题样式必须带完整 ControlTemplate+ItemsPresenter，否则卡片不渲染）。
-         内置卡片模板 CheckCardItemTemplate/RadioCardItemTemplate 保留，供调用方按需 ItemTemplate 指定。 -->
+                            </Border.Style>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                          MaxHeight="{Binding ContentMaxHeight, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ItemsControl ItemsSource="{Binding ItemsSource, RelativeSource={RelativeSource TemplatedParent}}"
+                                              ItemTemplate="{Binding ItemTemplate, RelativeSource={RelativeSource TemplatedParent}}"
+                                              helpers:StaggerPanel.Enabled="True"
+                                              helpers:StaggerPanel.ItemDelay="0:0:0.04"
+                                              helpers:StaggerPanel.ShiftY="12"/>
+                            </ScrollViewer>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

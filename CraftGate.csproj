@@ -178,6 +178,7 @@
     <Compile Include="Helpers\InverseBoolToBoolConverter.cs" />
     <Compile Include="Helpers\CraftButtonTextConverter.cs" />
     <Compile Include="Controls\CheckCardGrid.cs" />
+    <Compile Include="Controls\DropDownSection.cs" />
     <Compile Include="Models\CheckCardItem.cs" />
     <Compile Include="Helpers\CheckCardStateConverter.cs" />
     <Compile Include="Helpers\CardSelectedConverter.cs" />
