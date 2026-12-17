@@ -64,7 +64,7 @@
                                    Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                         <TextBlock x:Name="DownloadDetailText" Text="准备中..." FontSize="12"
                                    Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,12,0,8"/>
-                        <Border Height="8" Background="#2B2E35" CornerRadius="4" ClipToBounds="True">
+                        <Border Height="8" Background="{DynamicResource ProgressTrackBrush}" CornerRadius="4" ClipToBounds="True">
                             <Border x:Name="ProgressBarFill" Width="0" Height="8" HorizontalAlignment="Left"
                                     Background="{StaticResource AccentBrush}" CornerRadius="4"/>
                         </Border>

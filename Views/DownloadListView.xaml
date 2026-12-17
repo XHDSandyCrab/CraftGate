@@ -23,7 +23,7 @@
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Bg" Property="Background" Value="{StaticResource AccentBrush}"/>
-                                <Setter TargetName="Txt" Property="Foreground" Value="#0E2419"/>
+                                <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

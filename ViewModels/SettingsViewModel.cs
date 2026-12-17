@@ -86,6 +86,10 @@ namespace CraftGate.ViewModels
     {
         private bool _useMirror;
         private bool _useAccentColor;
+
+        // 【2026-12-17】主题：深色/浅色 + 主题色
+        private bool _isDarkMode = true;
+        private string _accentColor = "green";
         private int _downloadThreads;
         private int _maxMemoryMB;
         private bool _enableVersionIsolation;
@@ -151,6 +155,52 @@ namespace CraftGate.ViewModels
                 }
             }
         }
+
+        // ===== 【2026-12-17】主题：深色/浅色 + 主题色（全程序即时换色） =====
+        public bool IsDarkMode
+        {
+            get => _isDarkMode;
+            set
+            {
+                if (Set(ref _isDarkMode, value))
+                {
+                    ConfigManager.Settings.IsDarkMode = value;
+                    ConfigManager.Save();
+                    ApplyTheme();
+                }
+            }
+        }
+
+        public string AccentColor
+        {
+            get => _accentColor;
+            set
+            {
+                if (Set(ref _accentColor, value))
+                {
+                    ConfigManager.Settings.AccentColor = value;
+                    ConfigManager.Save();
+                    ApplyTheme();
+                }
+            }
+        }
+
+        /// <summary>主题色候选（给设置页色块列表绑定）</summary>
+        public System.Collections.Generic.IReadOnlyList<Services.ThemeService.AccentPreset> AccentPresets
+            => Services.ThemeService.Presets;
+
+        /// <summary>当前选中的主题色预设（设置页色块 ListBox 双向绑定）</summary>
+        public Services.ThemeService.AccentPreset SelectedAccentPreset
+        {
+            get => Services.ThemeService.GetPreset(_accentColor);
+            set
+            {
+                if (value != null && value.Key != _accentColor) AccentColor = value.Key;
+            }
+        }
+
+        private void ApplyTheme()
+            => Services.ThemeService.Apply(_isDarkMode, _accentColor);
 
         /// <summary>
         /// 把图标画刷切到对应颜色（IconResources.xaml 里的 DynamicResource）。
@@ -802,6 +852,8 @@ namespace CraftGate.ViewModels
             var s = ConfigManager.Settings;
             _useMirror = s.UseMirror;
             _useAccentColor = s.UseAccentColor;
+            _isDarkMode = s.IsDarkMode;
+            _accentColor = string.IsNullOrEmpty(s.AccentColor) ? "green" : s.AccentColor;
             ApplyIconColors(); // 按设置刷新图标画刷（白/绿、选中绿/深绿）
             _downloadThreads = s.DownloadThreads;
             _maxMemoryMB = s.MaxMemoryMB;

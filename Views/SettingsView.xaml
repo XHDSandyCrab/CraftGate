@@ -56,7 +56,7 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="I" Property="Background" Value="#2D3036"/></Trigger>
-                                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="I" Property="Background" Value="#203DDC84"/></Trigger>
+                                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="I" Property="Background" Value="{DynamicResource AccentBrush20}"/></Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
                             </Setter.Value>
@@ -100,7 +100,7 @@
                             </Trigger>
                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                 <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                <Setter TargetName="Card" Property="Background" Value="#203DDC84"/>
+                                <Setter TargetName="Card" Property="Background" Value="{DynamicResource AccentBrush20}"/>
                             </DataTrigger>
                             <!-- 效果1：MouseEnter/MouseLeave 动模糊和图标 -->
                             <EventTrigger RoutedEvent="MouseEnter">
@@ -209,7 +209,7 @@
                                                                     </Style.Triggers>
                                                                 </Style>
                                                             </Border.Style>
-                                                            <TextBlock Text="默认" FontSize="9" Foreground="#0E2419"/>
+                                                            <TextBlock Text="默认" FontSize="9" Foreground="{DynamicResource OnAccentTextBrush}"/>
                                                         </Border>
                                                     </StackPanel>
                                                     <TextBlock Text="{Binding ButtonText}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
@@ -294,7 +294,7 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsChecked" Value="True">
-                                            <Setter TargetName="Track" Property="Background" Value="#3DDC84"/>
+                                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                             <Trigger.EnterActions>
                                                 <BeginStoryboard>
                                                     <Storyboard>
@@ -384,7 +384,7 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsChecked" Value="True">
-                                            <Setter TargetName="Track" Property="Background" Value="#3DDC84"/>
+                                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                             <Trigger.EnterActions>
                                                 <BeginStoryboard>
                                                     <Storyboard>
@@ -439,7 +439,7 @@
                                                 <ControlTemplate TargetType="ToggleButton">
                                                     <Grid Background="Transparent">
                                                         <Border Width="1" Background="#33000000" HorizontalAlignment="Left" Margin="0,10,0,10"/>
-                                                        <Path x:Name="Icon" Data="M 0,5 L 5,0 L 10,5" Stroke="#0E2419" StrokeThickness="2"
+                                                        <Path x:Name="Icon" Data="M 0,5 L 5,0 L 10,5" Stroke="{DynamicResource OnAccentTextBrush}" StrokeThickness="2"
                                                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,2"
                                                               RenderTransformOrigin="0.5,0.5">
                                                             <Path.RenderTransform><RotateTransform Angle="0"/></Path.RenderTransform>
@@ -586,6 +586,50 @@
                                   HorizontalAlignment="Left"/>
                     </StackPanel>
 
+                    <!-- 6.6 【2026-12-17】外观主题：深色/浅色 + 主题色 -->
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="外观主题" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="切换深色/浅色模式和主题色，全程序即时生效" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+
+                        <!-- 深色模式开关 -->
+                        <Grid Margin="0,0,0,14">
+                            <TextBlock Text="深色模式（关闭为浅色）" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            <CheckBox IsChecked="{Binding IsDarkMode, Mode=TwoWay}" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right"/>
+                        </Grid>
+
+                        <!-- 主题色色块 -->
+                        <TextBlock Text="主题色" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                        <ListBox ItemsSource="{Binding AccentPresets}" SelectedItem="{Binding SelectedAccentPreset, Mode=TwoWay}"
+                                 Background="Transparent" BorderThickness="0" Padding="0">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0,0,12,0"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="Ring" Width="36" Height="36" CornerRadius="18" Background="Transparent" BorderThickness="3" BorderBrush="Transparent" Cursor="Hand" ToolTip="{Binding Name}">
+                                                    <Ellipse Width="24" Height="24" Fill="{Binding MainBrush}"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>
+                    </StackPanel>
+
                     <!-- 7. 窗口背景材质 -->
                     <StackPanel Margin="0,0,0,16">
                         <TextBlock Text="窗口背景" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
@@ -644,7 +688,7 @@
                                                     <ControlTemplate TargetType="ToggleButton">
                                                         <Grid Background="Transparent">
                                                             <Border Width="1" Background="#33000000" HorizontalAlignment="Left" Margin="0,10,0,10"/>
-                                                            <Path x:Name="Icon" Data="M 0,5 L 5,0 L 10,5" Stroke="#0E2419" StrokeThickness="2"
+                                                            <Path x:Name="Icon" Data="M 0,5 L 5,0 L 10,5" Stroke="{DynamicResource OnAccentTextBrush}" StrokeThickness="2"
                                                                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,2"
                                                                   RenderTransformOrigin="0.5,0.5">
                                                                 <Path.RenderTransform><RotateTransform Angle="0"/></Path.RenderTransform>
@@ -1011,7 +1055,7 @@
                                         <DataTrigger Binding="{Binding NewLaunchMode}" Value="command">
                                             <Setter Property="Opacity" Value="1"/>
                                             <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                            <Setter Property="Background" Value="#203DDC84"/>
+                                            <Setter Property="Background" Value="{DynamicResource AccentBrush20}"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -1041,7 +1085,7 @@
                                         <DataTrigger Binding="{Binding NewLaunchMode}" Value="world">
                                             <Setter Property="Opacity" Value="1"/>
                                             <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                            <Setter Property="Background" Value="#203DDC84"/>
+                                            <Setter Property="Background" Value="{DynamicResource AccentBrush20}"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -1069,18 +1113,18 @@
                             <Style TargetType="Border">
                                 <Setter Property="BorderBrush" Value="#2EA86A"/>
                                 <Style.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="#3DDC84"/></Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
                         <Grid MouseLeftButtonUp="CreateLaunchOption_MouseLeftButtonUp">
                             <Grid x:Name="CreateBtnContent">
                                 <Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
-                                <TextBlock Text="下一步" FontSize="16" FontWeight="Bold" Foreground="#0E2419"
+                                <TextBlock Text="下一步" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource OnAccentTextBrush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Grid>
                             <TextBlock x:Name="CreateHoverIcon" Text="&#xE895;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                       FontSize="26" Foreground="#0E2419" Opacity="0"
+                                       FontSize="26" Foreground="{DynamicResource OnAccentTextBrush}" Opacity="0"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
                         </Grid>
                         <Border.Triggers>

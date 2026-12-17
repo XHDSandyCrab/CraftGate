@@ -29,6 +29,13 @@
 
     <SolidColorBrush x:Key="AccentBrush"           Color="#3DDC84"/>
     <SolidColorBrush x:Key="AccentHoverBrush"      Color="#5CE79C"/>
+    <SolidColorBrush x:Key="AccentDarkBrush"       Color="#1B7A43"/>
+    <SolidColorBrush x:Key="OnAccentTextBrush"     Color="#0E2419"/>
+    <!-- 主题色各档透明度（替代硬编码 #1F3DDC84 等，换主题色时由 ThemeService 同步替换） -->
+    <SolidColorBrush x:Key="AccentBrush20" Color="#203DDC84"/>
+    <SolidColorBrush x:Key="AccentBrush1F" Color="#1F3DDC84"/>
+    <SolidColorBrush x:Key="AccentBrush14" Color="#143DDC84"/>
+    <SolidColorBrush x:Key="AccentBrush66" Color="#663DDC84"/>
     <SolidColorBrush x:Key="ProgressTrackBrush"    Color="#2B2E35"/>
 
     <!-- ============ 圆角规范 ============ -->
@@ -64,7 +71,7 @@
                             <Setter TargetName="ContentHost" Property="TextElement.Foreground" Value="{StaticResource TextPrimaryBrush}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#1F3DDC84"/>
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentBrush1F}"/>
                             <Setter TargetName="ContentHost" Property="TextElement.Foreground" Value="{StaticResource AccentBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -88,7 +95,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="#3DDC84"/>
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}"/>
                             <Trigger.EnterActions>
                                 <BeginStoryboard><Storyboard>
                                     <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
@@ -246,7 +253,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
                     <Grid Background="Transparent">
-                        <Border x:Name="Bg" Background="#663DDC84" CornerRadius="2" Width="4" HorizontalAlignment="Center"/>
+                        <Border x:Name="Bg" Background="{DynamicResource AccentBrush66}" CornerRadius="2" Width="4" HorizontalAlignment="Center"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <EventTrigger RoutedEvent="MouseEnter">
@@ -272,10 +279,10 @@
                             </BeginStoryboard>
                         </EventTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#FF3DDC84"/>
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentBrush}"/>
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#FF3DDC84"/>
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -375,7 +382,7 @@
     <!-- ============ 常规主按钮样式 ============ -->
     <Style x:Key="PrimaryButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
-        <Setter Property="Foreground" Value="#0E2419"/>
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Padding" Value="20,12"/>
@@ -402,7 +409,7 @@
     <!-- ============ 带高斯模糊和图标弹出的按钮 ============ -->
     <Style x:Key="HoverIconButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
-        <Setter Property="Foreground" Value="#0E2419"/>
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Padding" Value="16,12"/>
@@ -549,7 +556,7 @@
     <!-- 绿色按钮+图标常显左侧（小按钮用，避免效果1图标浮现遮住文字）：Tag=图标名 -->
     <Style x:Key="GreenButtonWithIconStyle" TargetType="Button">
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Foreground" Value="#0E2419"/>
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Template">
@@ -562,7 +569,7 @@
                                 <Image.Style>
                                     <Style TargetType="Image">
                                         <Style.Setters>
-                                            <Setter Property="OpacityMask"><Setter.Value><SolidColorBrush Color="#0E2419"/></Setter.Value></Setter>
+                                            <Setter Property="OpacityMask" Value="{DynamicResource OnAccentTextBrush}"/>
                                         </Style.Setters>
                                     </Style>
                                 </Image.Style>
@@ -583,7 +590,7 @@
     <!-- 绿色按钮版效果1：底色AccentBrush、深色文字、图标浮现为深色版 -->
     <Style x:Key="Effect1GreenButtonStyle" TargetType="Button">
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Foreground" Value="#0E2419"/>
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Padding" Value="14,10"/>
         <Setter Property="Template">
@@ -600,7 +607,7 @@
                                    Width="22" Height="22" Opacity="0"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                                 <Image.OpacityMask>
-                                    <SolidColorBrush Color="#0E2419"/>
+                                    <DynamicResource ResourceKey="OnAccentTextBrush"/>
                                 </Image.OpacityMask>
                             </Image>
                         </Grid>
@@ -608,7 +615,7 @@
                     <ControlTemplate.Triggers>
                         <!-- 效果1要素①：描边瞬间变色（悬浮时描边变亮绿） -->
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bg" Property="BorderBrush" Value="#3DDC84"/>
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                         </Trigger>
                         <EventTrigger RoutedEvent="MouseEnter">
                             <BeginStoryboard><Storyboard>
@@ -707,7 +714,7 @@
                                 </MultiBinding>
                             </DataTrigger.Binding>
                             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            <Setter Property="Background" Value="#203DDC84"/>
+                            <Setter Property="Background" Value="{DynamicResource AccentBrush20}"/>
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>

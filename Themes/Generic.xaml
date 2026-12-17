@@ -34,7 +34,7 @@
                             <!-- 文字：悬浮时模糊；禁用时自动切到 DisabledText（如"创建中..."） -->
                             <TextBlock x:Name="Label"
                                        FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}"
-                                       Foreground="#0E2419"
+                                       Foreground="{DynamicResource OnAccentTextBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <TextBlock.Text>
                                     <MultiBinding Converter="{StaticResource CraftBtnTextConv}">
@@ -63,7 +63,7 @@
                         <Trigger Property="Selected" Value="True">
                             <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentBrush}"/>
                             <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            <Setter TargetName="Label" Property="Foreground" Value="#0E2419"/>
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                         </Trigger>
                         <!-- 悬浮：模糊文字 + 图标浮现 + 绿描边 -->
                         <EventTrigger RoutedEvent="MouseEnter">

@@ -181,6 +181,7 @@
     <Compile Include="Controls\DropDownSection.cs" />
     <Compile Include="Controls\CraftTextBox.cs" />
     <Compile Include="Helpers\EmptyTextToVisibilityConverter.cs" />
+    <Compile Include="Services\ThemeService.cs" />
     <Compile Include="Models\CheckCardItem.cs" />
     <Compile Include="Helpers\CheckCardStateConverter.cs" />
     <Compile Include="Helpers\CardSelectedConverter.cs" />

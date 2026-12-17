@@ -55,7 +55,7 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="I" Property="Background" Value="#2D3036"/></Trigger>
-                                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="I" Property="Background" Value="#203DDC84"/></Trigger>
+                                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="I" Property="Background" Value="{DynamicResource AccentBrush20}"/></Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
                             </Setter.Value>
@@ -185,7 +185,7 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/>
-                                <Setter Property="Foreground" Value="#0E2419"/>
+                                <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="False">
                                 <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
@@ -365,7 +365,7 @@
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding NewLaunchUseBaseTemplate}" Value="True">
                                                 <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                <Setter Property="Background" Value="#203DDC84"/>
+                                                <Setter Property="Background" Value="{DynamicResource AccentBrush20}"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -548,7 +548,7 @@
                                                         <StackPanel VerticalAlignment="Center">
                                                             <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" LineHeight="20"/>
                                                             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                                                <Border Background="#1F3DDC84" CornerRadius="4" Padding="4,2" Margin="0,0,8,0">
+                                                                <Border Background="{DynamicResource AccentBrush1F}" CornerRadius="4" Padding="4,2" Margin="0,0,8,0">
                                                                     <TextBlock Text="数据包" FontSize="10" Foreground="{StaticResource AccentBrush}" LineHeight="14"/>
                                                                 </Border>
                                                                 <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" LineHeight="14"

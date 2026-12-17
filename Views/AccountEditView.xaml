@@ -26,7 +26,7 @@
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsBuiltinTab}" Value="True">
                                 <Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/>
-                                <Setter Property="Foreground" Value="#0E2419"/>
+                                <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </DataTrigger>
                             <EventTrigger RoutedEvent="MouseEnter">
                                 <BeginStoryboard><Storyboard>
@@ -62,9 +62,9 @@
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding SliderIsMicrosoft}" Value="True">
                                 <Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/>
-                                <Setter Property="Foreground" Value="#0E2419"/>
+                                <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </DataTrigger>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#3DDC84"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
                             <EventTrigger RoutedEvent="MouseEnter">
                                 <BeginStoryboard><Storyboard>
                                     <DoubleAnimation Storyboard.TargetName="CardContent" Storyboard.TargetProperty="(UIElement.Effect).(BlurEffect.Radius)" To="6" Duration="0:0:0.2"/>
@@ -98,9 +98,9 @@
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding SliderIsMicrosoft}" Value="False">
                                 <Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/>
-                                <Setter Property="Foreground" Value="#0E2419"/>
+                                <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </DataTrigger>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#3DDC84"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
                             <EventTrigger RoutedEvent="MouseEnter">
                                 <BeginStoryboard><Storyboard>
                                     <DoubleAnimation Storyboard.TargetName="CardContent" Storyboard.TargetProperty="(UIElement.Effect).(BlurEffect.Radius)" To="6" Duration="0:0:0.2"/>
@@ -136,7 +136,7 @@
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsBuiltinElytraTab}" Value="True">
                                 <Setter TargetName="B" Property="Background" Value="#5AE89B"/>
-                                <Setter Property="Foreground" Value="#0E2419"/>
+                                <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
                             <EventTrigger RoutedEvent="MouseEnter">
@@ -172,7 +172,7 @@
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsOnlineElytraTab}" Value="True">
                                 <Setter TargetName="B" Property="Background" Value="#5AE89B"/>
-                                <Setter Property="Foreground" Value="#0E2419"/>
+                                <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
                             <EventTrigger RoutedEvent="MouseEnter">
@@ -208,7 +208,7 @@
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsBuiltinTab}" Value="False">
                                 <Setter TargetName="B" Property="Background" Value="{StaticResource AccentBrush}"/>
-                                <Setter Property="Foreground" Value="#0E2419"/>
+                                <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                             </DataTrigger>
                             <EventTrigger RoutedEvent="MouseEnter">
                                 <BeginStoryboard><Storyboard>
