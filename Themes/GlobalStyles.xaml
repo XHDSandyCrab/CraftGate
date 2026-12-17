@@ -20,8 +20,6 @@
     <!-- ============ 调色板 ============ -->
     <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#15161A"/>
     <SolidColorBrush x:Key="CardBackgroundBrush"   Color="#1E2025"/>
-    <!-- 主大卡片底板：半透明磨砂（透出壁纸），只给 CardStyle 用 -->
-    <SolidColorBrush x:Key="MainCardBrush"         Color="#B31E2025"/>
     <SolidColorBrush x:Key="CardBorderBrush"       Color="#2A2D34"/>
     <SolidColorBrush x:Key="HoverOverlayBrush"     Color="#14FFFFFF"/>
 
@@ -58,17 +56,9 @@
     <CornerRadius x:Key="ProgressCornerRadius" TopLeft="4" TopRight="4" BottomRight="4" BottomLeft="4"/>
 
     <!-- ============ 卡片 ============ -->
-    <!-- 【2026-12-17】大卡片底板默认隐藏（内容直接浮在背景上，更通透）；启动页等需要底板的页面用 CardStyleSolid -->
+    <!-- 恢复黑地板：不透明深灰底板（磨砂/隐藏效果已废弃） -->
     <Style x:Key="CardStyle" TargetType="Border">
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}"/>
-    </Style>
-
-    <!-- 有底板的大卡片（启动页用）：半透明磨砂深灰 -->
-    <Style x:Key="CardStyleSolid" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource MainCardBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}"/>
