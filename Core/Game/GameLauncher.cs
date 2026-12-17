@@ -393,6 +393,10 @@ namespace CraftGate.Core.Game
                 }
 
                 var classpathEntries = new List<string>();
+                // 【2026-12-17修复】classpath 去重：部分 version.json（尤其从HMCL patch合并来的）含重复库，
+                // 同一个 jar 进 classpath 两次会让 BootstrapLauncher/securejarhandler 的 UnionFileSystem
+                // 报 "Duplicate key ...jar"，启动即崩。这里按路径去重，保证每个 jar 只出现一次。
+                var classpathSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 var nativesList = new List<string>();
 
                 JArray libraries = json["libraries"] as JArray;
@@ -462,7 +466,7 @@ namespace CraftGate.Core.Game
                             {
                                 if (!nativesList.Contains(fullPath)) nativesList.Add(fullPath);
                             }
-                            else
+                            else if (classpathSeen.Add(fullPath))
                                 classpathEntries.Add(fullPath);
                         }
                     }
@@ -471,7 +475,7 @@ namespace CraftGate.Core.Game
                 // 【2026-12-17最终修复】版本 jar 无条件加入 classpath，由 jvm 的 -DignoreList 控制
                 // 是否参与 module layer（HMCL 官方行为）。老架构 NeoForge 的 ignoreList 含 ${version_name}.jar，
                 // BootstrapLauncher 会忽略版本 jar 的文件名，让 FML 用 srg.jar 当 MC 本体——不要在这里提前跳过。
-                if (File.Exists(jarPath)) classpathEntries.Add(jarPath);
+                if (File.Exists(jarPath) && classpathSeen.Add(jarPath)) classpathEntries.Add(jarPath);
                 string classPath = string.Join(";", classpathEntries);
 
                 string nativesDir = Path.Combine(versionDir, "natives");
