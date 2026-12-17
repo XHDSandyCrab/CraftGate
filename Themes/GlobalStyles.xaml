@@ -20,6 +20,8 @@
     <!-- ============ 调色板 ============ -->
     <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#15161A"/>
     <SolidColorBrush x:Key="CardBackgroundBrush"   Color="#1E2025"/>
+    <!-- 主大卡片底板：半透明磨砂（透出壁纸），只给 CardStyle 用 -->
+    <SolidColorBrush x:Key="MainCardBrush"         Color="#B31E2025"/>
     <SolidColorBrush x:Key="CardBorderBrush"       Color="#2A2D34"/>
     <SolidColorBrush x:Key="HoverOverlayBrush"     Color="#14FFFFFF"/>
 
@@ -58,7 +60,7 @@
     <!-- ============ 卡片 ============ -->
     <!-- 用 DynamicResource，便于图片模式运行时把卡片背景换成半透明磨砂效果 -->
     <Style x:Key="CardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource MainCardBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}"/>
