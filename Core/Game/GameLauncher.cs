@@ -381,7 +381,16 @@ namespace CraftGate.Core.Game
                 string assetIndex = (json["assetIndex"] is JToken aiToken && aiToken["id"] is JToken aiIdToken) ? aiIdToken.ToString() : "legacy";
 
                 string jarVersion = merged.JarVersion;
-                string jarPath = Path.Combine(PathManager.GetVersionDir(jarVersion), jarVersion + ".jar");
+                // 【2026-12-17修复】自包含版本(无inheritsFrom)的jar文件就在【当前版本目录】里，文件名由jar字段决定。
+                // 原写法 GetVersionDir(jarVersion) 把jar名当目录名，当jar字段≠版本目录名时(如NeoForge老架构
+                // jar=neoforge-21.1.268 但目录=1.21.1-neoforge-21.1.268)会找错路径→primary jar不进classpath→
+                // NeoForge报 LoadingOverlay 缺失/模块冲突。优先用当前版本目录，找不到再回退旧逻辑(继承版本场景)。
+                string jarPath = Path.Combine(versionDir, jarVersion + ".jar");
+                if (!File.Exists(jarPath))
+                {
+                    string fallback = Path.Combine(PathManager.GetVersionDir(jarVersion), jarVersion + ".jar");
+                    if (File.Exists(fallback)) jarPath = fallback;
+                }
 
                 var classpathEntries = new List<string>();
                 var nativesList = new List<string>();
