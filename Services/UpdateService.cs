@@ -74,26 +74,51 @@ namespace CraftGate.Services
                 string latest = NormalizeVersion(tag);
                 result.LatestVersion = string.IsNullOrEmpty(latest) ? tag : latest;
                 result.ReleaseUrl = obj["html_url"]?.ToString();
-                result.ReleaseNotes = obj["body"]?.ToString() ?? "";
-                // 更新日志里含 [强制更新] 或 MUST_UPDATE 即视为必须更新 → 弹窗不显示关闭叉叉
-                result.IsMandatory = System.Text.RegularExpressions.Regex.IsMatch(
-                    result.ReleaseNotes, @"(\[强制更新\]|\[必须更新\]|MUST_UPDATE)",
-                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-                // 解析 Release 附件里的 exe（立即更新要下载它）
+                // 【2026-12-17】更新日志读取策略：
+                // 优先读 Release 附件里的 changelog.md（正文以后改放"人话"给普通用户看）；
+                // 读不到/下载失败则回退读 Release 正文 body —— 兼容老版本发布(正文仍是日志)。
+                // 这样本次发布正文照旧放日志(老启动器能看)，以后把日志挪进 changelog.md、正文换成人话，
+                // 新启动器自动认附件，无缝过渡。
+                string bodyNotes = obj["body"]?.ToString() ?? "";
+                result.ReleaseNotes = bodyNotes;
+                string changelogUrl = null;
+                // 解析 Release 附件：找 exe（下载用）+ changelog.md（更新日志用）
                 if (obj["assets"] is JArray assets)
                 {
                     foreach (var asset in assets)
                     {
                         string name = asset["name"]?.ToString() ?? "";
-                        if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                        if (name.Equals("changelog.md", StringComparison.OrdinalIgnoreCase)
+                            || name.Equals("更新日志.md", StringComparison.OrdinalIgnoreCase))
+                        {
+                            changelogUrl = asset["browser_download_url"]?.ToString();
+                        }
+                        else if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
                         {
                             result.AssetName = name;
                             result.AssetSize = asset["size"]?.Value<long>() ?? 0;
                             result.DownloadUrl = asset["browser_download_url"]?.ToString();
-                            break;
                         }
                     }
                 }
+                // 优先用 changelog.md 覆盖日志；任何失败都保留正文 fallback
+                if (!string.IsNullOrEmpty(changelogUrl))
+                {
+                    try
+                    {
+                        // 用缓存版：changelog URL 含 tag、每次发布都不同，缓存 key 天然隔离，
+                        // 且避免每次"检查更新"都去 GitHub 拉一次正文拖慢响应。
+                        string md = await HttpService.GetStringCachedAsync(changelogUrl, 1);
+                        if (!string.IsNullOrWhiteSpace(md))
+                            result.ReleaseNotes = md;
+                    }
+                    catch { /* 下载失败→保留 body */ }
+                }
+                // 更新日志里含 [强制更新] 或 MUST_UPDATE 即视为必须更新 → 弹窗不显示关闭叉叉
+                // 放到最后判断，确保 changelog.md 里的标记也生效
+                result.IsMandatory = System.Text.RegularExpressions.Regex.IsMatch(
+                    result.ReleaseNotes, @"(\[强制更新\]|\[必须更新\]|MUST_UPDATE)",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
                 if (string.IsNullOrEmpty(latest))
                 {
                     result.Error = "更新信息格式异常";
