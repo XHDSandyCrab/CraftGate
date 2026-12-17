@@ -12,14 +12,14 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Bg" Background="#1AFFFFFF" CornerRadius="14" Padding="10,6"
+                        <Border x:Name="Bg" Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="14" Padding="10,6"
                                 BorderBrush="Transparent" BorderThickness="2"
                                 helpers:BorderTraceBehavior.Enabled="True">
                             <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#2DFFFFFF"/>
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HoverHighlightBrush}"/>
                                 <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
@@ -154,7 +154,7 @@
                             </Style.Triggers>
                         </Style>
                     </Grid.Style>
-                    <Border Background="#23252B" CornerRadius="4">
+                    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="4">
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                             <TextBlock Text="还没有账户" FontSize="16" FontWeight="Bold"
                                        Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
@@ -283,7 +283,7 @@
                     </ToggleButton>
 
                     <Popup x:Name="VersionPopup" PlacementTarget="{Binding ElementName=DropDownBtn}" Placement="Top" HorizontalOffset="-96" VerticalOffset="-8" StaysOpen="False" AllowsTransparency="True" IsOpen="{Binding IsVersionPopupOpen, Mode=TwoWay}" PopupAnimation="None">
-                        <Border Background="#1E2025" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Width="240" RenderTransformOrigin="0.5,1">
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Width="240" RenderTransformOrigin="0.5,1">
                             <Border.RenderTransform>
                                 <TranslateTransform Y="20"/>
                             </Border.RenderTransform>
@@ -318,7 +318,7 @@
                                                                     <ColumnDefinition Width="44"/>
                                                                     <ColumnDefinition Width="*"/>
                                                                 </Grid.ColumnDefinitions>
-                                                                <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="{DynamicResource ListItemBackgroundBrush}" CornerRadius="6,0,0,6">
+                                                                <Border Grid.Column="0" BorderBrush="{DynamicResource SubtleOverlayBrush}" BorderThickness="0,0,1,0" Background="{DynamicResource ListItemBackgroundBrush}" CornerRadius="6,0,0,6">
                                                                     <Image Source="{Binding IconImage}" Width="28" Height="28" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                 </Border>
                                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
@@ -329,7 +329,7 @@
                                                         </Border>
                                                         <ControlTemplate.Triggers>
                                                             <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="Bg" Property="Background" Value="#1AFFFFFF"/>
+                                                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SubtleOverlayBrush}"/>
                                                             </Trigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>
@@ -432,7 +432,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border x:Name="Dash" Width="16" Height="4" CornerRadius="2" Background="#3A3D44" Margin="4,0" Cursor="Hand">
+                                <Border x:Name="Dash" Width="16" Height="4" CornerRadius="2" Background="{DynamicResource SurfaceBrush}" Margin="4,0" Cursor="Hand">
                                     <Border.InputBindings>
                                         <MouseBinding MouseAction="LeftClick" Command="{Binding DataContext.SelectLaunchOptionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
                                     </Border.InputBindings>

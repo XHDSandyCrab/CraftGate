@@ -11,14 +11,14 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Bg" Background="#1AFFFFFF" CornerRadius="16" Padding="16,8"
+                        <Border x:Name="Bg" Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="16" Padding="16,8"
                                 BorderBrush="Transparent" BorderThickness="2"
                                 helpers:BorderTraceBehavior.Enabled="True">
                             <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" FontWeight="SemiBold" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#2DFFFFFF"/>
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HoverHighlightBrush}"/>
                                 <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
@@ -46,7 +46,7 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <ToggleButton x:Name="HeaderSite" Content="{TemplateBinding Header}" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                          Background="#1AFFFFFF" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="Bold" FontSize="14" Padding="16,12" Cursor="Hand" Margin="0,0,0,8"
+                                          Background="{DynamicResource SubtleOverlayBrush}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="Bold" FontSize="14" Padding="16,12" Cursor="Hand" Margin="0,0,0,8"
                                           HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
@@ -149,7 +149,7 @@
 
         <!-- 弹窗按钮特效 -->
         <Style x:Key="HoverIconButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#1AFFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource SubtleOverlayBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontSize" Value="13"/>
@@ -254,7 +254,7 @@
                         </StackPanel>
 
                         <!-- 胶囊搜索框 -->
-                        <Border Grid.Column="1" Margin="24,0,0,0" CornerRadius="20" Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
+                        <Border Grid.Column="1" Margin="24,0,0,0" CornerRadius="20" Background="{DynamicResource SubtleOverlayBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Style.Triggers>
@@ -310,11 +310,11 @@
                                             </Border>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="#2DFFFFFF"/>
+                                                    <Setter Property="Background" Value="{DynamicResource HoverHighlightBrush}"/>
                                                     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                                                 </Trigger>
                                                 <Trigger Property="IsPressed" Value="True">
-                                                    <Setter Property="Background" Value="#1AFFFFFF"/>
+                                                    <Setter Property="Background" Value="{DynamicResource SubtleOverlayBrush}"/>
                                                 </Trigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
@@ -352,7 +352,7 @@
                                 <Grid Margin="0,0,12,10">
                                     <Border x:Name="CardBorder" BorderThickness="2" BorderBrush="Transparent" CornerRadius="8" />
 
-                                    <Border x:Name="CardBg" Background="#1AFFFFFF" CornerRadius="6" Margin="2" ClipToBounds="True">
+                                    <Border x:Name="CardBg" Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="6" Margin="2" ClipToBounds="True">
                                         <Grid x:Name="CardContent" MouseLeftButtonUp="CardContent_MouseLeftButtonUp" Cursor="Hand" Background="Transparent">
                                             <Grid.Effect>
                                                 <BlurEffect Radius="0"/>
@@ -363,7 +363,7 @@
                                                 <ColumnDefinition Width="160"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <Border Background="#2A2D34" Width="80" Height="80" CornerRadius="6" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="8,0,0,0">
+                                            <Border Background="{DynamicResource StrokeBrush}" Width="80" Height="80" CornerRadius="6" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="8,0,0,0">
                                                 <Image Source="{Binding IconImage}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="LowQuality">
                                                     <Image.Clip>
                                                         <RectangleGeometry Rect="0,0,80,80" RadiusX="6" RadiusY="6"/>
@@ -390,7 +390,7 @@
                                 <DataTemplate.Triggers>
                                     <DataTrigger Binding="{Binding IsMouseOver, ElementName=CardContent}" Value="True">
                                         <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                        <Setter TargetName="CardBg" Property="Background" Value="#2DFFFFFF"/>
+                                        <Setter TargetName="CardBg" Property="Background" Value="{DynamicResource HoverHighlightBrush}"/>
                                         <DataTrigger.EnterActions>
                                             <BeginStoryboard>
                                                 <Storyboard>
@@ -460,12 +460,12 @@
                         <Button Command="{Binding CloseVersionPageCommand}" Cursor="Hand" Width="36" Height="36" Margin="0,0,16,0">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
-                                    <Border x:Name="Bg" Background="#1AFFFFFF" CornerRadius="18">
+                                    <Border x:Name="Bg" Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="18">
                                         <TextBlock Text="&#xE72B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bg" Property="Background" Value="#2DFFFFFF"/>
+                                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HoverHighlightBrush}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -582,7 +582,7 @@
                                 <ItemsControl ItemsSource="{Binding DownloadConfirmationList}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="#1AFFFFFF" CornerRadius="8" Margin="0,0,0,10" Padding="16">
+                                            <Border Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="8" Margin="0,0,0,10" Padding="16">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto"/>
@@ -613,7 +613,7 @@
                                                             <ColumnDefinition Width="*"/>
                                                         </Grid.ColumnDefinitions>
 
-                                                        <Border Width="40" Height="40" CornerRadius="6" Background="#2A2D34" VerticalAlignment="Center" Margin="0,0,16,0">
+                                                        <Border Width="40" Height="40" CornerRadius="6" Background="{DynamicResource StrokeBrush}" VerticalAlignment="Center" Margin="0,0,16,0">
                                                             <Image Source="{Binding ProjectInfo.IconImage}" Stretch="UniformToFill">
                                                                 <Image.Clip>
                                                                     <RectangleGeometry Rect="0,0,40,40" RadiusX="6" RadiusY="6"/>

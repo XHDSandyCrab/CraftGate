@@ -27,7 +27,7 @@
                 </Grid.OpacityMask>
 
                 <!-- 底层：浅绿色进度槽 -->
-                <Border Background="#2A4A3A" CornerRadius="{StaticResource CardCornerRadius}" />
+                <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{StaticResource CardCornerRadius}" />
 
                 <!-- 进度条本体：默认左端圆角贴合卡片、右端直线（进度头）；填满时由代码切换成两端圆角 -->
                 <Border x:Name="ProgressFill" Background="{DynamicResource AccentBrush}" HorizontalAlignment="Left"
@@ -37,7 +37,7 @@
             <!-- 👇 顶层：黑色内容卡片。
                  留出底部 8px 漏出进度条。
                  关键：必须带上全局圆角，否则顶部的两个角会变成直角！ -->
-            <Border Background="#2C2E33" CornerRadius="{StaticResource CardCornerRadius}" Margin="0,0,0,8">
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{StaticResource CardCornerRadius}" Margin="0,0,0,8">
                 <Grid Margin="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>

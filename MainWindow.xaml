@@ -42,7 +42,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- 左侧导航栏（详情弹窗打开时平滑模糊） -->
-                <Border x:Name="LeftNavBorder" Grid.Column="0" Background="#1A1C21">
+                <Border x:Name="LeftNavBorder" Grid.Column="0" Background="{DynamicResource SurfaceBrush}">
                     <Border.Effect>
                         <BlurEffect x:Name="LeftNavBlur" Radius="0"/>
                     </Border.Effect>
@@ -67,7 +67,7 @@
                                     Width="60" Height="340" Panel.ZIndex="0">
                                 <!-- 悬浮高亮（灰色半透明）：尺寸/圆角始终与选中框一致 -->
                                 <Border x:Name="NavHoverIndicator" Height="48" Width="48" CornerRadius="24"
-                                        Background="#14FFFFFF" Canvas.Left="0" Canvas.Top="0" Opacity="0"
+                                        Background="{DynamicResource SubtleOverlayBrush}" Canvas.Left="0" Canvas.Top="0" Opacity="0"
                                         IsHitTestVisible="False"/>
                                 <!-- 选中高亮（绿色） -->
                                 <Border x:Name="NavIndicator" Height="48" Width="48" CornerRadius="24"
@@ -142,7 +142,7 @@
                 <Border Grid.Column="0" Width="1" Background="{DynamicResource CardBorderBrush}" HorizontalAlignment="Right" Margin="0,70,0,70" />
 
                 <!-- 右侧主内容区 -->
-                <Border x:Name="RightContentBorder" Grid.Column="1" Background="#15161A">
+                <Border x:Name="RightContentBorder" Grid.Column="1" Background="{DynamicResource SurfaceBrush}">
                     <Grid x:Name="ContentRootGrid">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="48"/>

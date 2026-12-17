@@ -10,7 +10,7 @@
 
         <!-- 通用：深色圆角按钮（hover 只变色，不模糊） -->
         <Style x:Key="SoftButton" TargetType="Button">
-            <Setter Property="Background" Value="#2D3036"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -23,10 +23,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="#3A4048"/>
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="#25292E"/>
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -55,8 +55,8 @@
 
         <!-- 弹窗卡片：平滑弹出（缩放+淡入） -->
         <Style x:Key="ModalCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="#1E2025"/>
-            <Setter Property="BorderBrush" Value="#33363E"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
@@ -111,7 +111,7 @@
             <Setter Property="Background" Value="{DynamicResource CardItemBackgroundBrush}"/>
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#33363E"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}"/>
             <Setter Property="Padding" Value="12"/>
             <Setter Property="Margin" Value="0,0,0,10"/>
             <Style.Triggers>
@@ -190,7 +190,7 @@
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <!-- 头像：扁平皮肤大头（UV裁脸） -->
-                                        <Border Grid.Column="0" Width="44" Height="44" CornerRadius="8" Background="#1E2025" ClipToBounds="True">
+                                        <Border Grid.Column="0" Width="44" Height="44" CornerRadius="8" Background="{DynamicResource SurfaceBrush}" ClipToBounds="True">
                                             <Grid>
                                                 <Image Source="{Binding HeadImage}" Width="44" Height="44" Stretch="Uniform"
                                                        RenderOptions.BitmapScalingMode="NearestNeighbor"
@@ -255,7 +255,7 @@
                 <!-- 无账户：大的创建入口 -->
                 <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center"
                             Visibility="{Binding HasAccount, Converter={StaticResource InvBool}}">
-                    <Border Width="120" Height="120" CornerRadius="60" Background="#2D3036" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2"
+                    <Border Width="120" Height="120" CornerRadius="60" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2"
                             HorizontalAlignment="Center">
                         <TextBlock Text="+" FontSize="72" FontWeight="Light" Foreground="{DynamicResource AccentBrush}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,8"/>
@@ -283,7 +283,7 @@
 
                 <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,16">
                     <TextBlock Text="账户详情" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                    <Border Background="#2D3036" CornerRadius="12" Padding="10,4" Margin="14,0,0,0" VerticalAlignment="Center">
+                    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="10,4" Margin="14,0,0,0" VerticalAlignment="Center">
                         <Border.Style>
                             <Style TargetType="Border">
                                 <Setter Property="Visibility" Value="Visible"/>
@@ -383,9 +383,9 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- 正版登录方块 -->
-                        <Border Grid.Column="0" Background="{DynamicResource CardItemBackgroundBrush}" CornerRadius="12" BorderThickness="2" BorderBrush="#33363E" Padding="20">
+                        <Border Grid.Column="0" Background="{DynamicResource CardItemBackgroundBrush}" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource StrokeBrush}" Padding="20">
                             <StackPanel HorizontalAlignment="Center">
-                                <Border Width="80" Height="80" CornerRadius="12" Background="#1E2025" HorizontalAlignment="Center">
+                                <Border Width="80" Height="80" CornerRadius="12" Background="{DynamicResource SurfaceBrush}" HorizontalAlignment="Center">
                                     <Image Source="pack://application:,,,/CraftGate;component/Assets/microsoft_logo.png" Width="56" Height="56"/>
                                 </Border>
                                 <TextBlock Text="正版登录" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
@@ -397,9 +397,9 @@
                         </Border>
 
                         <!-- 离线登录方块 -->
-                        <Border Grid.Column="2" Background="{DynamicResource CardItemBackgroundBrush}" CornerRadius="12" BorderThickness="2" BorderBrush="#33363E" Padding="20">
+                        <Border Grid.Column="2" Background="{DynamicResource CardItemBackgroundBrush}" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource StrokeBrush}" Padding="20">
                             <StackPanel HorizontalAlignment="Center">
-                                <Border Width="80" Height="80" CornerRadius="12" Background="#1E2025" HorizontalAlignment="Center">
+                                <Border Width="80" Height="80" CornerRadius="12" Background="{DynamicResource SurfaceBrush}" HorizontalAlignment="Center">
                                     <Image Source="pack://application:,,,/CraftGate;component/Assets/steve_head.png" Width="72" Height="72"/>
                                 </Border>
                                 <TextBlock Text="离线登录" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
@@ -425,7 +425,7 @@
                     <TextBlock Text="微软正版登录" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
                     <TextBlock Text="{Binding LoginStatus}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,20"/>
                     <TextBlock Text="你的验证码" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                    <Border Background="#1E2025" CornerRadius="8" Padding="16" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Margin="0,0,0,16">
+                    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="16" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Margin="0,0,0,16">
                         <TextBlock Text="{Binding DeviceCode}" FontSize="28" FontWeight="Bold" FontFamily="Consolas"
                                    Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"/>
                     </Border>

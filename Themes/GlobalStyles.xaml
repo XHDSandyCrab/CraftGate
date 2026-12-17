@@ -41,6 +41,14 @@
     <SolidColorBrush x:Key="ListItemBackgroundBrush" Color="#0AFFFFFF"/>
     <!-- 子卡片底板（启动项/账户项）：深色=深灰，浅色=白混主题色 -->
     <SolidColorBrush x:Key="CardItemBackgroundBrush" Color="#1E2025"/>
+    <!-- 通用控件底板（弹窗/下拉/按钮/小卡片）：深色=深灰，浅色=半透明白 -->
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#1E222A"/>
+    <!-- 次级叠加层（内嵌块/标签）：深色=半透明白，浅色=淡主题灰 -->
+    <SolidColorBrush x:Key="SubtleOverlayBrush" Color="#1AFFFFFF"/>
+    <!-- 控件边框：深色=#33363E，浅色=淡主题边框 -->
+    <SolidColorBrush x:Key="StrokeBrush" Color="#33363E"/>
+    <!-- 悬浮高亮：深色=半透明白，浅色=淡主题色 -->
+    <SolidColorBrush x:Key="HoverHighlightBrush" Color="#2DFFFFFF"/>
 
     <!-- ============ 圆角规范 ============ -->
     <CornerRadius x:Key="CardCornerRadius" TopLeft="8" TopRight="8" BottomRight="8" BottomLeft="8"/>
@@ -91,7 +99,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
-                    <Border x:Name="Track" Width="48" Height="26" CornerRadius="13" Background="#3A3D44">
+                    <Border x:Name="Track" Width="48" Height="26" CornerRadius="13" Background="{DynamicResource SurfaceBrush}">
                         <Border x:Name="Thumb" Width="22" Height="22" Background="White" CornerRadius="11"
                                 HorizontalAlignment="Left" Margin="2,0,0,0" RenderTransformOrigin="0.5,0.5">
                             <Border.RenderTransform><TranslateTransform X="0"/></Border.RenderTransform>
@@ -189,7 +197,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
-                        <Border x:Name="HoverBg" Background="#15FFFFFF" CornerRadius="4" Opacity="0"/>
+                        <Border x:Name="HoverBg" Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="4" Opacity="0"/>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -208,7 +216,7 @@
                             </BeginStoryboard>
                         </EventTrigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="HoverBg" Property="Background" Value="#25FFFFFF"/>
+                            <Setter TargetName="HoverBg" Property="Background" Value="{DynamicResource SubtleOverlayBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -301,7 +309,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ScrollBar">
                     <Grid Background="Transparent">
-                        <Border Background="#11FFFFFF" CornerRadius="7" Margin="4,0"/>
+                        <Border Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="7" Margin="4,0"/>
                         <Track x:Name="PART_Track" IsDirectionReversed="True" ViewportSize="{TemplateBinding ViewportSize}">
                             <Track.Thumb>
                                 <Thumb Style="{StaticResource ModernScrollBarThumb}"/>
@@ -670,7 +678,7 @@
                     </CheckBox.Visibility>
                 </CheckBox>
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,10,0,0">
-                    <Border Background="#14FFFFFF" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
+                    <Border Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
                         <Image Source="{Binding IconPath}" Width="44" Height="44" Stretch="Uniform"/>
                     </Border>
                     <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold"
@@ -686,7 +694,7 @@
                                 Visibility="{Binding EditCommand, Converter={StaticResource CardCmdVis}}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
-                                    <Border CornerRadius="4" Background="#1AFFFFFF">
+                                    <Border CornerRadius="4" Background="{DynamicResource SubtleOverlayBrush}">
                                         <Image Source="{DynamicResource Icon编辑}" Width="14" Height="14"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
@@ -737,7 +745,7 @@
                     </CheckBox.IsChecked>
                 </CheckBox>
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,10,0,0">
-                    <Border Background="#14FFFFFF" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
+                    <Border Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
                         <Image Width="44" Height="44" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
                             <Image.Style>
                                 <Style TargetType="Image">

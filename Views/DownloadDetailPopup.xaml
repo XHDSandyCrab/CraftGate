@@ -17,8 +17,8 @@
         <!-- 居中弹窗（不满屏）：由通知连续形变而来（宽高+圆角+位置都动画） -->
         <Border x:Name="PopupCard" Width="520" Height="480"
                 HorizontalAlignment="Center" VerticalAlignment="Center"
-                Background="#23252B" CornerRadius="14"
-                BorderBrush="#3A3D45" BorderThickness="1"
+                Background="{DynamicResource SurfaceBrush}" CornerRadius="14"
+                BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1"
                 RenderTransformOrigin="0.5,0.5">
             <Border.RenderTransform>
                 <TranslateTransform x:Name="PopupTranslate" X="0" Y="0"/>
@@ -101,7 +101,7 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" Height="8" CornerRadius="4" Background="#15161A" ClipToBounds="True">
+                                        <Border Grid.Column="0" Height="8" CornerRadius="4" Background="{DynamicResource SurfaceBrush}" ClipToBounds="True">
                                             <!-- 【2026-12-06 修复】用 Grid 列宽控制填充宽度，圆角始终固定4px。
                                                  旧方案 ScaleTransform 会把圆角水平压扁：进度低时像直角，涨上去圆角才慢慢恢复。 -->
                                             <Grid>

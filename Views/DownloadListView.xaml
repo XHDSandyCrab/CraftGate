@@ -11,14 +11,14 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Bg" Background="#1AFFFFFF" CornerRadius="16" Padding="16,8"
+                        <Border x:Name="Bg" Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="16" Padding="16,8"
                                 BorderBrush="Transparent" BorderThickness="2"
                                 helpers:BorderTraceBehavior.Enabled="True">
                             <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" FontWeight="SemiBold" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#2DFFFFFF"/>
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HoverHighlightBrush}"/>
                                 <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
@@ -132,7 +132,7 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <Border Background="#14FFFFFF" CornerRadius="6,0,0,6" Padding="12">
+                                            <Border Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="6,0,0,6" Padding="12">
                                                 <!-- 版本类型图标：原版/远古=草方块，快照/愚人节=命令方块 -->
                                                 <Image Source="{Binding IconPath}" Width="36" Height="36" Stretch="Uniform"/>
                                             </Border>

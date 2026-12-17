@@ -2,14 +2,14 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ctrl="clr-namespace:CraftGate.Controls"
-             Background="#15161A">
+             Background="{DynamicResource SurfaceBrush}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Border Background="#1E2025" Padding="30,20" BorderBrush="#2A2D34" BorderThickness="0,0,0,1">
+        <Border Background="{DynamicResource SurfaceBrush}" Padding="30,20" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,0,0,1">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -27,7 +27,7 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bg" Property="Background" Value="#1AFFFFFF"/>
+                                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SubtleOverlayBrush}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -78,7 +78,7 @@
                                                 Click="Card_Click" Tag="&#xE896;">
                                             <Button.Template>
                                                 <ControlTemplate TargetType="Button">
-                                                    <Border x:Name="Bg" Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="2" CornerRadius="8" ClipToBounds="True">
+                                                    <Border x:Name="Bg" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="2" CornerRadius="8" ClipToBounds="True">
                                                         <Grid>
                                                             <Grid x:Name="CardContent" Margin="15">
                                                                 <Grid.Effect>
@@ -100,7 +100,7 @@
                                                                 </Grid>
 
                                                                 <!-- 👇 重构：分离正常进度条与排队动画，杜绝解析崩溃 -->
-                                                                <Grid Grid.Row="1" Height="8" Margin="0,12,0,8" Background="#15161A" ClipToBounds="True">
+                                                                <Grid Grid.Row="1" Height="8" Margin="0,12,0,8" Background="{DynamicResource SurfaceBrush}" ClipToBounds="True">
                                                                     <Grid.Resources>
                                                                         <Style TargetType="Border">
                                                                             <Setter Property="CornerRadius" Value="4"/>
@@ -192,7 +192,7 @@
 
         <Grid x:Name="DetailModal" Grid.RowSpan="2" Visibility="Collapsed">
             <Border x:Name="ModalBg" Background="#AA000000" Opacity="0" MouseLeftButtonDown="ModalBg_Click"/>
-            <Border x:Name="ModalContent" Background="#1E2025" Width="500" CornerRadius="12" BorderBrush="#2A2D34" BorderThickness="1" VerticalAlignment="Center" HorizontalAlignment="Center" MouseLeftButtonDown="ModalContent_Click" Opacity="0" RenderTransformOrigin="0.5,0.5">
+            <Border x:Name="ModalContent" Background="{DynamicResource SurfaceBrush}" Width="500" CornerRadius="12" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" VerticalAlignment="Center" HorizontalAlignment="Center" MouseLeftButtonDown="ModalContent_Click" Opacity="0" RenderTransformOrigin="0.5,0.5">
                 <Border.RenderTransform>
                     <ScaleTransform ScaleX="0.9" ScaleY="0.9"/>
                 </Border.RenderTransform>
@@ -214,14 +214,14 @@
 
                     <StackPanel Grid.Row="2" Margin="0,0,0,15">
                         <TextBlock Text="下载网址" Foreground="#9BA1A8" FontSize="12" Margin="0,0,0,4"/>
-                        <Border Background="#15161A" CornerRadius="6" Padding="10">
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="6" Padding="10">
                             <TextBlock x:Name="TxtUrl" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11"/>
                         </Border>
                     </StackPanel>
 
                     <StackPanel Grid.Row="3" Margin="0,0,0,20">
                         <TextBlock Text="本地存储路径" Foreground="#9BA1A8" FontSize="12" Margin="0,0,0,4"/>
-                        <Border Background="#15161A" CornerRadius="6" Padding="10">
+                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="6" Padding="10">
                             <TextBlock x:Name="TxtPath" Foreground="#9BA1A8" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11"/>
                         </Border>
                     </StackPanel>

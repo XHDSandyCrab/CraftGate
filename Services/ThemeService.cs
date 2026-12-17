@@ -108,6 +108,11 @@ namespace CraftGate.Services
                         SetBrush(d, "OnAccentTextBrush", Hex("#0E2419"));
                         SetBrush(d, "ListItemBackgroundBrush", Hex("#0AFFFFFF"));
                         SetBrush(d, "CardItemBackgroundBrush", Hex("#1E2025"));
+                        // 通用控件底板/叠加/边框（深色原值）
+                        SetBrush(d, "SurfaceBrush", Hex("#1E222A"));
+                        SetBrush(d, "SubtleOverlayBrush", Hex("#1AFFFFFF"));
+                        SetBrush(d, "StrokeBrush", Hex("#33363E"));
+                        SetBrush(d, "HoverHighlightBrush", Hex("#2DFFFFFF"));
                     }
                     else
                     {
@@ -129,6 +134,18 @@ namespace CraftGate.Services
                         // 子卡片（启动项/账户项）：白色混 10% 主题色
                         SetBrush(d, "CardItemBackgroundBrush", Color.FromArgb(0xF5,
                             Blend(0xFF, accent.R, 0.10), Blend(0xFF, accent.G, 0.10), Blend(0xFF, accent.B, 0.10)));
+                        // 通用控件底板：半透明白混淡主题色（透出壁纸，浅色下不黑）
+                        SetBrush(d, "SurfaceBrush", Color.FromArgb(0xD9,
+                            Blend(0xFF, accent.R, 0.06), Blend(0xFF, accent.G, 0.06), Blend(0xFF, accent.B, 0.06)));
+                        // 次级叠加：淡主题灰
+                        SetBrush(d, "SubtleOverlayBrush", Color.FromArgb(0x99,
+                            Blend(0xEE, accent.R, 0.08), Blend(0xEE, accent.G, 0.08), Blend(0xEE, accent.B, 0.08)));
+                        // 边框：淡主题色边
+                        SetBrush(d, "StrokeBrush", Color.FromArgb(0x80,
+                            Blend(0xB0, accent.R, 0.20), Blend(0xB0, accent.G, 0.20), Blend(0xB0, accent.B, 0.20)));
+                        // 悬浮高亮：淡主题色
+                        SetBrush(d, "HoverHighlightBrush", Color.FromArgb(0x33,
+                            Blend(0xF0, accent.R, 0.3), Blend(0xF0, accent.G, 0.3), Blend(0xF0, accent.B, 0.3)));
                     }
                 }
 

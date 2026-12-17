@@ -36,7 +36,7 @@
                               Visibility="{Binding IsVanilla, Converter={StaticResource InvBool}}"/>
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,10,0,0">
                         <!-- 图标底板：圆角浅色块 -->
-                        <Border Background="#14FFFFFF" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
+                        <Border Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="10" Width="56" Height="56" HorizontalAlignment="Center">
                             <Image Source="{Binding IconPath}" Width="44" Height="44" Stretch="Uniform"/>
                         </Border>
                         <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
@@ -51,7 +51,7 @@
                                     Visibility="{Binding IsVanilla, Converter={StaticResource InvBool}}">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
-                                        <Border CornerRadius="4" Background="#1AFFFFFF">
+                                        <Border CornerRadius="4" Background="{DynamicResource SubtleOverlayBrush}">
                                             <Image Source="{StaticResource Icon编辑}" Width="14" Height="14"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
@@ -83,7 +83,7 @@
                               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,8,0,0" Panel.ZIndex="2"/>
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,10,0,0">
                         <!-- 模块图标：本地 Assets，圆角底板，图标本身倒圆角、无边框 -->
-                        <Border Background="#14FFFFFF" CornerRadius="12" Width="56" Height="56" HorizontalAlignment="Center">
+                        <Border Background="{DynamicResource SubtleOverlayBrush}" CornerRadius="12" Width="56" Height="56" HorizontalAlignment="Center">
                             <Image Source="{Binding IconPath}" Width="48" Height="48" Stretch="UniformToFill">
                                 <Image.Clip>
                                     <RectangleGeometry Rect="0,0,48,48" RadiusX="10" RadiusY="10"/>
@@ -110,7 +110,7 @@
                                 </Button.Style>
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
-                                        <Border CornerRadius="4" Background="#1AFFFFFF">
+                                        <Border CornerRadius="4" Background="{DynamicResource SubtleOverlayBrush}">
                                             <Image Source="{StaticResource Icon编辑}" Width="14" Height="14"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
@@ -147,7 +147,7 @@
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="#1AFFFFFF"/>
+                                        <Setter Property="Background" Value="{DynamicResource SubtleOverlayBrush}"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -198,7 +198,7 @@
                                                                 <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                                             </DataTrigger>
                                                             <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="Bg" Property="Background" Value="#2A2D34"/>
+                                                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource StrokeBrush}"/>
                                                             </Trigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>

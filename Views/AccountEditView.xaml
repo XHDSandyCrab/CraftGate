@@ -14,7 +14,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="B" Background="#2D3036" CornerRadius="8" BorderBrush="Transparent" BorderThickness="2">
+                        <Border x:Name="B" Background="{DynamicResource SurfaceBrush}" CornerRadius="8" BorderBrush="Transparent" BorderThickness="2">
                             <Grid>
                                 <Grid x:Name="CardContent"><Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
                                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -50,7 +50,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="B" Background="#2D3036" CornerRadius="8" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2">
+                        <Border x:Name="B" Background="{DynamicResource SurfaceBrush}" CornerRadius="8" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2">
                             <Grid>
                                 <Grid x:Name="CardContent"><Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
                                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -86,7 +86,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="B" Background="#2D3036" CornerRadius="8" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2">
+                        <Border x:Name="B" Background="{DynamicResource SurfaceBrush}" CornerRadius="8" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2">
                             <Grid>
                                 <Grid x:Name="CardContent"><Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
                                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -124,7 +124,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="B" Background="#2D3036" CornerRadius="8" BorderBrush="Transparent" BorderThickness="2">
+                        <Border x:Name="B" Background="{DynamicResource SurfaceBrush}" CornerRadius="8" BorderBrush="Transparent" BorderThickness="2">
                             <Grid>
                                 <Grid x:Name="CardContent"><Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
                                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -160,7 +160,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="B" Background="#2D3036" CornerRadius="8" BorderBrush="Transparent" BorderThickness="2">
+                        <Border x:Name="B" Background="{DynamicResource SurfaceBrush}" CornerRadius="8" BorderBrush="Transparent" BorderThickness="2">
                             <Grid>
                                 <Grid x:Name="CardContent"><Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
                                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -196,7 +196,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="B" Background="#2D3036" CornerRadius="8" BorderBrush="Transparent" BorderThickness="2">
+                        <Border x:Name="B" Background="{DynamicResource SurfaceBrush}" CornerRadius="8" BorderBrush="Transparent" BorderThickness="2">
                             <Grid>
                                 <Grid x:Name="CardContent"><Grid.Effect><BlurEffect Radius="0"/></Grid.Effect>
                                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -250,7 +250,7 @@
         </DataTemplate>
 
         <Style x:Key="SoftButton" TargetType="Button">
-            <Setter Property="Background" Value="#2D3036"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -262,7 +262,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="#3A4048"/>
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -385,7 +385,7 @@
                             </TextBlock>
                         </StackPanel>
                         <!-- 上传占位项：虚线框 + 上传图标 + 文字 -->
-                        <Border CornerRadius="10" Background="#1424272D" BorderBrush="{DynamicResource AccentBrush}"
+                        <Border CornerRadius="10" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}"
                                 BorderThickness="1.5" Width="100" Height="128" VerticalAlignment="Bottom"
                                 Visibility="{Binding IsUpload, Converter={StaticResource BoolToVis}}">
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -564,7 +564,7 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Background" Value="#1AFFFFFF"/>
+                                            <Setter Property="Background" Value="{DynamicResource SubtleOverlayBrush}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -576,7 +576,7 @@
                     </Grid>
 
                     <!-- 基本信息 子卡片 -->
-                    <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="24">
+                    <Border Background="{DynamicResource SubtleOverlayBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="24">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -624,7 +624,7 @@
                     </Border>
 
                     <!-- 选择皮肤 子卡片 -->
-                    <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                    <Border Background="{DynamicResource SubtleOverlayBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                             CornerRadius="12" Padding="24" Margin="0,20,0,0">
                         <StackPanel>
                             <Grid Margin="0,0,0,14">
@@ -680,10 +680,10 @@
                                                         </Border>
                                                         <ControlTemplate.Triggers>
                                                             <DataTrigger Binding="{Binding IsEllipsis}" Value="False">
-                                                                <Setter TargetName="B" Property="Background" Value="#2D3036"/>
+                                                                <Setter TargetName="B" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                                                             </DataTrigger>
                                                             <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="B" Property="Background" Value="#3A4048"/>
+                                                                <Setter TargetName="B" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                                                             </Trigger>
                                                             <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                                                                 <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/>
@@ -731,10 +731,10 @@
                                                         </Border>
                                                         <ControlTemplate.Triggers>
                                                             <DataTrigger Binding="{Binding IsEllipsis}" Value="False">
-                                                                <Setter TargetName="B" Property="Background" Value="#2D3036"/>
+                                                                <Setter TargetName="B" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                                                             </DataTrigger>
                                                             <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="B" Property="Background" Value="#3A4048"/>
+                                                                <Setter TargetName="B" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                                                             </Trigger>
                                                             <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                                                                 <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/>
@@ -754,7 +754,7 @@
                     </Border>
 
                     <!-- 选择披风：离线账户不显示按钮，只显示提示 -->
-                    <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                    <Border Background="{DynamicResource SubtleOverlayBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                             CornerRadius="12" Padding="24" Margin="0,20,0,0">
                         <Border.Style>
                             <Style TargetType="Border">
@@ -818,9 +818,9 @@
                                                         </Border>
                                                         <ControlTemplate.Triggers>
                                                             <DataTrigger Binding="{Binding IsEllipsis}" Value="False">
-                                                                <Setter TargetName="B" Property="Background" Value="#2D3036"/>
+                                                                <Setter TargetName="B" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                                                             </DataTrigger>
-                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#3A4048"/></Trigger>
+                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource SurfaceBrush}"/></Trigger>
                                                             <DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/></DataTrigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>
@@ -862,9 +862,9 @@
                                                         </Border>
                                                         <ControlTemplate.Triggers>
                                                             <DataTrigger Binding="{Binding IsEllipsis}" Value="False">
-                                                                <Setter TargetName="B" Property="Background" Value="#2D3036"/>
+                                                                <Setter TargetName="B" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                                                             </DataTrigger>
-                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#3A4048"/></Trigger>
+                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource SurfaceBrush}"/></Trigger>
                                                             <DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/></DataTrigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>
@@ -881,7 +881,7 @@
                     </Border>
 
                     <!-- 离线账户：披风区域只显示这一行提示，不显示任何按钮 -->
-                    <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                    <Border Background="{DynamicResource SubtleOverlayBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                             CornerRadius="12" Padding="24" Margin="0,20,0,0">
                         <Border.Style>
                             <Style TargetType="Border">
@@ -898,7 +898,7 @@
                     </Border>
 
                     <!-- 选择鞘翅（双tab：内置 / 鞘翅网站，样式和披风一致） -->
-                    <Border Background="#1AFFFFFF" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                    <Border Background="{DynamicResource SubtleOverlayBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                             CornerRadius="12" Padding="24" Margin="0,20,0,0">
                         <StackPanel>
                             <Grid Margin="0,0,0,14">
@@ -953,7 +953,7 @@
                                                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                             </Border>
                                                             <ControlTemplate.Triggers>
-                                                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#3A4048"/></Trigger>
+                                                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource SurfaceBrush}"/></Trigger>
                                                                 <DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/></DataTrigger>
                                                             </ControlTemplate.Triggers>
                                                         </ControlTemplate>
@@ -975,7 +975,7 @@
         <!-- 皮肤命名弹窗（上传后输入名称）-->
         <Grid Panel.ZIndex="100" Background="#B3000000"
               Visibility="{Binding IsSkinNameModalOpen, Converter={StaticResource BoolToVis}}">
-            <Border Background="#1E2025" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                     CornerRadius="12" Padding="28" Width="380" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <StackPanel>
                     <TextBlock Text="皮肤已上传" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
