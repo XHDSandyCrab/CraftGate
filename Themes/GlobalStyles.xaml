@@ -44,11 +44,11 @@
     <!-- 通用控件底板（弹窗/下拉/按钮/小卡片）：深色=深灰，浅色=半透明白 -->
     <SolidColorBrush x:Key="SurfaceBrush" Color="#1E222A"/>
     <!-- 次级叠加层（内嵌块/标签）：深色=半透明白，浅色=淡主题灰 -->
-    <SolidColorBrush x:Key="SubtleOverlayBrush" Color="#1AFFFFFF"/>
+    <SolidColorBrush x:Key="SubtleOverlayBrush" Color="#2D3036"/>
     <!-- 控件边框：深色=#33363E，浅色=淡主题边框 -->
     <SolidColorBrush x:Key="StrokeBrush" Color="#33363E"/>
     <!-- 悬浮高亮：深色=半透明白，浅色=淡主题色 -->
-    <SolidColorBrush x:Key="HoverHighlightBrush" Color="#2DFFFFFF"/>
+    <SolidColorBrush x:Key="HoverHighlightBrush" Color="#3A4048"/>
 
     <!-- ============ 圆角规范 ============ -->
     <CornerRadius x:Key="CardCornerRadius" TopLeft="8" TopRight="8" BottomRight="8" BottomLeft="8"/>
@@ -333,7 +333,7 @@
 
     <!-- ============ 深色输入框样式 ============ -->
     <Style x:Key="DarkTextBoxStyle" TargetType="TextBox">
-        <Setter Property="Background" Value="#0A000000"/>
+        <Setter Property="Background" Value="#2D3036"/>
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -361,7 +361,7 @@
 
     <!-- ============ 圆角绿色框 TextBox（实例名称等，可全局复用） ============ -->
     <Style x:Key="AccentTextBoxStyle" TargetType="TextBox">
-        <Setter Property="Background" Value="#0A000000"/>
+        <Setter Property="Background" Value="#2D3036"/>
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="BorderThickness" Value="2"/>

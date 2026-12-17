@@ -111,9 +111,9 @@ namespace CraftGate.Services
                         SetBrush(d, "CardItemBackgroundBrush", Hex("#1E2025"));
                         // 通用控件底板/叠加/边框（深色原值）
                         SetBrush(d, "SurfaceBrush", Hex("#1E222A"));
-                        SetBrush(d, "SubtleOverlayBrush", Hex("#1AFFFFFF"));
+                        SetBrush(d, "SubtleOverlayBrush", Hex("#2D3036")); // 实灰，不再透明透壁纸
                         SetBrush(d, "StrokeBrush", Hex("#33363E"));
-                        SetBrush(d, "HoverHighlightBrush", Hex("#2DFFFFFF"));
+                        SetBrush(d, "HoverHighlightBrush", Hex("#3A4048")); // hover 稍亮灰
                     }
                     else
                     {
