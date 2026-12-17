@@ -610,17 +610,11 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <!-- 绿色圆角框：外层Border给边框，内层TextBox无边框(避免系统蓝框) -->
-                                    <Border Grid.Column="0" Height="38" Margin="0,0,8,0"
-                                            Background="#0A000000" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1.5" CornerRadius="8">
-                                        <TextBox x:Name="NameBox"
-                                                 Text="{Binding EditName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                                                 MaxLength="16" FontSize="14"
-                                                 Background="Transparent" BorderThickness="0"
-                                                 Foreground="{StaticResource TextPrimaryBrush}"
-                                                 CaretBrush="{StaticResource AccentBrush}" Padding="12,8"
-                                                 VerticalContentAlignment="Center" IsReadOnly="False" IsEnabled="True"/>
-                                    </Border>
+                                    <!-- 【2026-12-17】下划线输入框：底部灰线→聚焦绿线从中间扩张 -->
+                                    <ctrl:CraftTextBox Grid.Column="0" x:Name="NameBox"
+                                                       Text="{Binding EditName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                       Placeholder="输入账户名称"
+                                                       MaxLength="16" Height="38" Margin="0,0,8,0"/>
                                     <!-- 正版登录：输入框右边绿色按钮，滑到正版才显示 -->
                                     <!-- 正版登录：输入框右边绿色按钮（2026-12-05效果1+登录图标） -->
                                     <ctrl:CraftButton Grid.Column="1" Text="登录" Icon="&#xE7E8;" Tone="Primary" Command="{Binding LoginNowCommand}" Width="64" Height="38" Visibility="{Binding NeedMicrosoftLogin, Converter={StaticResource BoolToVis}}" />

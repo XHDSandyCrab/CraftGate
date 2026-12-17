@@ -6,6 +6,7 @@
         <ResourceDictionary>
             <helpers:CraftButtonTextConverter x:Key="CraftBtnTextConv"/>
             <helpers:NonEmptyStringToVisibilityConverter x:Key="GenericNonEmptyVis"/>
+            <helpers:EmptyTextToVisibilityConverter x:Key="EmptyTextVis"/>
         </ResourceDictionary>
     </ResourceDictionary.MergedDictionaries>
 
@@ -197,6 +198,67 @@
                             </ScrollViewer>
                         </Border>
                     </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        CraftTextBox 下划线输入框 —— 无封闭框，只有底部横线；聚焦时绿色从中间向两侧扩张。
+        用法：<ctrl:CraftTextBox Text="{Binding X, UpdateSourceTrigger=PropertyChanged}" Placeholder="提示" Width="240" Height="38"/>
+    -->
+    <Style TargetType="{x:Type ctrl:CraftTextBox}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Padding" Value="4,4"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ctrl:CraftTextBox}">
+                    <Grid Background="Transparent">
+                        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <!-- 输入区 -->
+                        <Grid Grid.Row="0">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                                          Background="Transparent" IsTabStop="False"/>
+                            <!-- 占位提示：文本为空时显示 -->
+                            <TextBlock x:Name="PlaceholderText" Text="{TemplateBinding Placeholder}"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="{TemplateBinding FontSize}"
+                                       Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
+                                       IsHitTestVisible="False"
+                                       Visibility="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource EmptyTextVis}}"/>
+                        </Grid>
+                        <!-- 底部横线：灰色底线 + 绿色高亮线(从中间扩张) -->
+                        <Grid Grid.Row="1" Height="2">
+                            <Border Background="#4AFFFFFF" Height="2" VerticalAlignment="Bottom"/>
+                            <Border x:Name="FocusLine" Background="{DynamicResource AccentBrush}" Height="2" VerticalAlignment="Bottom"
+                                    HorizontalAlignment="Stretch" RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform><ScaleTransform x:Name="FocusScale" ScaleX="0" ScaleY="1"/></Border.RenderTransform>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!-- 聚焦：绿线从中间向两侧扩张 -->
+                        <EventTrigger RoutedEvent="GotFocus">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="FocusScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.28">
+                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                        <EventTrigger RoutedEvent="LostFocus">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="FocusScale" Storyboard.TargetProperty="ScaleX" To="0" Duration="0:0:0.2"/>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
