@@ -96,7 +96,7 @@
         <!-- 版本组卡片模板（兼容/其他两块共用） -->
         <!-- 版本项：效果1悬浮描边+模糊+下载图标 -->
         <DataTemplate x:Key="VersionItemTemplate">
-            <Border Background="#0AFFFFFF" BorderThickness="2" CornerRadius="6" Margin="0,0,0,10" Padding="14,12" MinHeight="56" Cursor="Hand"
+            <Border Background="{DynamicResource ListItemBackgroundBrush}" BorderThickness="2" CornerRadius="6" Margin="0,0,0,10" Padding="14,12" MinHeight="56" Cursor="Hand"
                     ClipToBounds="True" MouseLeftButtonUp="VersionItem_MouseLeftButtonUp">
                 <Border.Style>
                     <Style TargetType="Border">

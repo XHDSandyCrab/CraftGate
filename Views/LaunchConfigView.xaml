@@ -283,7 +283,7 @@
         </Style>
         <!-- 生物群系列表项（DropDownSection 子项模板）：名称+ID，右侧勾选框 -->
         <DataTemplate x:Key="BiomeItemTemplate">
-            <Border Background="#0AFFFFFF" BorderThickness="2" CornerRadius="6" Margin="0,0,0,10" Padding="14,12" MinHeight="56" Cursor="Hand"
+            <Border Background="{DynamicResource ListItemBackgroundBrush}" BorderThickness="2" CornerRadius="6" Margin="0,0,0,10" Padding="14,12" MinHeight="56" Cursor="Hand"
                     ClipToBounds="True" MouseLeftButtonUp="BiomeItem_MouseLeftButtonUp">
                 <Border.Style>
                     <Style TargetType="Border">
@@ -530,7 +530,7 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <!-- 和模组下载版本项一模一样的卡片 -->
-                                            <Border Background="#0AFFFFFF" BorderThickness="2" CornerRadius="6" Margin="0,0,0,10" Padding="14,12" MinHeight="56" Cursor="Hand"
+                                            <Border Background="{DynamicResource ListItemBackgroundBrush}" BorderThickness="2" CornerRadius="6" Margin="0,0,0,10" Padding="14,12" MinHeight="56" Cursor="Hand"
                                                     ClipToBounds="True" MouseLeftButtonUp="DataPackCard_MouseLeftButtonUp">
                                                 <Border.Style>
                                                     <Style TargetType="Border">

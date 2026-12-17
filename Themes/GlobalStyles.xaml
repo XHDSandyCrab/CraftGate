@@ -37,6 +37,10 @@
     <SolidColorBrush x:Key="AccentBrush14" Color="#143DDC84"/>
     <SolidColorBrush x:Key="AccentBrush66" Color="#663DDC84"/>
     <SolidColorBrush x:Key="ProgressTrackBrush"    Color="#2B2E35"/>
+    <!-- 列表项底板：深色=淡白透明，浅色=淡主题色（跟半透明大卡片拉开层次） -->
+    <SolidColorBrush x:Key="ListItemBackgroundBrush" Color="#0AFFFFFF"/>
+    <!-- 子卡片底板（启动项/账户项）：深色=深灰，浅色=白混主题色 -->
+    <SolidColorBrush x:Key="CardItemBackgroundBrush" Color="#1E2025"/>
 
     <!-- ============ 圆角规范 ============ -->
     <CornerRadius x:Key="CardCornerRadius" TopLeft="8" TopRight="8" BottomRight="8" BottomLeft="8"/>

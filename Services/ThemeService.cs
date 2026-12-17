@@ -106,6 +106,8 @@ namespace CraftGate.Services
                         SetBrush(d, "TextMutedBrush", Hex("#6A6F77"));
                         SetBrush(d, "ProgressTrackBrush", Hex("#2B2E35"));
                         SetBrush(d, "OnAccentTextBrush", Hex("#0E2419"));
+                        SetBrush(d, "ListItemBackgroundBrush", Hex("#0AFFFFFF"));
+                        SetBrush(d, "CardItemBackgroundBrush", Hex("#1E2025"));
                     }
                     else
                     {
@@ -121,6 +123,12 @@ namespace CraftGate.Services
                         SetBrush(d, "TextMutedBrush", Hex("#8A919A"));
                         SetBrush(d, "ProgressTrackBrush", Hex("#E2E5E9"));
                         SetBrush(d, "OnAccentTextBrush", Colors.White);
+                        // 列表项底板：白混 12% 主题色（不透明），从半透明白大卡片里凸显
+                        SetBrush(d, "ListItemBackgroundBrush", Color.FromArgb(0xF2,
+                            Blend(0xFF, accent.R, 0.12), Blend(0xFF, accent.G, 0.12), Blend(0xFF, accent.B, 0.12)));
+                        // 子卡片（启动项/账户项）：白色混 10% 主题色
+                        SetBrush(d, "CardItemBackgroundBrush", Color.FromArgb(0xF5,
+                            Blend(0xFF, accent.R, 0.10), Blend(0xFF, accent.G, 0.10), Blend(0xFF, accent.B, 0.10)));
                     }
                 }
 

@@ -15,7 +15,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBox">
-                        <Border x:Name="B" Background="#141820" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10">
+                        <Border x:Name="B" Background="{DynamicResource CardItemBackgroundBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10">
                             <Grid>
                                 <ContentPresenter x:Name="ContentSite" Margin="12,0,28,0" VerticalAlignment="Center"
                                                   Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
@@ -174,7 +174,7 @@
                             <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#141820" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                                    <Border Background="{DynamicResource CardItemBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                                             CornerRadius="10" Padding="12,10" Margin="0,0,10,10">
                                         <Grid VerticalAlignment="Center">
                                             <Grid.ColumnDefinitions>
@@ -749,7 +749,7 @@
                                                                     <ColumnDefinition Width="44"/>
                                                                     <ColumnDefinition Width="*"/>
                                                                 </Grid.ColumnDefinitions>
-                                                                <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="#0AFFFFFF" CornerRadius="6,0,0,6">
+                                                                <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="{DynamicResource ListItemBackgroundBrush}" CornerRadius="6,0,0,6">
                                                                     <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
                                                                                Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                 </Border>
@@ -776,7 +776,7 @@
                                                                     <ColumnDefinition Width="44"/>
                                                                     <ColumnDefinition Width="*"/>
                                                                 </Grid.ColumnDefinitions>
-                                                                <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="#0AFFFFFF" CornerRadius="6,0,0,6">
+                                                                <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="{DynamicResource ListItemBackgroundBrush}" CornerRadius="6,0,0,6">
                                                                     <TextBlock Text="&#xE91C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
                                                                                Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                 </Border>
@@ -803,7 +803,7 @@
                                                                     <ColumnDefinition Width="44"/>
                                                                     <ColumnDefinition Width="*"/>
                                                                 </Grid.ColumnDefinitions>
-                                                                <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="#0AFFFFFF" CornerRadius="6,0,0,6">
+                                                                <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="{DynamicResource ListItemBackgroundBrush}" CornerRadius="6,0,0,6">
                                                                     <TextBlock Text="&#xE72E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
                                                                                Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                 </Border>
@@ -830,7 +830,7 @@
                                                                     <ColumnDefinition Width="44"/>
                                                                     <ColumnDefinition Width="*"/>
                                                                 </Grid.ColumnDefinitions>
-                                                                <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="#0AFFFFFF" CornerRadius="6,0,0,6">
+                                                                <Border Grid.Column="0" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0" Background="{DynamicResource ListItemBackgroundBrush}" CornerRadius="6,0,0,6">
                                                                     <TextBlock Text="&#xE769;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
                                                                                Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                 </Border>
@@ -1045,7 +1045,7 @@
                     <StackPanel>
                         <!-- 类型卡：效果2（绿描边发射）+ 勾选框 -->
                         <Border Height="56" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
-                                Background="#141820" Margin="0,0,0,10" Cursor="Hand"
+                                Background="{DynamicResource CardItemBackgroundBrush}" Margin="0,0,0,10" Cursor="Hand"
                                 helpers:BorderTraceBehavior.Enabled="True"
                                 MouseLeftButtonUp="TypeCommand_MouseLeftButtonUp">
                             <Border.Style>
@@ -1075,7 +1075,7 @@
                             </Grid>
                         </Border>
                         <Border Height="56" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent"
-                                Background="#141820" Cursor="Hand"
+                                Background="{DynamicResource CardItemBackgroundBrush}" Cursor="Hand"
                                 helpers:BorderTraceBehavior.Enabled="True"
                                 MouseLeftButtonUp="TypeWorld_MouseLeftButtonUp">
                             <Border.Style>
@@ -1183,21 +1183,15 @@
 
         <!-- 【2026-12-17】主题重启提示弹窗 -->
         <Grid Background="#B3000000" Visibility="{Binding IsThemeRestartNoticeVisible, Converter={StaticResource BoolToVis}}" Panel.ZIndex="200">
-            <Border Width="400" Padding="28" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="16"
+            <Border Width="400" Padding="28" Background="{DynamicResource ListItemBackgroundBrush}" CornerRadius="16"
                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                     VerticalAlignment="Center" HorizontalAlignment="Center">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="30" ShadowDepth="6" Opacity="0.5" Color="Black"/>
                 </Border.Effect>
                 <StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                        <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentBrush20}" Margin="0,0,12,0">
-                            <TextBlock Text="&#xE7E4;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
-                                       Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <TextBlock Text="主题已更改" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
-                                   VerticalAlignment="Center"/>
-                    </StackPanel>
+                    <TextBlock Text="主题已更改" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
+                               Margin="0,0,0,16"/>
                     <TextBlock FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="22" Margin="0,0,0,24">
                         <Run Text="部分界面（如导航图标）需重启程序才完全生效。点击"/>
                         <Run Text="立即重启" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold"/>

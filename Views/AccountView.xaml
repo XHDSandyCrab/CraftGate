@@ -108,7 +108,7 @@
 
         <!-- 账户列表项 -->
         <Style x:Key="AccountCard" TargetType="Border">
-            <Setter Property="Background" Value="#24272D"/>
+            <Setter Property="Background" Value="{DynamicResource CardItemBackgroundBrush}"/>
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="#33363E"/>
@@ -116,7 +116,7 @@
             <Setter Property="Margin" Value="0,0,0,10"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#2E323A"/>
+                    <Setter Property="Background" Value="{DynamicResource CardItemBackgroundBrush}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -383,7 +383,7 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- 正版登录方块 -->
-                        <Border Grid.Column="0" Background="#24272D" CornerRadius="12" BorderThickness="2" BorderBrush="#33363E" Padding="20">
+                        <Border Grid.Column="0" Background="{DynamicResource CardItemBackgroundBrush}" CornerRadius="12" BorderThickness="2" BorderBrush="#33363E" Padding="20">
                             <StackPanel HorizontalAlignment="Center">
                                 <Border Width="80" Height="80" CornerRadius="12" Background="#1E2025" HorizontalAlignment="Center">
                                     <Image Source="pack://application:,,,/CraftGate;component/Assets/microsoft_logo.png" Width="56" Height="56"/>
@@ -397,7 +397,7 @@
                         </Border>
 
                         <!-- 离线登录方块 -->
-                        <Border Grid.Column="2" Background="#24272D" CornerRadius="12" BorderThickness="2" BorderBrush="#33363E" Padding="20">
+                        <Border Grid.Column="2" Background="{DynamicResource CardItemBackgroundBrush}" CornerRadius="12" BorderThickness="2" BorderBrush="#33363E" Padding="20">
                             <StackPanel HorizontalAlignment="Center">
                                 <Border Width="80" Height="80" CornerRadius="12" Background="#1E2025" HorizontalAlignment="Center">
                                     <Image Source="pack://application:,,,/CraftGate;component/Assets/steve_head.png" Width="72" Height="72"/>

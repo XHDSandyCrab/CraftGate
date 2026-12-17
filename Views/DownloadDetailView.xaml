@@ -279,7 +279,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <!-- 效果1：描边慢慢浮现 + 内容高斯模糊 + 下载图标居中平滑出现 -->
-                                    <Border Background="#0AFFFFFF" CornerRadius="8" Margin="0,0,0,8"
+                                    <Border Background="{DynamicResource ListItemBackgroundBrush}" CornerRadius="8" Margin="0,0,0,8"
                                             BorderThickness="2" ClipToBounds="True">
                                         <Border.Style>
                                             <Style TargetType="Border">

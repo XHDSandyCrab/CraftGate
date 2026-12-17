@@ -915,7 +915,7 @@
 
                             <!-- 内置鞘翅：暂无内置，用户可上传自定义（上传功能后续实现） -->
                             <StackPanel Visibility="{Binding IsBuiltinElytraTab, Converter={StaticResource BoolToVis}}">
-                                <Border Background="#0AFFFFFF" CornerRadius="8" Padding="24" HorizontalAlignment="Center">
+                                <Border Background="{DynamicResource ListItemBackgroundBrush}" CornerRadius="8" Padding="24" HorizontalAlignment="Center">
                                     <StackPanel>
                                         <TextBlock Text="暂无内置鞘翅" FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}"
                                                    HorizontalAlignment="Center"/>

@@ -110,7 +110,7 @@
                         </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#0AFFFFFF" BorderThickness="2"
+                                <Border Background="{DynamicResource ListItemBackgroundBrush}" BorderThickness="2"
                                         CornerRadius="6" Height="64" Margin="0,0,0,8" Cursor="Hand"
                                         ClipToBounds="True" MouseLeftButtonUp="Card_MouseLeftButtonUp">
                                     <Border.Style>
