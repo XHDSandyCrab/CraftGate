@@ -64,9 +64,11 @@
         <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}"/>
     </Style>
 
-    <!-- 保留黑地板的卡片（启动页/账户页/游戏下载页用）：不透明深灰 -->
+    <!-- 保留黑地板的卡片专用画刷（不被图片模式透明度逻辑改动） -->
+    <SolidColorBrush x:Key="SolidCardBrush" Color="#1E2025"/>
+    <!-- 保留黑地板的卡片（启动页/账户页/创建实例页用）：不透明深灰 -->
     <Style x:Key="CardStyleSolid" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SolidCardBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}"/>

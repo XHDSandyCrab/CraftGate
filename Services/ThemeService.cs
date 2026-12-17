@@ -99,6 +99,7 @@ namespace CraftGate.Services
                     {
                         SetBrush(d, "WindowBackgroundBrush", Hex("#15161A"));
                         SetBrush(d, "CardBackgroundBrush", Hex("#1E2025"));
+                        SetBrush(d, "SolidCardBrush", Hex("#1E2025")); // 主卡片专用，不受图片模式透明度影响
                         SetBrush(d, "CardBorderBrush", Hex("#2A2D34"));
                         SetBrush(d, "HoverOverlayBrush", Hex("#14FFFFFF"));
                         SetBrush(d, "TextPrimaryBrush", Hex("#F2F3F5"));
@@ -120,6 +121,7 @@ namespace CraftGate.Services
                         // 卡片底板：半透明白 + 一点点主题色（透出虚化壁纸，又和主题呼应）
                         SetBrush(d, "CardBackgroundBrush", Color.FromArgb(0xE6,
                             Blend(0xFF, accent.R, 0.08), Blend(0xFF, accent.G, 0.08), Blend(0xFF, accent.B, 0.08)));
+                        SetBrush(d, "SolidCardBrush", Hex("#1E2025"));
                         SetBrush(d, "CardBorderBrush", Color.FromArgb(0xB3,
                             Blend(0xFF, accent.R, 0.25), Blend(0xFF, accent.G, 0.25), Blend(0xFF, accent.B, 0.25)));
                         SetBrush(d, "HoverOverlayBrush", Hex("#14000000"));
