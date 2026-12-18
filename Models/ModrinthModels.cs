@@ -40,20 +40,34 @@ namespace CraftGate.Models
         [JsonProperty("author")] public string Author { get; set; }
         [JsonProperty("project_type")] public string ProjectType { get; set; }
 
-        // 搜索结果自带的兼容性信息（Modrinth search hit 返回）
-        [JsonProperty("game_versions")] public List<string> GameVersions { get; set; }
-        [JsonProperty("loaders")] public List<string> Loaders { get; set; }
+        // 搜索结果兼容性信息：search hit 字段是 versions/categories，版本详情 API 才用 game_versions/loaders
+        [JsonProperty("versions")] public List<string> GameVersions { get; set; }
+        [JsonProperty("categories")] public List<string> Loaders { get; set; }
 
         // ===== 卡片信息栏展示用（平铺在作者栏下方，前面配图标） =====
+        // search 的 categories 混了加载器和分类（如 fabric, library），只筛出加载器名
+        private static readonly string[] KnownLoaders = { "fabric", "forge", "neoforge", "quilt", "bukkit", "sponge", "velocity", "bungeecord", "paper", "purpur" };
         [JsonIgnore]
-        public string LoadersText => Loaders == null || Loaders.Count == 0 ? "" : string.Join(", ", Loaders);
+        public string LoadersText
+        {
+            get
+            {
+                if (Loaders == null || Loaders.Count == 0) return "";
+                // 若全是已知加载器（版本详情的 loaders 字段），直接用；否则从 categories 里筛
+                var ls = Loaders.Where(c => KnownLoaders.Contains(c, System.StringComparer.OrdinalIgnoreCase)).ToList();
+                return ls.Count == 0 ? "" : string.Join(", ", ls);
+            }
+        }
         [JsonIgnore]
         public string VersionRangeText
         {
             get
             {
                 if (GameVersions == null || GameVersions.Count == 0) return "";
-                var ordered = GameVersions.OrderBy(v => v, System.StringComparer.OrdinalIgnoreCase).ToList();
+                // 只取正式版号（x.y / x.y.z / 26.x），去掉 snapshot/pre/rc 等，避免范围显示成乱码
+                var stable = GameVersions.Where(v => !v.Contains("-") && !v.Contains("w")).ToList();
+                if (stable.Count == 0) stable = GameVersions;
+                var ordered = stable.OrderBy(v => v, System.StringComparer.OrdinalIgnoreCase).ToList();
                 return ordered.Count == 1 ? ordered[0] : $"{ordered[0]} - {ordered[ordered.Count - 1]}";
             }
         }
