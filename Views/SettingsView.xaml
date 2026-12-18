@@ -279,49 +279,7 @@
                             <TextBlock Text="使用国内镜像加速" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                             <TextBlock Text="下载游戏和资源时使用 BMCLAPI 镜像" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
-                        <CheckBox Grid.Column="1" IsChecked="{Binding UseMirror}" VerticalAlignment="Center">
-                            <CheckBox.Template>
-                                <ControlTemplate TargetType="CheckBox">
-                                    <Border x:Name="Track" Width="48" Height="26" CornerRadius="13">
-                                        <Border.Background>
-                                            <SolidColorBrush Color="#2A2D34"/>
-                                        </Border.Background>
-                                        <Border x:Name="Thumb" Width="22" Height="22" Background="White" CornerRadius="11" HorizontalAlignment="Left" Margin="2,0,0,0" RenderTransformOrigin="0.5,0.5">
-                                            <Border.RenderTransform>
-                                                <TranslateTransform X="0"/>
-                                            </Border.RenderTransform>
-                                        </Border>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsChecked" Value="True">
-                                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                            <Trigger.EnterActions>
-                                                <BeginStoryboard>
-                                                    <Storyboard>
-                                                        <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="22" Duration="0:0:0.2">
-                                                            <DoubleAnimation.EasingFunction>
-                                                                <CubicEase EasingMode="EaseOut"/>
-                                                            </DoubleAnimation.EasingFunction>
-                                                        </DoubleAnimation>
-                                                    </Storyboard>
-                                                </BeginStoryboard>
-                                            </Trigger.EnterActions>
-                                            <Trigger.ExitActions>
-                                                <BeginStoryboard>
-                                                    <Storyboard>
-                                                        <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.2">
-                                                            <DoubleAnimation.EasingFunction>
-                                                                <CubicEase EasingMode="EaseOut"/>
-                                                            </DoubleAnimation.EasingFunction>
-                                                        </DoubleAnimation>
-                                                    </Storyboard>
-                                                </BeginStoryboard>
-                                            </Trigger.ExitActions>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </CheckBox.Template>
-                        </CheckBox>
+                        <CheckBox Grid.Column="1" IsChecked="{Binding UseMirror}" VerticalAlignment="Center" Style="{StaticResource ToggleSwitchStyle}"/>
                     </Grid>
                     <!-- 5. 最大内存分配 -->
                     <Grid Margin="0,0,0,32">
@@ -369,49 +327,7 @@
                             <TextBlock Text="版本隔离" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                             <TextBlock Text="将存档、模组和配置文件独立保存在各自版本目录下" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
-                        <CheckBox Grid.Column="1" IsChecked="{Binding EnableVersionIsolation}" VerticalAlignment="Center">
-                            <CheckBox.Template>
-                                <ControlTemplate TargetType="CheckBox">
-                                    <Border x:Name="Track" Width="48" Height="26" CornerRadius="13">
-                                        <Border.Background>
-                                            <SolidColorBrush Color="#2A2D34"/>
-                                        </Border.Background>
-                                        <Border x:Name="Thumb" Width="22" Height="22" Background="White" CornerRadius="11" HorizontalAlignment="Left" Margin="2,0,0,0" RenderTransformOrigin="0.5,0.5">
-                                            <Border.RenderTransform>
-                                                <TranslateTransform X="0"/>
-                                            </Border.RenderTransform>
-                                        </Border>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsChecked" Value="True">
-                                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                            <Trigger.EnterActions>
-                                                <BeginStoryboard>
-                                                    <Storyboard>
-                                                        <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="22" Duration="0:0:0.2">
-                                                            <DoubleAnimation.EasingFunction>
-                                                                <CubicEase EasingMode="EaseOut"/>
-                                                            </DoubleAnimation.EasingFunction>
-                                                        </DoubleAnimation>
-                                                    </Storyboard>
-                                                </BeginStoryboard>
-                                            </Trigger.EnterActions>
-                                            <Trigger.ExitActions>
-                                                <BeginStoryboard>
-                                                    <Storyboard>
-                                                        <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.2">
-                                                            <DoubleAnimation.EasingFunction>
-                                                                <CubicEase EasingMode="EaseOut"/>
-                                                            </DoubleAnimation.EasingFunction>
-                                                        </DoubleAnimation>
-                                                    </Storyboard>
-                                                </BeginStoryboard>
-                                            </Trigger.ExitActions>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </CheckBox.Template>
-                        </CheckBox>
+                        <CheckBox Grid.Column="1" IsChecked="{Binding EnableVersionIsolation}" VerticalAlignment="Center" Style="{StaticResource ToggleSwitchStyle}"/>
                     </Grid>
                     <!-- 2.6 缓存自动更新（左侧说明 + 右侧"立即更新"按钮 + 卡片式上拉菜单） -->
                     <Grid Margin="0,0,0,8">
