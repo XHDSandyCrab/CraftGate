@@ -150,8 +150,8 @@
     </UserControl.Resources>
 
     <!-- 设置页主内容（配置页打开时由上层不透明背板遮住，不用Collapsed避免内容"消失"） -->
-    <Grid Margin="40">
-        <Border Style="{StaticResource CardStyle}" Padding="32">
+    <Grid Margin="20">
+        <Border Style="{StaticResource CardStyle}" Padding="0">
             <!-- 👇 加上 ScrollViewer -->
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <!-- 👇 使用 StackPanel 垂直排列，绝对不会重叠 -->

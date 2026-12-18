@@ -291,8 +291,8 @@
     </UserControl.Resources>
 
     <!-- 独立一页：像账户编辑页那样，整页替换设置页，不重叠 -->
-    <Grid Margin="40">
-        <Border Style="{StaticResource CardStyle}" Padding="32">
+    <Grid Margin="20">
+        <Border Style="{StaticResource CardStyle}" Padding="0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>

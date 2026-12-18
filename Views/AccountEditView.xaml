@@ -543,8 +543,8 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <Grid Margin="40">
-        <Border Style="{StaticResource CardStyle}" Padding="32">
+    <Grid Margin="20">
+        <Border Style="{StaticResource CardStyle}" Padding="0">
             <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" ScrollChanged="PageScroll_ScrollChanged">
                 <StackPanel>
                     <!-- 顶部：返回箭头 + 标题 -->

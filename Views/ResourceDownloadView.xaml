@@ -206,8 +206,8 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Margin="40">
-        <Border Style="{StaticResource CardStyle}" Padding="24" ClipToBounds="True">
+    <Grid Margin="20">
+        <Border Style="{StaticResource CardStyle}" Padding="0" ClipToBounds="True">
             <Grid>
                 <!-- ==================== 主搜索界面 ==================== -->
                 <Grid x:Name="MainSearchGrid">
