@@ -478,11 +478,12 @@
                     </Grid.RowDefinitions>
 
 
-                    <Grid Grid.Row="0" Margin="0,0,0,20">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="1" CornerRadius="8" Padding="24" Margin="0,0,0,16">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
@@ -519,10 +520,14 @@
                                          Command="{Binding VersionFilterCommand}" CommandParameter="1.21" Margin="0,0,8,0"/>
                             <RadioButton Content="1.20" Style="{StaticResource CategoryTabStyle}"
                                          Command="{Binding VersionFilterCommand}" CommandParameter="1.20"/>
-                        </StackPanel>
-                    </Grid>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
 
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <!-- 下半块底板：版本列表 -->
+                    <Border Grid.Row="1" Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0">
+                        <Grid>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
                             <!-- 兼容版本为空时的提示 -->
                             <StackPanel>
@@ -573,22 +578,24 @@
                         </StackPanel>
                     </ScrollViewer>
 
-                    <!-- 版本列表上下虚化 -->
-                    <Border Grid.Row="1" Height="48" VerticalAlignment="Top" IsHitTestVisible="False" Panel.ZIndex="2">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#1E2025" Offset="0"/>
-                                <GradientStop Color="#001E2025" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
-                    <Border Grid.Row="1" Height="48" VerticalAlignment="Bottom" IsHitTestVisible="False" Panel.ZIndex="2">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#001E2025" Offset="0"/>
-                                <GradientStop Color="#1E2025" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
+                        <!-- 版本列表上下虚化 -->
+                        <Border Height="48" VerticalAlignment="Top" IsHitTestVisible="False" Panel.ZIndex="2">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#1E2025" Offset="0"/>
+                                    <GradientStop Color="#001E2025" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Border Height="48" VerticalAlignment="Bottom" IsHitTestVisible="False" Panel.ZIndex="2">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#001E2025" Offset="0"/>
+                                    <GradientStop Color="#1E2025" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        </Grid>
                     </Border>
                 </Grid>
 
