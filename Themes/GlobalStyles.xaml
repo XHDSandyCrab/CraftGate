@@ -18,7 +18,7 @@
     <helpers:IconKeyConverter x:Key="CardIconKeyConv"/>
 
     <!-- ============ 调色板 ============ -->
-    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#15161A"/>
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#1E2025"/>
     <SolidColorBrush x:Key="CardBackgroundBrush"   Color="#1E2025"/>
     <SolidColorBrush x:Key="CardBorderBrush"       Color="#2A2D34"/>
     <SolidColorBrush x:Key="HoverOverlayBrush"     Color="#14FFFFFF"/>
@@ -36,21 +36,21 @@
     <SolidColorBrush x:Key="AccentBrush1F" Color="#1F3DDC84"/>
     <SolidColorBrush x:Key="AccentBrush14" Color="#143DDC84"/>
     <SolidColorBrush x:Key="AccentBrush66" Color="#663DDC84"/>
-    <SolidColorBrush x:Key="ProgressTrackBrush"    Color="#2B2E35"/>
+    <SolidColorBrush x:Key="ProgressTrackBrush"    Color="#1E2025"/>
     <!-- 列表项底板：深色=淡白透明，浅色=淡主题色（跟半透明大卡片拉开层次） -->
-    <SolidColorBrush x:Key="ListItemBackgroundBrush" Color="#2D3036"/>
+    <SolidColorBrush x:Key="ListItemBackgroundBrush" Color="#1E2025"/>
     <!-- 子卡片底板（启动项/账户项）：深色=深灰，浅色=白混主题色 -->
     <SolidColorBrush x:Key="CardItemBackgroundBrush" Color="#1E2025"/>
     <!-- 通用控件底板（弹窗/下拉/按钮/小卡片）：深色=深灰，浅色=半透明白 -->
-    <SolidColorBrush x:Key="SurfaceBrush" Color="#1E222A"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#1E2025"/>
     <!-- 次级叠加层（内嵌块/标签）：深色=半透明白，浅色=淡主题灰 -->
-    <SolidColorBrush x:Key="SubtleOverlayBrush" Color="#2D3036"/>
+    <SolidColorBrush x:Key="SubtleOverlayBrush" Color="#1E2025"/>
     <!-- 图标底板专用：比列表项稍亮的浅灰块，让图标区域有区分 -->
-    <SolidColorBrush x:Key="IconTileBrush" Color="#454B54"/>
-    <!-- 控件边框：深色=#33363E，浅色=淡主题边框 -->
-    <SolidColorBrush x:Key="StrokeBrush" Color="#33363E"/>
+    <SolidColorBrush x:Key="IconTileBrush" Color="#1E2025"/>
+    <!-- 控件边框：深色=#2A2D34，浅色=淡主题边框 -->
+    <SolidColorBrush x:Key="StrokeBrush" Color="#2A2D34"/>
     <!-- 悬浮高亮：深色=半透明白，浅色=淡主题色 -->
-    <SolidColorBrush x:Key="HoverHighlightBrush" Color="#3A4048"/>
+    <SolidColorBrush x:Key="HoverHighlightBrush" Color="#1E2025"/>
 
     <!-- ============ 圆角规范 ============ -->
     <CornerRadius x:Key="CardCornerRadius" TopLeft="8" TopRight="8" BottomRight="8" BottomLeft="8"/>
@@ -335,7 +335,7 @@
 
     <!-- ============ 深色输入框样式 ============ -->
     <Style x:Key="DarkTextBoxStyle" TargetType="TextBox">
-        <Setter Property="Background" Value="#2D3036"/>
+        <Setter Property="Background" Value="#1E2025"/>
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -363,7 +363,7 @@
 
     <!-- ============ 圆角绿色框 TextBox（实例名称等，可全局复用） ============ -->
     <Style x:Key="AccentTextBoxStyle" TargetType="TextBox">
-        <Setter Property="Background" Value="#2D3036"/>
+        <Setter Property="Background" Value="#1E2025"/>
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="BorderThickness" Value="2"/>

@@ -97,7 +97,7 @@ namespace CraftGate.Services
                 {
                     if (isDark)
                     {
-                        SetBrush(d, "WindowBackgroundBrush", Hex("#15161A"));
+                        SetBrush(d, "WindowBackgroundBrush", Hex("#1E2025"));
                         SetBrush(d, "CardBackgroundBrush", Hex("#1E2025"));
                         SetBrush(d, "SolidCardBrush", Hex("#1E2025")); // 主卡片专用，不受图片模式透明度影响
                         SetBrush(d, "CardBorderBrush", Hex("#2A2D34"));
@@ -105,16 +105,16 @@ namespace CraftGate.Services
                         SetBrush(d, "TextPrimaryBrush", Hex("#F2F3F5"));
                         SetBrush(d, "TextSecondaryBrush", Hex("#9BA1A8"));
                         SetBrush(d, "TextMutedBrush", Hex("#6A6F77"));
-                        SetBrush(d, "ProgressTrackBrush", Hex("#2B2E35"));
+                        SetBrush(d, "ProgressTrackBrush", Hex("#1E2025"));
                         SetBrush(d, "OnAccentTextBrush", Hex("#0E2419"));
-                        SetBrush(d, "ListItemBackgroundBrush", Hex("#2D3036"));
+                        SetBrush(d, "ListItemBackgroundBrush", Hex("#1E2025"));
                         SetBrush(d, "CardItemBackgroundBrush", Hex("#1E2025"));
                         // 通用控件底板/叠加/边框（深色原值）
-                        SetBrush(d, "SurfaceBrush", Hex("#1E222A"));
-                        SetBrush(d, "SubtleOverlayBrush", Hex("#2D3036")); // 实灰，不再透明透壁纸
-                        SetBrush(d, "IconTileBrush", Hex("#454B54")); // 图标底板浅灰块
-                        SetBrush(d, "StrokeBrush", Hex("#33363E"));
-                        SetBrush(d, "HoverHighlightBrush", Hex("#3A4048")); // hover 稍亮灰
+                        SetBrush(d, "SurfaceBrush", Hex("#1E2025"));
+                        SetBrush(d, "SubtleOverlayBrush", Hex("#1E2025")); // 统一灰底
+                        SetBrush(d, "IconTileBrush", Hex("#1E2025")); // 统一灰底
+                        SetBrush(d, "StrokeBrush", Hex("#2A2D34"));
+                        SetBrush(d, "HoverHighlightBrush", Hex("#1E2025")); // 统一灰底
                     }
                     else
                     {
