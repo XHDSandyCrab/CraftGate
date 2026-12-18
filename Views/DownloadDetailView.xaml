@@ -132,7 +132,7 @@
             </Grid.RowDefinitions>
 
             <!-- 顶部 Header（版本页打开时隐藏，避免标题重影）-->
-            <Border Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="1" CornerRadius="8" Padding="24" Margin="0,0,0,20"
+            <Border Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="24" Margin="0,0,0,20"
                     Visibility="{Binding IsVersionPageOpen, Converter={StaticResource InvBool}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -171,7 +171,7 @@
 
                     <StackPanel Visibility="{Binding IsLoading, Converter={StaticResource InvBool}}">
                         <!-- ===== 1. 基本信息 ===== -->
-                        <Border Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="1" CornerRadius="8" Padding="22" Margin="0,0,0,20">
+                        <Border Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="22" Margin="0,0,0,20">
                             <StackPanel>
                                 <TextBlock Text="基本信息" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4"/>
                                 <TextBlock Text="选择实例图标与名称" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,14"/>
@@ -218,7 +218,7 @@
                         </Border>
 
                         <!-- ===== 2. 模组加载器 ===== -->
-                        <Border Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="1" CornerRadius="8" Padding="22" Margin="0,0,0,20">
+                        <Border Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="22" Margin="0,0,0,20">
                             <StackPanel>
                                 <TextBlock Text="模组加载器" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4"/>
                                 <TextBlock Text="选择一个加载器（安装附带模块必须先选加载器）" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,14"/>
@@ -227,7 +227,7 @@
                         </Border>
 
                         <!-- ===== 3. 附带模块 ===== -->
-                        <Border Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="1" CornerRadius="8" Padding="22" Margin="0,0,0,20">
+                        <Border Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="22" Margin="0,0,0,20">
                             <StackPanel>
                                 <TextBlock Text="附带模块" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4"/>
                                 <TextBlock Text="勾选后随实例一起安装（钠/虹膜/光影、小地图、模组菜单）" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,14"/>
@@ -254,7 +254,7 @@
         </Border>
 
             <!-- ===== 版本选择：独立整页（CardStyle 背板，像设置页那样）===== -->
-            <Border Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="1" CornerRadius="8" Padding="32" Margin="40"
+            <Border Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="32" Margin="40"
                     Visibility="{Binding IsVersionPageOpen, Converter={StaticResource BoolToVis}}">
                 <Grid>
                     <Grid.RowDefinitions>

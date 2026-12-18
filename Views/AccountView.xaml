@@ -273,7 +273,7 @@
         </Border>
 
         <!-- ============ 右侧：当前账户详情 + 皮肤预览 ============ -->
-        <Border Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="1" CornerRadius="8" Grid.Column="1">
+        <Border Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Grid.Column="1">
             <Grid Margin="24">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>

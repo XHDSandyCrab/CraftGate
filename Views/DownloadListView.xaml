@@ -40,7 +40,7 @@
             </Grid.RowDefinitions>
 
             <!-- 上半块：标题 + 分类按钮 -->
-            <Border Grid.Row="0" Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="1" CornerRadius="8" Padding="24" Margin="0,0,0,16">
+            <Border Grid.Row="0" Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="24" Margin="0,0,0,16">
                 <StackPanel>
                     <!-- 标题区 -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
@@ -63,7 +63,7 @@
             </Border>
 
             <!-- 下半块：版本列表 -->
-            <Border Grid.Row="1" Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0">
+            <Border Grid.Row="1" Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0">
                 <Grid>
                     <!-- Loading -->
                     <TextBlock Text="正在获取版本列表..." Foreground="{DynamicResource TextSecondaryBrush}"
