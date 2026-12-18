@@ -119,10 +119,13 @@ namespace CraftGate.Services
                     else
                     {
                         // 【2026-12-18 简化版浅色模式】填充全白、边框保持深灰、文字变深
-                        SetBrush(d, "WindowBackgroundBrush", Hex("#F5F6F8"));
+                        // 窗口背景：白色混一点主题色（浅主题色+白）
+                        SetBrush(d, "WindowBackgroundBrush", Color.FromArgb(0xFF,
+                            Blend(0xFA, accent.R, 0.05), Blend(0xFA, accent.G, 0.05), Blend(0xFA, accent.B, 0.05)));
                         SetBrush(d, "CardBackgroundBrush", Hex("#FFFFFF"));
                         SetBrush(d, "SolidCardBrush", Hex("#FFFFFF"));
-                        SetBrush(d, "CardBorderBrush", Hex("#2A2D34")); // 边框不动
+                        SetBrush(d, "CardBorderBrush", Color.FromArgb(0xFF,
+                            Blend(0xE8, accent.R, 0.18), Blend(0xE8, accent.G, 0.18), Blend(0xE8, accent.B, 0.18))); // 浅色：淡主题色边框
                         SetBrush(d, "HoverOverlayBrush", Hex("#14000000"));
                         SetBrush(d, "TextPrimaryBrush", Hex("#1A1D21"));
                         SetBrush(d, "TextSecondaryBrush", Hex("#5A616A"));
@@ -134,7 +137,8 @@ namespace CraftGate.Services
                         SetBrush(d, "SurfaceBrush", Hex("#FFFFFF"));
                         SetBrush(d, "SubtleOverlayBrush", Hex("#FFFFFF"));
                         SetBrush(d, "IconTileBrush", Hex("#E8EAED"));
-                        SetBrush(d, "StrokeBrush", Hex("#2A2D34")); // 边框不动
+                        SetBrush(d, "StrokeBrush", Color.FromArgb(0xFF,
+                            Blend(0xE8, accent.R, 0.18), Blend(0xE8, accent.G, 0.18), Blend(0xE8, accent.B, 0.18))); // 浅色：淡主题色边框
                         SetBrush(d, "HoverHighlightBrush", Hex("#F0F1F3"));
                     }
                 }

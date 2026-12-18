@@ -250,16 +250,24 @@ namespace CraftGate
             else
                 LeftNavBorder.Background = translucent
                     ? Brushes.Transparent
-                    : new SolidColorBrush(light ? Color.FromRgb(0xF5, 0xF6, 0xF8) : Color.FromRgb(0x1A, 0x1C, 0x21));
+                    : (Application.Current?.Resources.Contains("WindowBackgroundBrush") == true
+                        ? Application.Current.Resources["WindowBackgroundBrush"] as Brush
+                        : new SolidColorBrush(light ? Color.FromRgb(0xF5, 0xF6, 0xF8) : Color.FromRgb(0x1E, 0x20, 0x25)));
 
             // 主内容区：浅色模式不用暗遮罩，只虚化；深色模式维持原逻辑
             RightContentBorder.Background = light
-                ? (imageMode ? new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF)) : Brushes.Transparent)
+                ? (imageMode
+                    ? new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF))
+                    : (Application.Current?.Resources.Contains("WindowBackgroundBrush") == true
+                        ? Application.Current.Resources["WindowBackgroundBrush"] as Brush
+                        : new SolidColorBrush(Color.FromRgb(0xF5, 0xF6, 0xF8)))) // 浅色原始模式：浅色背景，不透明露出系统黑
                 : imageMode
-                    ? new SolidColorBrush(Color.FromArgb(0xC4, 0x15, 0x16, 0x1A)) // 图片模式 ~77%
+                    ? new SolidColorBrush(Color.FromArgb(0xC4, 0x1E, 0x20, 0x25))
                     : translucent
                         ? Brushes.Transparent
-                        : new SolidColorBrush(Color.FromArgb(0xFF, 0x15, 0x16, 0x1A));
+                        : (Application.Current?.Resources.Contains("WindowBackgroundBrush") == true
+                            ? Application.Current.Resources["WindowBackgroundBrush"] as Brush
+                            : new SolidColorBrush(Color.FromRgb(0x1E, 0x20, 0x25)));
 
             // 【2026-12-05】只有导航栏是毛玻璃，其它区域（卡片/主内容）保持原来的样子。
             // 若之前调用过ApplyCardTransparency改过资源，这里恢复原画刷，避免残留半透明。
