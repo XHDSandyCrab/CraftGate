@@ -52,6 +52,16 @@
     <!-- 悬浮高亮：深色=半透明白，浅色=淡主题色 -->
     <SolidColorBrush x:Key="HoverHighlightBrush" Color="#1E2025"/>
 
+    <!-- 【2026-12-18】滚动上下虚化：渐变端点由 ThemeService 按卡片底色同步（深色#1E2025 / 浅色#FFFFFF） -->
+    <LinearGradientBrush x:Key="FadeTopBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#1E2025" Offset="0"/>
+        <GradientStop Color="#001E2025" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FadeBottomBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#001E2025" Offset="0"/>
+        <GradientStop Color="#1E2025" Offset="1"/>
+    </LinearGradientBrush>
+
     <!-- ============ 圆角规范 ============ -->
     <CornerRadius x:Key="CardCornerRadius" TopLeft="8" TopRight="8" BottomRight="8" BottomLeft="8"/>
     <CornerRadius x:Key="ControlCornerRadius" TopLeft="8" TopRight="8" BottomRight="8" BottomLeft="8"/>
@@ -327,6 +337,49 @@
                                 <Thumb Style="{StaticResource ModernScrollBarThumb}"/>
                             </Track.Thumb>
                         </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 【2026-12-18】通用滚动虚化 ScrollViewer：内容顶部/底部渐隐，滚动条单独一列不被盖住 -->
+    <Style x:Key="FadeScrollViewerStyle" TargetType="ScrollViewer">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <Grid x:Name="RootGrid" Background="{TemplateBinding Background}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                                Grid.Row="0" Grid.Column="0"
+                                                CanContentScroll="{TemplateBinding CanContentScroll}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                Content="{TemplateBinding Content}"
+                                                Margin="{TemplateBinding Padding}"/>
+                        <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Row="0" Grid.Column="1"
+                                   Minimum="0" Maximum="{TemplateBinding ScrollableHeight}"
+                                   ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+                                   Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Grid.Column="0"
+                                   Orientation="Horizontal" Minimum="0" Maximum="{TemplateBinding ScrollableWidth}"
+                                   ViewportSize="{TemplateBinding ViewportWidth}"
+                                   Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
+                                   Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        <!-- 上下渐隐遮罩：只盖内容列(Column 0)，不盖滚动条；不拦截鼠标 -->
+                        <Border Grid.Row="0" Grid.Column="0" Height="28" VerticalAlignment="Top"
+                                IsHitTestVisible="False" Panel.ZIndex="2" Background="{DynamicResource FadeTopBrush}"/>
+                        <Border Grid.Row="0" Grid.Column="0" Height="28" VerticalAlignment="Bottom"
+                                IsHitTestVisible="False" Panel.ZIndex="2" Background="{DynamicResource FadeBottomBrush}"/>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

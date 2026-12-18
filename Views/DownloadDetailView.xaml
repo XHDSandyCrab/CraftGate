@@ -161,7 +161,7 @@
             </Border>
 
             <!-- 向导内容 -->
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+            <ScrollViewer Grid.Row="1" Style="{StaticResource FadeScrollViewerStyle}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                           Visibility="{Binding IsVersionPageOpen, Converter={StaticResource InvBool}}">
                 <StackPanel>
                     <!-- 加载中 -->
@@ -274,7 +274,7 @@
                         <TextBlock Text="{Binding VersionPageTitle}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
                                    VerticalAlignment="Center" Margin="14,0,0,0"/>
                     </StackPanel>
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer Grid.Row="1" Style="{StaticResource FadeScrollViewerStyle}" VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding VersionPageItems}" PreviewMouseLeftButtonUp="VersionList_PreviewMouseLeftButtonUp">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>

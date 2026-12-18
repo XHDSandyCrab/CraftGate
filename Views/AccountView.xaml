@@ -178,7 +178,7 @@
                            Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,20"/>
 
                 <!-- 有账户：账户列表 -->
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                <ScrollViewer Grid.Row="1" Style="{StaticResource FadeScrollViewerStyle}" VerticalScrollBarVisibility="Auto"
                               Visibility="{Binding HasAccount, Converter={StaticResource BoolToVis}}">
                     <ItemsControl ItemsSource="{Binding Accounts}">
                         <ItemsControl.ItemTemplate>

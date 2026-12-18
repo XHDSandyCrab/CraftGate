@@ -115,6 +115,7 @@ namespace CraftGate.Services
                         SetBrush(d, "IconTileBrush", Hex("#1E2025")); // 统一灰底
                         SetBrush(d, "StrokeBrush", Hex("#2A2D34"));
                         SetBrush(d, "HoverHighlightBrush", Hex("#1E2025")); // 统一灰底
+                        SetFadeBrushes(d, Hex("#1E2025")); // 滚动上下虚化=卡片底色
                     }
                     else
                     {
@@ -140,6 +141,7 @@ namespace CraftGate.Services
                         SetBrush(d, "StrokeBrush", Color.FromArgb(0xFF,
                             Blend(0xE8, accent.R, 0.18), Blend(0xE8, accent.G, 0.18), Blend(0xE8, accent.B, 0.18))); // 浅色：淡主题色边框
                         SetBrush(d, "HoverHighlightBrush", Hex("#F0F1F3"));
+                        SetFadeBrushes(d, Hex("#FFFFFF")); // 浅色卡片=白，虚化渐隐到白
                     }
                 }
 
@@ -160,6 +162,14 @@ namespace CraftGate.Services
                 else dict[key] = new SolidColorBrush(color);
             }
             else dict[key] = new SolidColorBrush(color);
+        }
+
+        /// <summary>滚动上下虚化的渐变端点：实色=卡片底色，透明=同色alpha0。整支替换避免冻结刷无法改 GradientStop。</summary>
+        private static void SetFadeBrushes(ResourceDictionary dict, Color solid)
+        {
+            Color clear = Color.FromArgb(0, solid.R, solid.G, solid.B);
+            dict["FadeTopBrush"] = new LinearGradientBrush(solid, clear, new Point(0, 0), new Point(0, 1));
+            dict["FadeBottomBrush"] = new LinearGradientBrush(clear, solid, new Point(0, 0), new Point(0, 1));
         }
 
         private static Color WithAlpha(Color c, byte a) => Color.FromArgb(a, c.R, c.G, c.B);

@@ -96,7 +96,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                         <TextBlock x:Name="ModsCountText" Text="正在扫描..." FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                     </StackPanel>
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer Grid.Row="1" Style="{StaticResource FadeScrollViewerStyle}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <ItemsControl x:Name="ModsList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -306,7 +306,7 @@
                                 </EventTrigger>
                             </Border.Triggers>
 
-                            <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="6">
+                            <ScrollViewer Style="{StaticResource FadeScrollViewerStyle}" MaxHeight="280" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="6">
                                 <ItemsControl ItemsSource="{Binding VersionItems}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>

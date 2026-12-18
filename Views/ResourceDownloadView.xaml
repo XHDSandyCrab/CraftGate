@@ -475,22 +475,10 @@
                     </ListBox>
 
                     <!-- 滚动上下虚化：顶部/底部渐变遮罩（不拦截鼠标） -->
-                    <Border Height="28" VerticalAlignment="Top" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#1E2025" Offset="0"/>
-                                <GradientStop Color="#001E2025" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
-                    <Border Height="28" VerticalAlignment="Bottom" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#001E2025" Offset="0"/>
-                                <GradientStop Color="#1E2025" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
+                    <Border Height="28" VerticalAlignment="Top" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0"
+                            Background="{DynamicResource FadeTopBrush}"/>
+                    <Border Height="28" VerticalAlignment="Bottom" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0"
+                            Background="{DynamicResource FadeBottomBrush}"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -629,22 +617,10 @@
                     </ScrollViewer>
 
                         <!-- 版本列表上下虚化 -->
-                        <Border Height="28" VerticalAlignment="Top" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#1E2025" Offset="0"/>
-                                    <GradientStop Color="#001E2025" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                        </Border>
-                        <Border Height="28" VerticalAlignment="Bottom" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#001E2025" Offset="0"/>
-                                    <GradientStop Color="#1E2025" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                        </Border>
+                        <Border Height="28" VerticalAlignment="Top" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0"
+                                Background="{DynamicResource FadeTopBrush}"/>
+                        <Border Height="28" VerticalAlignment="Bottom" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0"
+                                Background="{DynamicResource FadeBottomBrush}"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -684,7 +660,7 @@
                             </StackPanel>
                             <TextBlock Grid.Row="1" Text="包含主模组及其前置依赖，取消勾选可能导致游戏崩溃：" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,20"/>
 
-                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,0,0,20">
+                            <ScrollViewer Grid.Row="2" Style="{StaticResource FadeScrollViewerStyle}" VerticalScrollBarVisibility="Auto" Margin="0,0,0,20">
                                 <ItemsControl ItemsSource="{Binding DownloadConfirmationList}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
