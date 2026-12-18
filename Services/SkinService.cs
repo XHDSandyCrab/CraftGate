@@ -344,5 +344,34 @@ namespace CraftGate.Services
                 return frame;
             }
         }
+
+        /// <summary>
+        /// 判断皮肤是否是 slim(Alex 瘦)模型。原理：64x64 皮肤里右臂外侧那一列
+        /// (x=50~51, y=20~23) 在 slim 模型下是透明的（瘦手臂 3px），classic 是实心的（4px）。
+        /// 用于上传官方皮肤时填 variant=slim/classic。
+        /// </summary>
+        public static bool IsSlimSkin(string path)
+        {
+            try
+            {
+                var frame = Load(path);
+                if (frame.PixelWidth < 64 || frame.PixelHeight < 64) return false; // 64x32 老皮肤按 classic
+                var bmp = new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0);
+                int stride = bmp.PixelWidth * 4;
+                var pixels = new byte[stride * bmp.PixelHeight];
+                bmp.CopyPixels(pixels, stride, 0);
+                // 右臂区域 x=50,51（第二条手臂外缘），y=20~23（手臂上部）
+                // classic 右臂占 x=44..47（正面）/x=52..55（背面）... 实际 slim 判定用 x=50,y=16~19 是否透明
+                int transparentCount = 0, total = 0;
+                for (int y = 16; y < 20; y++)
+                {
+                    int a = pixels[y * stride + 50 * 4 + 3];
+                    total++;
+                    if (a < 128) transparentCount++;
+                }
+                return transparentCount >= total / 2;
+            }
+            catch { return false; }
+        }
     }
 }

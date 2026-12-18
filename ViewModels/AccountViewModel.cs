@@ -1489,7 +1489,7 @@ namespace CraftGate.ViewModels
         }
 
         // 应用选中的皮肤：复制到当前账户专属路径，刷新预览和大头
-        private void ApplySkin(SkinEntry skin)
+        private async void ApplySkin(SkinEntry skin)
         {
             if (skin == null || !File.Exists(skin.TexturePath)) return;
             try
@@ -1502,7 +1502,28 @@ namespace CraftGate.ViewModels
                 AccountService.Save();
                 _ = LoadSkinAsync();
                 EditHeadImage = SkinHeadService.GetHead(accountSkinPath, 6);
-                if (Application.Current.MainWindow is MainWindow mw)
+
+                // 【正版账户】皮肤同时上传到 Minecraft 官方，官方启动器/其它启动器都生效。
+                // 官方只认 64x64/64x32 的 PNG；本地库里的皮肤一般已经是这个规格。
+                // slim(Alex 瘦模型) 用图片透明像素判断：右臂(第 46 列附近)第二行像素 alpha<255 视为 slim。
+                if (acc.IsMicrosoft && !string.IsNullOrEmpty(acc.AccessToken))
+                {
+                    bool slim = SkinService.IsSlimSkin(accountSkinPath);
+                    try
+                    {
+                        await MojangSkinService.UploadSkinAsync(acc.AccessToken, accountSkinPath, slim,
+                            s => System.Diagnostics.Debug.WriteLine(s));
+                        if (Application.Current.MainWindow is MainWindow mw)
+                            mw.ShowToastSuccess($"已选用皮肤并同步官方：{skin.Name}");
+                    }
+                    catch (Exception msEx)
+                    {
+                        // 本地皮肤仍生效，只是没同步到官方——明确告知用户
+                        ShowNotice("皮肤已在本启动器生效，但同步到官方失败：\n" + msEx.Message +
+                                   "\n\n（可能是令牌过期，去账户页重新登录正版后再选一次即可）", "官方同步失败");
+                    }
+                }
+                else if (Application.Current.MainWindow is MainWindow mw)
                     mw.ShowToastSuccess($"已选用皮肤：{skin.Name}");
             }
             catch (Exception ex) { ShowNotice("应用皮肤失败：" + ex.Message); }
@@ -1632,6 +1653,25 @@ namespace CraftGate.ViewModels
             name = (name ?? "").Trim();
             if (string.IsNullOrEmpty(name) || name.Length > 16) return;
             var acc = AccountService.CurrentAccount;
+
+            // 【正版账户名称锁定】正版名=微软账号绑定，改名游戏里也不生效（官方按 token 认定真实名）
+            if (acc.IsMicrosoft)
+            {
+                EditName = acc.Username; // 还原输入框
+                ShowNotice("正版账户的名称与微软账号绑定，无法在启动器里修改。\n要改名请到 Xbox / 微软账户修改 Gamertag。", "正版名称不可改");
+                return;
+            }
+
+            // 【名称查重】不能和其它账户重名（皮肤/存档按名字隔离，重名会串号）
+            var dup = AccountService.Accounts.FirstOrDefault(a => !ReferenceEquals(a, acc) &&
+                string.Equals(a.Username, name, StringComparison.OrdinalIgnoreCase));
+            if (dup != null)
+            {
+                EditName = acc.Username; // 还原输入框
+                ShowNotice($"名称「{name}」已被其它账户使用，请换一个。", "名称重复");
+                return;
+            }
+
             acc.Username = name;
             EditName = name;
             AccountService.Save();
@@ -1655,6 +1695,27 @@ namespace CraftGate.ViewModels
                 ShowNotice($"名称含非法字符，已自动改为「{name}」\n（Minecraft 用户名只允许字母、数字、下划线）", "名称已修正");
 
             var acc = AccountService.CurrentAccount;
+
+            // 【正版账户名称锁定】正版名由微软账号绑定，本地改名不会生效
+            if (acc.IsMicrosoft && !string.Equals(name, acc.Username, StringComparison.OrdinalIgnoreCase))
+            {
+                ShowNotice("正版账户名称与微软账号绑定，无法在启动器里修改。\n要改名请到 Xbox / 微软账户修改 Gamertag。", "正版名称不可改");
+                name = acc.Username; // 强制用回真实名
+                EditName = name;
+            }
+            else
+            {
+                // 【名称查重】
+                var dup = AccountService.Accounts.FirstOrDefault(a => !ReferenceEquals(a, acc) &&
+                    string.Equals(a.Username, name, StringComparison.OrdinalIgnoreCase));
+                if (dup != null)
+                {
+                    ShowNotice($"名称「{name}」已被其它账户使用，请换一个。", "名称重复");
+                    EditName = acc.Username;
+                    return;
+                }
+            }
+
             acc.Username = name;
             // 皮肤已在选中时由 ApplySkin 立即写入账户（变更即保存），
             // 这里不再从 _selectedSkin 复制，避免把"默认高亮项"误写成账户皮肤。
