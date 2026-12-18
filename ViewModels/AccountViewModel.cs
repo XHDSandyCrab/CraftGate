@@ -683,8 +683,15 @@ namespace CraftGate.ViewModels
                     {
                         DeviceCode = dc.UserCode;
                         VerifyUri = dc.VerificationUri;
-                        LoginStatus = "请在浏览器打开上面的网址，输入验证码完成登录";
+                        LoginStatus = "已在浏览器打开授权页，请输入验证码完成登录";
                         IsDeviceLoginVisible = true;
+                        // 自动打开浏览器到授权页，省得用户手动复制网址
+                        try
+                        {
+                            if (!string.IsNullOrEmpty(dc.VerificationUri))
+                                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dc.VerificationUri) { UseShellExecute = true });
+                        }
+                        catch { /* 打不开就让用户手动复制网址 */ }
                     },
                     status => LoginStatus = status,
                     _loginCts.Token);

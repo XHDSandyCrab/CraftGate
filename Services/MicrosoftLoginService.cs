@@ -29,6 +29,22 @@ namespace CraftGate.Services
 
         private static string AccountFile => Path.Combine(PathManager.DataDir, "account_ms.json");
 
+        /// <summary>
+        /// 规范化 Client ID：空 / 格式无效 / 已知失效的公共 ID 一律回退到内置 HMCL ID。
+        /// 申请设备码和换取令牌两步都必须用同一个返回值，否则第二步会得到空 ID（AADSTS900144）。
+        /// </summary>
+        private static string NormalizeClientId(string clientId)
+        {
+            if (string.IsNullOrWhiteSpace(clientId)) return HmclClientId;
+            clientId = clientId.Trim();
+            Guid parsed;
+            bool unusable = !Guid.TryParse(clientId, out parsed)
+                || clientId.Equals("00000000402b5328", StringComparison.OrdinalIgnoreCase)
+                || clientId.Equals("0000000048183522", StringComparison.OrdinalIgnoreCase)
+                || clientId.Equals("02fe0dd6-baa9-4d2b-bf8a-e75a3dba21b0", StringComparison.OrdinalIgnoreCase);
+            return unusable ? HmclClientId : clientId;
+        }
+
         public class MicrosoftSession
         {
             public string Username { get; set; }
@@ -84,17 +100,7 @@ namespace CraftGate.Services
         /// <summary>第一步：申请设备码。拿到后把 UserCode/VerificationUri 显示给用户。</summary>
         public static async Task<DeviceCodeInfo> RequestDeviceCodeAsync(string clientId)
         {
-            // 【2026-12-18 修复】任何无效/失效的 ID 都自动回退到内置 HMCL ID（已过白名单）。
-            // 关键：必须把"格式校验"和"失效 ID"一起判断——旧配置里存的 00000000402b5328
-            // 是 16 位纯数字，Guid.TryParse 会先失败，若先抛异常就走不到失效替换，用户会卡在"格式不对"。
-            if (string.IsNullOrWhiteSpace(clientId)) clientId = HmclClientId;
-            clientId = clientId.Trim();
-            Guid parsed;
-            bool unusable = !Guid.TryParse(clientId, out parsed)
-                || clientId.Equals("00000000402b5328", StringComparison.OrdinalIgnoreCase)
-                || clientId.Equals("0000000048183522", StringComparison.OrdinalIgnoreCase)
-                || clientId.Equals("02fe0dd6-baa9-4d2b-bf8a-e75a3dba21b0", StringComparison.OrdinalIgnoreCase);
-            if (unusable) clientId = HmclClientId;
+            clientId = NormalizeClientId(clientId);
 
             var form = new FormUrlEncodedContent(new[]
             {
@@ -122,6 +128,8 @@ namespace CraftGate.Services
         public static async Task<string> WaitForTokenAsync(string clientId, DeviceCodeInfo dc,
             Action<string> statusCallback, CancellationToken ct)
         {
+            // 必须与申请设备码那步用同一个有效 ID，否则 client_id 为空会报 AADSTS900144
+            clientId = NormalizeClientId(clientId);
             int interval = Math.Max(1, dc.Interval);
             int elapsed = 0;
             while (!ct.IsCancellationRequested && elapsed < dc.ExpiresIn)
