@@ -70,43 +70,61 @@ namespace CraftGate.Services
             finally { CredFree(ptr); }
         }
 
-        /// <summary>列出凭据管理器里所有 MCLMS|... 的账号 target（每个对应一个官方账号）。</summary>
+        /// <summary>列出凭据管理器里所有 MCLMS|... 的账号 target。</summary>
+        /// 【2026-12-18 修】买正版后官方重建了凭据：账号 JSON 里的 UUID 是旧的(0ca31501...)，
+        /// 但凭据 key 用的是新的微软账号 ID(a229a402...)，按 JSON 拼名字读不到。
+        /// 改为直接枚举凭据管理器所有 MCLMS| 条目，哪个有 Xbox token 就用哪个，不依赖账号文件。
         private static System.Collections.Generic.List<string> FindOfficialAccountTargets()
         {
             var result = new System.Collections.Generic.List<string>();
+            IntPtr pCredArray = IntPtr.Zero;
             try
             {
-                // 先读官方启动器的账号文件，拿到本地 UUID 列表
-                string accountsPath = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    ".minecraft", "launcher_accounts_microsoft_store.json");
-                if (File.Exists(accountsPath))
+                uint count = 0;
+                if (CredEnumerate(null, 0, out count, out pCredArray))
                 {
-                    var jo = JObject.Parse(File.ReadAllText(accountsPath));
-                    var accounts = jo["accounts"] as JObject;
-                    if (accounts != null)
-                        foreach (var prop in accounts.Properties())
-                            result.Add("MCLMS|" + prop.Name);
+                    for (int i = 0; i < count; i++)
+                    {
+                        IntPtr pCred = Marshal.ReadIntPtr(pCredArray, i * IntPtr.Size);
+                        if (pCred == IntPtr.Zero) continue;
+                        var cred = (CREDENTIAL)Marshal.PtrToStructure(pCred, typeof(CREDENTIAL));
+                        if (cred.TargetName == IntPtr.Zero) continue;
+                        string target = Marshal.PtrToStringUni(cred.TargetName);
+                        // 只要 Xbox user token 的裸 MCLMS|<id>（排除 |AzureToken / |MCToken 等后缀）
+                        if (target != null && target.StartsWith("MCLMS|", StringComparison.OrdinalIgnoreCase)
+                            && !target.Contains("|AzureToken") && !target.Contains("|MCToken")
+                            && target.LastIndexOf('|') == 5 /* 只有开头一个竖线 */)
+                            result.Add(target);
+                    }
                 }
-                // 兜底：传统版账号文件名
-                string legacyPath = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    ".minecraft", "launcher_accounts.json");
-                if (File.Exists(legacyPath))
+            }
+            catch { }
+            finally
+            {
+                if (pCredArray != IntPtr.Zero) CredFree(pCredArray);
+            }
+            // 兜底：账号文件里的 UUID 也加进来（旧版官方启动器结构）
+            try
+            {
+                foreach (var file in new[] { "launcher_accounts_microsoft_store.json", "launcher_accounts.json" })
                 {
-                    var jo = JObject.Parse(File.ReadAllText(legacyPath));
-                    var accounts = jo["accounts"] as JObject;
-                    if (accounts != null)
-                        foreach (var prop in accounts.Properties())
-                        {
-                            string t = "MCLMS|" + prop.Name;
-                            if (!result.Contains(t)) result.Add(t);
-                        }
+                    string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ".minecraft", file);
+                    if (!File.Exists(path)) continue;
+                    var accounts = JObject.Parse(File.ReadAllText(path))["accounts"] as JObject;
+                    if (accounts == null) continue;
+                    foreach (var prop in accounts.Properties())
+                    {
+                        string t = "MCLMS|" + prop.Name;
+                        if (!result.Contains(t)) result.Add(t);
+                    }
                 }
             }
             catch { }
             return result;
         }
+
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern bool CredEnumerate(string filter, uint flags, out uint count, out IntPtr credentials);
 
         /// <summary>从凭据 blob 中提取 Xbox Live JWT（blob 头部是固定 GUID+flags，JWT 以 eyJ 开头）。</summary>
         private static string ExtractXboxToken(byte[] blob)

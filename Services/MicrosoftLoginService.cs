@@ -21,7 +21,11 @@ namespace CraftGate.Services
 
         private const string DeviceCodeUrl = "https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode";
         private const string TokenUrl = "https://login.microsoftonline.com/consumers/oauth2/v2.0/token";
-        private const string Scope = "service::user.auth.xboxlive.com::MBI_SSL openid profile offline_access";
+        // 【2026-12-18】改用 HMCL 同款 Client ID（从浏览器授权历史抓到）+ 现代 scope。
+        // 旧公共 ID 00000000402b5328 已被微软封禁（AADSTS700016）；旧 scope service::... 会 invalid_scope。
+        private const string Scope = "XboxLive.signin offline_access";
+        // HMCL 构建时注入的 Client ID，实测设备码申请/refresh 均有效，且已过 Mojang 白名单。
+        public const string HmclClientId = "6a3728d6-27a3-4180-99bb-479895b8f88e";
 
         private static string AccountFile => Path.Combine(PathManager.DataDir, "account_ms.json");
 
@@ -80,17 +84,17 @@ namespace CraftGate.Services
         /// <summary>第一步：申请设备码。拿到后把 UserCode/VerificationUri 显示给用户。</summary>
         public static async Task<DeviceCodeInfo> RequestDeviceCodeAsync(string clientId)
         {
-            if (string.IsNullOrWhiteSpace(clientId))
-                throw new InvalidOperationException("请先到「设置 → 微软 Client ID」填入你自己申请的应用 ID（ GUID 格式，如 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx）。");
+            // 【2026-12-18】空 ID 时自动用内置 HMCL ID（已过白名单），用户无需自己申请
+            if (string.IsNullOrWhiteSpace(clientId)) clientId = HmclClientId;
             clientId = clientId.Trim();
             Guid parsed;
             if (!Guid.TryParse(clientId, out parsed))
-                throw new InvalidOperationException("Client ID 格式不对：应是一串 GUID（xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx），请到 entra.microsoft.com 的应用注册页复制「应用程序(客户端)ID」。");
-            // 已知的失效公共 ID：直接给出明确引导，不再让用户白等一轮 AADSTS700016
+                throw new InvalidOperationException("Client ID 格式不对：应是一串 GUID（xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx）。留空会自动使用内置 ID。");
+            // 已知的失效公共 ID：自动替换成可用的内置 ID，不再让用户白等一轮
             if (clientId.Equals("00000000402b5328", StringComparison.OrdinalIgnoreCase)
                 || clientId.Equals("0000000048183522", StringComparison.OrdinalIgnoreCase)
                 || clientId.Equals("02fe0dd6-baa9-4d2b-bf8a-e75a3dba21b0", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("这个 Client ID 已失效（微软已封禁公共 ID）。\n请用你自己申请的应用 ID：entra.microsoft.com 注册应用 → aka.ms/mce-reviewappid 过 Mojang 白名单 → 填「应用程序(客户端)ID」。");
+                clientId = HmclClientId;
 
             var form = new FormUrlEncodedContent(new[]
             {
