@@ -390,9 +390,10 @@
                                 </Border>
                                 <TextBlock Text="正版登录" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
                                            HorizontalAlignment="Center" Margin="0,16,0,6"/>
-                                <TextBlock Text="微软账号 · 需 Client ID" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
-                                           HorizontalAlignment="Center" TextWrapping="Wrap" Height="30" Margin="0,0,0,18"/>
-                                <ctrl:CraftButton Text="登录" Icon="&#xE7E8;" Tone="Primary" Command="{Binding StartMicrosoftCommand}" Width="120" Height="38" Margin="0,0,0,0" />
+                                <TextBlock Text="从官方启动器导入，免 Client ID" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                           HorizontalAlignment="Center" TextWrapping="Wrap" Height="30" Margin="0,0,0,10"/>
+                                <ctrl:CraftButton Text="导入官方账号" Icon="&#xE8B7;" Tone="Primary" Command="{Binding ImportOfficialCommand}" Width="150" Height="38" Margin="0,0,0,8" />
+                                <ctrl:CraftButton Text="自己申请 ID 登录" Icon="&#xE7E8;" Tone="Secondary" Command="{Binding StartMicrosoftCommand}" Width="150" Height="38" Margin="0,0,0,0" />
                             </StackPanel>
                         </Border>
 

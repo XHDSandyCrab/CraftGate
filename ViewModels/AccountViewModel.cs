@@ -63,6 +63,7 @@ namespace CraftGate.ViewModels
         public ICommand CloseCreateWindowCommand { get; }
         public ICommand CreateOfflineCommand { get; }
         public ICommand StartMicrosoftCommand { get; }
+        public ICommand ImportOfficialCommand { get; }
         public ICommand DeleteAccountCommand { get; }
 
         // ===== 编辑账户弹窗 =====
@@ -370,6 +371,7 @@ namespace CraftGate.ViewModels
             });
             CreateOfflineCommand = new RelayCommand(_ => CreateOfflineAccount());
             StartMicrosoftCommand = new RelayCommand(async _ => await StartMicrosoftLogin());
+            ImportOfficialCommand = new RelayCommand(async _ => await ImportOfficialAccount());
             DeleteAccountCommand = new RelayCommand(param => DeleteAccount(param as string));
 
             OpenEditCommand = new RelayCommand(param => OpenEdit(param as string));
@@ -595,6 +597,63 @@ namespace CraftGate.ViewModels
             FinishCreateAndSwitch(acc, $"已创建账户：{name}");
             // 创建后直接跳到编辑页
             OpenEdit(acc.Id);
+        }
+
+        // ===== 导入官方启动器账号（无需 Client ID）=====
+        private async Task ImportOfficialAccount()
+        {
+            if (IsBusy) return;
+            IsBusy = true;
+            LoginStatus = "正在读取官方启动器账号...";
+            IsDeviceLoginVisible = true; // 借用设备码弹窗显示进度
+            DeviceCode = "";
+            VerifyUri = "";
+            try
+            {
+                var result = await Services.OfficialAccountImportService.ImportAsync(s => LoginStatus = s);
+                if (!result.Success)
+                {
+                    ShowNotice(result.Message, "导入失败");
+                    LoginStatus = result.Message;
+                    return;
+                }
+
+                // 已存在同 UUID 的账号则更新，否则新建
+                var existing = Accounts.FirstOrDefault(a => a.IsMicrosoft &&
+                    string.Equals(a.Uuid, result.Uuid, StringComparison.OrdinalIgnoreCase));
+                OfflineAccount acc;
+                if (existing != null)
+                {
+                    acc = existing;
+                    acc.AccessToken = result.AccessToken;
+                    acc.Username = result.Username;
+                }
+                else
+                {
+                    acc = new OfflineAccount
+                    {
+                        Username = result.Username,
+                        IsMicrosoft = true,
+                        AccessToken = result.AccessToken,
+                        Uuid = result.Uuid,
+                        SkinPath = ""
+                    };
+                    AccountService.AddAccount(acc, setCurrent: true);
+                }
+                AccountService.Save();
+                RefreshAccountList();
+                FinishCreateAndSwitch(acc, "导入成功：" + result.Username);
+                IsDeviceLoginVisible = false;
+                IsCreateWindowVisible = false;
+                if (Application.Current.MainWindow is MainWindow mw)
+                    mw.ShowToastSuccess("已导入正版账号：" + result.Username);
+            }
+            catch (Exception ex)
+            {
+                ShowNotice("导入出错：" + ex.Message, "导入失败");
+                LoginStatus = "导入出错：" + ex.Message;
+            }
+            finally { IsBusy = false; }
         }
 
         // ===== 创建：微软正版（先检查 Client ID，再进入设备码登录）=====
