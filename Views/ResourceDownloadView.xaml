@@ -34,6 +34,15 @@
         <!-- 现代圆角勾选框 -->
         <Style x:Key="ModernCheckBoxStyle" TargetType="CheckBox" BasedOn="{StaticResource AppCheckBoxStyle}"/>
 
+        <!-- 卡片信息图标：黑色PNG用OpacityMask染成主题色 -->
+        <Style x:Key="CardInfoIconStyle" TargetType="Border">
+            <Setter Property="Width" Value="13"/>
+            <Setter Property="Height" Value="13"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Margin" Value="0,0,5,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
         <!-- 平滑手风琴 -->
         <Style TargetType="Expander">
             <Setter Property="Background" Value="Transparent"/>
@@ -371,7 +380,6 @@
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="96"/>
                                                 <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="160"/>
                                             </Grid.ColumnDefinitions>
 
                                             <Border Background="{DynamicResource StrokeBrush}" Width="80" Height="80" CornerRadius="6" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="8,0,0,0">
@@ -385,12 +393,39 @@
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,16,0">
                                                 <TextBlock Text="{Binding DisplayName}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                                 <TextBlock Text="{Binding Description}" FontSize="12" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="34"/>
-                                                <TextBlock Text="{Binding Author, StringFormat='作者: {0}'}" FontSize="11" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0"/>
-                                            </StackPanel>
 
-                                            <TextBlock Grid.Column="2" Text="{Binding Downloads, StringFormat='下载量: {0}'}" 
-                                                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"
-                                                       VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,16,0"/>
+                                                <!-- 作者：图标 + 名字 -->
+                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                    <Border Style="{StaticResource CardInfoIconStyle}">
+                                                        <Border.OpacityMask><ImageBrush ImageSource="pack://application:,,,/CraftGate;component/Assets/作者.png" Stretch="Uniform"/></Border.OpacityMask>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Author}" FontSize="11" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+
+                                                <!-- 信息栏：加载器 / 版本范围 / 点赞 / 下载量（图标+数值，平铺） -->
+                                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                                    <!-- 加载器 -->
+                                                    <Border Style="{StaticResource CardInfoIconStyle}" ToolTip="支持的加载器">
+                                                        <Border.OpacityMask><ImageBrush ImageSource="pack://application:,,,/CraftGate;component/Assets/模组加载器.png" Stretch="Uniform"/></Border.OpacityMask>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding LoadersText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                                    <!-- 版本范围 -->
+                                                    <Border Style="{StaticResource CardInfoIconStyle}" ToolTip="支持版本">
+                                                        <Border.OpacityMask><ImageBrush ImageSource="pack://application:,,,/CraftGate;component/Assets/版本.png" Stretch="Uniform"/></Border.OpacityMask>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding VersionRangeText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                                    <!-- 点赞数 -->
+                                                    <Border Style="{StaticResource CardInfoIconStyle}" ToolTip="点赞数">
+                                                        <Border.OpacityMask><ImageBrush ImageSource="pack://application:,,,/CraftGate;component/Assets/点赞数.png" Stretch="Uniform"/></Border.OpacityMask>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding FollowsText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                                    <!-- 下载量 -->
+                                                    <Border Style="{StaticResource CardInfoIconStyle}" ToolTip="下载量">
+                                                        <Border.OpacityMask><ImageBrush ImageSource="pack://application:,,,/CraftGate;component/Assets/下载数.png" Stretch="Uniform"/></Border.OpacityMask>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding DownloadsText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </StackPanel>
                                         </Grid>
                                     </Border>
 

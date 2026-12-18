@@ -2,6 +2,7 @@
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Windows.Media;
 
 namespace CraftGate.Models
@@ -35,12 +36,33 @@ namespace CraftGate.Models
 
         [JsonProperty("icon_url")] public string IconUrl { get; set; }
         [JsonProperty("downloads")] public long Downloads { get; set; }
+        [JsonProperty("follows")] public long Follows { get; set; } // 点赞/关注数
         [JsonProperty("author")] public string Author { get; set; }
         [JsonProperty("project_type")] public string ProjectType { get; set; }
 
         // 搜索结果自带的兼容性信息（Modrinth search hit 返回）
         [JsonProperty("game_versions")] public List<string> GameVersions { get; set; }
         [JsonProperty("loaders")] public List<string> Loaders { get; set; }
+
+        // ===== 卡片信息栏展示用（平铺在作者栏下方，前面配图标） =====
+        [JsonIgnore]
+        public string LoadersText => Loaders == null || Loaders.Count == 0 ? "" : string.Join(", ", Loaders);
+        [JsonIgnore]
+        public string VersionRangeText
+        {
+            get
+            {
+                if (GameVersions == null || GameVersions.Count == 0) return "";
+                var ordered = GameVersions.OrderBy(v => v, System.StringComparer.OrdinalIgnoreCase).ToList();
+                return ordered.Count == 1 ? ordered[0] : $"{ordered[0]} - {ordered[ordered.Count - 1]}";
+            }
+        }
+        [JsonIgnore]
+        public string DownloadsText => FormatCount(Downloads);
+        [JsonIgnore]
+        public string FollowsText => FormatCount(Follows);
+        private static string FormatCount(long n)
+            => n >= 1000000 ? $"{n / 1000000.0:F1}M" : n >= 1000 ? $"{n / 1000.0:F1}K" : n.ToString();
 
         // 是否兼容当前环境（由 VM 在加载后计算填充，用于排序与标注）
         [JsonIgnore] public bool IsCompatible { get; set; }

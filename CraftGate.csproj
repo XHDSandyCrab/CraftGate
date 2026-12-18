@@ -436,6 +436,11 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <Resource Include="Assets\管理.png" />
+    <Resource Include="Assets\作者.png" />
+    <Resource Include="Assets\模组加载器.png" />
+    <Resource Include="Assets\版本.png" />
+    <Resource Include="Assets\点赞数.png" />
+    <Resource Include="Assets\下载数.png" />
     <Resource Include="Assets\steve_head.png" />
     <Resource Include="Assets\microsoft_logo.png" />
     <Resource Include="Assets\Forge.png" />
