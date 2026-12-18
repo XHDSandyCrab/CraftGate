@@ -33,22 +33,23 @@
     </UserControl.Resources>
 
     <Grid>
-        <Border Style="{StaticResource CardStyle}" Margin="40">
-            <Grid Margin="24">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
+        <Grid Margin="40">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-                <!-- 标题区 -->
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+            <!-- 上半块：标题 + 分类按钮 -->
+            <Border Grid.Row="0" Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="1" CornerRadius="8" Padding="24" Margin="0,0,0,16">
+                <StackPanel>
+                    <!-- 标题区 -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                     <TextBlock Text="游戏版本下载" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                     <TextBlock Text=" (自动缓存)" FontSize="14" VerticalAlignment="Bottom" Margin="8,0,0,2" Foreground="{DynamicResource TextSecondaryBrush}"/>
                 </StackPanel>
 
-                <!-- 👇 分类选项卡 -->
-                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,20">
+                    <!-- 👇 分类选项卡 -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                     <RadioButton Content="正式版" Style="{StaticResource CategoryButtonStyle}" IsChecked="True"
                                  Command="{Binding FilterCommand}" CommandParameter="release"/>
                     <RadioButton Content="快照版" Style="{StaticResource CategoryButtonStyle}"
@@ -57,10 +58,13 @@
                                  Command="{Binding FilterCommand}" CommandParameter="old"/>
                     <RadioButton Content="愚人节版" Style="{StaticResource CategoryButtonStyle}"
                                  Command="{Binding FilterCommand}" CommandParameter="april_fools"/>
+                    </StackPanel>
                 </StackPanel>
+            </Border>
 
-                <!-- 列表区 -->
-                <Grid Grid.Row="2">
+            <!-- 下半块：版本列表 -->
+            <Border Grid.Row="1" Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0">
+                <Grid>
                     <!-- Loading -->
                     <TextBlock Text="正在获取版本列表..." Foreground="{DynamicResource TextSecondaryBrush}"
                                HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -170,7 +174,7 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </Grid>
-            </Grid>
-        </Border>
+            </Border>
+        </Grid>
     </Grid>
 </UserControl>
