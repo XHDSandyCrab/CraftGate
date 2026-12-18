@@ -233,9 +233,17 @@ namespace CraftGate.Services
 
         private static async Task<XstsResult> AuthenticateXboxAsync(string msToken)
         {
+            // 【2026-12-18 修复】授权码流从 login.live.com 拿到的是 RPS token，
+            // 必须用 HMCL 同款的 RPS 格式（AuthMethod=RPS + RpsTicket="d="+token），
+            // 旧的 Identities 格式只适用于 microsoftonline.com 的 token，会报"Xbox 认证失败"。
             var body = new JObject
             {
-                ["Identities"] = new JArray { new JObject { ["type"] = "Microsoft", ["username"] = "0", ["password"] = msToken } },
+                ["Properties"] = new JObject
+                {
+                    ["AuthMethod"] = "RPS",
+                    ["SiteName"] = "user.auth.xboxlive.com",
+                    ["RpsTicket"] = "d=" + msToken
+                },
                 ["RelyingParty"] = "http://auth.xboxlive.com",
                 ["TokenType"] = "JWT"
             };
@@ -247,14 +255,15 @@ namespace CraftGate.Services
             if (!resp.IsSuccessStatusCode) throw new InvalidOperationException("Xbox 认证失败: " + Trunc(text));
             string userToken = JObject.Parse(text)["Token"]?.ToString();
 
+            // XSTS 也用 HMCL 同款：SandboxId（不是 Sandbox）
             var body2 = new JObject
             {
                 ["Properties"] = new JObject
                 {
-                    ["Sandbox"] = "RETAIL", ["SiteName"] = "user.auth.xboxlive.com",
-                    ["RelyingParty"] = "rp://api.minecraftservices.com/"
+                    ["SandboxId"] = "RETAIL",
+                    ["UserTokens"] = new JArray { userToken }
                 },
-                ["UserTokens"] = new JArray { userToken },
+                ["RelyingParty"] = "rp://api.minecraftservices.com/",
                 ["TokenType"] = "JWT"
             };
             var req2 = new HttpRequestMessage(HttpMethod.Post, "https://xsts.auth.xboxlive.com/xsts/authorize")
@@ -264,8 +273,9 @@ namespace CraftGate.Services
             string text2 = await resp2.Content.ReadAsStringAsync().ConfigureAwait(false);
             if (!resp2.IsSuccessStatusCode)
             {
-                var errCode = JObject.Parse(text2)["XErr"]?.Value<int>();
-                if (errCode == 2148916233) throw new InvalidOperationException("这个微软账号还没有 Xbox 账号，请先在 xbox.com 创建。");
+                long errCode = 0;
+                try { errCode = JObject.Parse(text2)["XErr"]?.Value<long>() ?? 0; } catch { }
+                if (errCode == 2148916233L) throw new InvalidOperationException("这个微软账号还没有 Xbox 账号，请先在 xbox.com 创建。");
                 throw new InvalidOperationException("XSTS 认证失败: " + Trunc(text2));
             }
             var o = JObject.Parse(text2);
