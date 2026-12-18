@@ -394,37 +394,52 @@
                                                 <TextBlock Text="{Binding DisplayName}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                                 <TextBlock Text="{Binding Description}" FontSize="12" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="34"/>
 
-                                                <!-- 作者：图标 + 名字 -->
-                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                                    <Border Style="{StaticResource CardInfoIconStyle}">
-                                                        <Border.OpacityMask><ImageBrush ImageSource="pack://application:,,,/CraftGate;component/Assets/作者.png" Stretch="Uniform"/></Border.OpacityMask>
-                                                    </Border>
-                                                    <TextBlock Text="{Binding Author}" FontSize="11" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
-                                                </StackPanel>
+                                                <!-- 信息栏：作者 / 加载器 / 版本 / 点赞 / 下载，一排均匀分布 -->
+                                                <Grid Margin="0,6,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
 
-                                                <!-- 信息栏：加载器 / 版本范围 / 点赞 / 下载量（图标+数值，平铺） -->
-                                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                                    <!-- 作者 -->
+                                                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                                        <Border Style="{StaticResource CardInfoIconStyle}">
+                                                            <Border.OpacityMask><ImageBrush ImageSource="pack://application:,,,/CraftGate;component/Assets/作者.png" Stretch="Uniform"/></Border.OpacityMask>
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Author}" FontSize="11" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
                                                     <!-- 加载器 -->
-                                                    <Border Style="{StaticResource CardInfoIconStyle}" ToolTip="支持的加载器">
-                                                        <Border.OpacityMask><ImageBrush ImageSource="pack://application:,,,/CraftGate;component/Assets/模组加载器.png" Stretch="Uniform"/></Border.OpacityMask>
-                                                    </Border>
-                                                    <TextBlock Text="{Binding LoadersText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                        <Border Style="{StaticResource CardInfoIconStyle}" ToolTip="支持的加载器">
+                                                            <Border.OpacityMask><ImageBrush ImageSource="pack://application:,,,/CraftGate;component/Assets/模组加载器.png" Stretch="Uniform"/></Border.OpacityMask>
+                                                        </Border>
+                                                        <TextBlock Text="{Binding LoadersText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
                                                     <!-- 版本范围 -->
-                                                    <Border Style="{StaticResource CardInfoIconStyle}" ToolTip="支持版本">
-                                                        <Border.OpacityMask><ImageBrush ImageSource="pack://application:,,,/CraftGate;component/Assets/版本.png" Stretch="Uniform"/></Border.OpacityMask>
-                                                    </Border>
-                                                    <TextBlock Text="{Binding VersionRangeText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                                        <Border Style="{StaticResource CardInfoIconStyle}" ToolTip="支持版本">
+                                                            <Border.OpacityMask><ImageBrush ImageSource="pack://application:,,,/CraftGate;component/Assets/版本.png" Stretch="Uniform"/></Border.OpacityMask>
+                                                        </Border>
+                                                        <TextBlock Text="{Binding VersionRangeText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
                                                     <!-- 点赞数 -->
-                                                    <Border Style="{StaticResource CardInfoIconStyle}" ToolTip="点赞数">
-                                                        <Border.OpacityMask><ImageBrush ImageSource="pack://application:,,,/CraftGate;component/Assets/点赞数.png" Stretch="Uniform"/></Border.OpacityMask>
-                                                    </Border>
-                                                    <TextBlock Text="{Binding FollowsText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                                    <StackPanel Grid.Column="3" Orientation="Horizontal">
+                                                        <Border Style="{StaticResource CardInfoIconStyle}" ToolTip="点赞数">
+                                                            <Border.OpacityMask><ImageBrush ImageSource="pack://application:,,,/CraftGate;component/Assets/点赞数.png" Stretch="Uniform"/></Border.OpacityMask>
+                                                        </Border>
+                                                        <TextBlock Text="{Binding FollowsText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                                    </StackPanel>
                                                     <!-- 下载量 -->
-                                                    <Border Style="{StaticResource CardInfoIconStyle}" ToolTip="下载量">
-                                                        <Border.OpacityMask><ImageBrush ImageSource="pack://application:,,,/CraftGate;component/Assets/下载数.png" Stretch="Uniform"/></Border.OpacityMask>
-                                                    </Border>
-                                                    <TextBlock Text="{Binding DownloadsText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                                                </StackPanel>
+                                                    <StackPanel Grid.Column="4" Orientation="Horizontal">
+                                                        <Border Style="{StaticResource CardInfoIconStyle}" ToolTip="下载量">
+                                                            <Border.OpacityMask><ImageBrush ImageSource="pack://application:,,,/CraftGate;component/Assets/下载数.png" Stretch="Uniform"/></Border.OpacityMask>
+                                                        </Border>
+                                                        <TextBlock Text="{Binding DownloadsText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Grid>
                                             </StackPanel>
                                         </Grid>
                                     </Border>
