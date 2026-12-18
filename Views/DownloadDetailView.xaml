@@ -125,7 +125,7 @@
     </UserControl.Resources>
 
     <Grid>
-        <Grid Margin="40,40,40,100">
+        <Grid Margin="20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
@@ -240,7 +240,7 @@
         </Grid>
 
         <!-- 底部悬浮栏（版本页打开时隐藏）-->
-        <Border VerticalAlignment="Bottom" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" Padding="24,20" Margin="40,0,40,20" CornerRadius="12"
+        <Border VerticalAlignment="Bottom" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" Padding="24,20" Margin="20,0,20,20" CornerRadius="12"
                 Visibility="{Binding IsVersionPageOpen, Converter={StaticResource InvBool}}">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -254,7 +254,7 @@
         </Border>
 
             <!-- ===== 版本选择：独立整页（CardStyle 背板，像设置页那样）===== -->
-            <Border Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="32" Margin="40"
+            <Border Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="32" Margin="20"
                     Visibility="{Binding IsVersionPageOpen, Converter={StaticResource BoolToVis}}">
                 <Grid>
                     <Grid.RowDefinitions>

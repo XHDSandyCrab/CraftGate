@@ -39,7 +39,7 @@
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0" Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Margin="40,40,20,40" Padding="22">
+        <Border Grid.Column="0" Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Margin="20" Padding="22">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -131,7 +131,7 @@
             </Grid>
         </Border>
 
-        <Border Grid.Column="1" Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Width="380" Margin="20,40,40,40">
+        <Border Grid.Column="1" Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Width="380" Margin="20,20,20,20">
             <Grid Margin="24">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>

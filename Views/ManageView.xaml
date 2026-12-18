@@ -1,7 +1,7 @@
 ﻿<UserControl x:Class="CraftGate.Views.ManageView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="48,40">
+    <Grid Margin="20">
         <StackPanel MaxWidth="760" HorizontalAlignment="Left">
             <TextBlock Text="管理" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
             <TextBlock Text="这里将集中管理你的实例与资源" FontSize="14" Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,24"/>
