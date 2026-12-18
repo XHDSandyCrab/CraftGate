@@ -53,7 +53,7 @@ namespace CraftGate.Views
 
         private void ResultList_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
         {
-            if (Math.Abs(e.Delta) < 120) return;
+            if (e.Delta == 0) return; // 支持触控板/无线鼠标的小 Delta（原 <120 直接 return 导致滚轮失效）
             e.Handled = true;
 
             if (_scrollViewer == null)

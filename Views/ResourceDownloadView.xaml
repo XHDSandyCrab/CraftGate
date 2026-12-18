@@ -425,7 +425,7 @@
                     </ListBox>
 
                     <!-- 滚动上下虚化：顶部/底部渐变遮罩（不拦截鼠标） -->
-                    <Border Height="48" VerticalAlignment="Top" IsHitTestVisible="False" Panel.ZIndex="2">
+                    <Border Height="28" VerticalAlignment="Top" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                 <GradientStop Color="#1E2025" Offset="0"/>
@@ -433,7 +433,7 @@
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
-                    <Border Height="48" VerticalAlignment="Bottom" IsHitTestVisible="False" Panel.ZIndex="2">
+                    <Border Height="28" VerticalAlignment="Bottom" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                 <GradientStop Color="#001E2025" Offset="0"/>
@@ -579,7 +579,7 @@
                     </ScrollViewer>
 
                         <!-- 版本列表上下虚化 -->
-                        <Border Height="48" VerticalAlignment="Top" IsHitTestVisible="False" Panel.ZIndex="2">
+                        <Border Height="28" VerticalAlignment="Top" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                     <GradientStop Color="#1E2025" Offset="0"/>
@@ -587,7 +587,7 @@
                                 </LinearGradientBrush>
                             </Border.Background>
                         </Border>
-                        <Border Height="48" VerticalAlignment="Bottom" IsHitTestVisible="False" Panel.ZIndex="2">
+                        <Border Height="28" VerticalAlignment="Bottom" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                     <GradientStop Color="#001E2025" Offset="0"/>
