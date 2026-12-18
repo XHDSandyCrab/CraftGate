@@ -565,7 +565,7 @@
                     <!-- 下半块底板：版本列表 -->
                     <Border Grid.Row="1" Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0">
                         <Grid>
-                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ScrollViewer x:Name="VersionScroll" PreviewMouseWheel="VersionScroll_PreviewMouseWheel" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
                             <!-- 兼容版本为空时的提示 -->
                             <StackPanel>

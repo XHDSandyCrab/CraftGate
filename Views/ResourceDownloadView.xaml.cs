@@ -51,6 +51,17 @@ namespace CraftGate.Views
             }
         }
 
+        /// <summary>版本选择弹窗列表滚轮（截图反馈滚不动）。用处理器直接滚，避免被外层吞掉；支持小 Delta。</summary>
+        private void VersionScroll_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if (e.Delta == 0) return;
+            if (!(sender is ScrollViewer sv) || sv.ScrollableHeight <= 0) return;
+            e.Handled = true;
+            double amount = (e.Delta / 120.0) * 60;
+            double target = Math.Max(0, Math.Min(sv.VerticalOffset - amount, sv.ScrollableHeight));
+            sv.ScrollToVerticalOffset(target);
+        }
+
         private void ResultList_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
         {
             if (e.Delta == 0) return; // 支持触控板/无线鼠标的小 Delta（原 <120 直接 return 导致滚轮失效）
