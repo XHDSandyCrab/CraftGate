@@ -232,12 +232,18 @@
 
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="模组与光影下载 (Modrinth)" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,16"/>
+                    <!-- 上半块底板：标题 + 分类按钮 + 搜索框 -->
+                    <Border Grid.Row="0" Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="1" CornerRadius="8" Padding="24" Margin="0,0,0,16">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="模组与光影下载 (Modrinth)" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,16"/>
 
                     <Grid Grid.Row="1" Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
@@ -324,9 +330,14 @@
                         </Border>
                     </Grid>
 
-                    <TextBlock Grid.Row="2" Text="{Binding StatusText}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,16"/>
+                            <TextBlock Grid.Row="2" Text="{Binding StatusText}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,16"/>
+                        </Grid>
+                    </Border>
 
-                    <ListBox x:Name="ResultList" Grid.Row="3" ItemsSource="{Binding Results}" Background="Transparent" BorderThickness="0" 
+                    <!-- 下半块底板：模组列表 -->
+                    <Border Grid.Row="1" Background="#1E2025" BorderBrush="#2A2D34" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0">
+                        <Grid>
+                    <ListBox x:Name="ResultList" ItemsSource="{Binding Results}" Background="Transparent" BorderThickness="0" 
                              ScrollViewer.CanContentScroll="False" ScrollViewer.HorizontalScrollBarVisibility="Disabled" 
                              VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling"
                              PreviewMouseWheel="ResultList_PreviewMouseWheel">
@@ -412,6 +423,8 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
+                        </Grid>
+                    </Border>
                 </Grid>
 
                 <!-- ==================== 独立版本选择界面 ==================== -->
