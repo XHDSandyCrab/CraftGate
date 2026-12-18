@@ -53,6 +53,15 @@
     <SolidColorBrush x:Key="HoverHighlightBrush" Color="#1E2025"/>
     <!-- 单选/勾选圆圈选中描边：深色=白，浅色=主题色（由 ThemeService 同步） -->
     <SolidColorBrush x:Key="SelectionRingBrush" Color="#F2F3F5"/>
+    <!-- 下载/资源列表上下虚化：渐变端点由 ThemeService 按卡片底色同步（深色#1E2025 / 浅色#FFFFFF） -->
+    <LinearGradientBrush x:Key="FadeTopBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#1E2025" Offset="0"/>
+        <GradientStop Color="#001E2025" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FadeBottomBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#001E2025" Offset="0"/>
+        <GradientStop Color="#1E2025" Offset="1"/>
+    </LinearGradientBrush>
 
     <!-- ============ 圆角规范 ============ -->
     <CornerRadius x:Key="CardCornerRadius" TopLeft="8" TopRight="8" BottomRight="8" BottomLeft="8"/>
@@ -115,6 +124,7 @@
                 <ControlTemplate TargetType="CheckBox">
                     <Border x:Name="Track" Width="48" Height="26" CornerRadius="13" Background="{DynamicResource SurfaceBrush}">
                         <Border x:Name="Thumb" Width="22" Height="22" Background="White" CornerRadius="11"
+                                BorderBrush="{DynamicResource SelectionRingBrush}" BorderThickness="2"
                                 HorizontalAlignment="Left" Margin="2,0,0,0" RenderTransformOrigin="0.5,0.5">
                             <Border.RenderTransform><TranslateTransform X="0"/></Border.RenderTransform>
                         </Border>

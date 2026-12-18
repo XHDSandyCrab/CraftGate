@@ -1017,7 +1017,9 @@
         <!-- ===== 新增启动项弹窗：只填名称 + 选类型(勾选卡) + 创建按钮 ===== -->
         <Grid Visibility="{Binding IsAddLaunchPageOpen, Converter={StaticResource BoolToVis}}">
             <Border Background="#CC000000"/>
-            <Border Style="{StaticResource CardStyle}" Width="480" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="28">
+            <Border Width="480" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="28"
+                    Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12">
+                <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="6" Opacity="0.5" Color="Black"/></Border.Effect>
                 <StackPanel>
                     <Grid Margin="0,0,0,20">
                         <TextBlock Text="新增启动项" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>

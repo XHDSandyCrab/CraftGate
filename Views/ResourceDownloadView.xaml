@@ -473,6 +473,12 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
+
+                    <!-- 列表滚动上下虚化（只盖列表内容，不拦截鼠标） -->
+                    <Border Height="28" VerticalAlignment="Top" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0"
+                            Background="{DynamicResource FadeTopBrush}"/>
+                    <Border Height="28" VerticalAlignment="Bottom" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0"
+                            Background="{DynamicResource FadeBottomBrush}"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -609,6 +615,12 @@
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
+
+                        <!-- 版本列表上下虚化 -->
+                        <Border Height="28" VerticalAlignment="Top" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0"
+                                Background="{DynamicResource FadeTopBrush}"/>
+                        <Border Height="28" VerticalAlignment="Bottom" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0"
+                                Background="{DynamicResource FadeBottomBrush}"/>
                         </Grid>
                     </Border>
                 </Grid>
