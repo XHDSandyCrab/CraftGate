@@ -678,21 +678,11 @@ namespace CraftGate.ViewModels
             IsDeviceLoginVisible = false;
             try
             {
-                var session = await MicrosoftLoginService.LoginAsync(clientId,
-                    dc =>
-                    {
-                        DeviceCode = dc.UserCode;
-                        VerifyUri = dc.VerificationUri;
-                        LoginStatus = "已在浏览器打开授权页，请输入验证码完成登录";
-                        IsDeviceLoginVisible = true;
-                        // 自动打开浏览器到授权页，省得用户手动复制网址
-                        try
-                        {
-                            if (!string.IsNullOrEmpty(dc.VerificationUri))
-                                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dc.VerificationUri) { UseShellExecute = true });
-                        }
-                        catch { /* 打不开就让用户手动复制网址 */ }
-                    },
+                // 【2026-12-18】改用授权码流（PKCE + 本地回调），与 HMCL 同款。
+                // 设备码流在这个 Client ID 上会卡在微软"请稍后重试"，授权码流实测可用且不用手输验证码。
+                LoginStatus = "正在准备微软登录...";
+                IsDeviceLoginVisible = true;
+                var session = await MicrosoftAuthCodeService.LoginAsync(
                     status => LoginStatus = status,
                     _loginCts.Token);
 

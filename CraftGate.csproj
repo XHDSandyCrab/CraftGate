@@ -237,6 +237,7 @@
     <Compile Include="Models\VersionModels.cs" />
     <Compile Include="Services\AccountService.cs" />
     <Compile Include="Services\MicrosoftLoginService.cs" />
+    <Compile Include="Services\MicrosoftAuthCodeService.cs" />
     <Compile Include="Services\OfficialAccountImportService.cs" />
     <Compile Include="Services\DataPackService.cs" />
     <Compile Include="Services\ConfigManager.cs" />
