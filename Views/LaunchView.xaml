@@ -433,7 +433,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border x:Name="Dash" Width="16" Height="4" CornerRadius="2" Background="{DynamicResource SurfaceBrush}" Margin="4,0" Cursor="Hand">
+                                <Border x:Name="Dash" Width="16" Height="4" CornerRadius="2" Background="{DynamicResource DashInactiveBrush}" Margin="4,0" Cursor="Hand">
                                     <Border.InputBindings>
                                         <MouseBinding MouseAction="LeftClick" Command="{Binding DataContext.SelectLaunchOptionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
                                     </Border.InputBindings>

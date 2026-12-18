@@ -58,6 +58,8 @@
     <!-- 胶囊开关圆点(Thumb)：深色=白+描边，浅色=深灰#2A2D34且描边同色(视觉无描边)（由 ThemeService 同步） -->
     <SolidColorBrush x:Key="ToggleThumbBrush" Color="White"/>
     <SolidColorBrush x:Key="ToggleThumbStrokeBrush" Color="#F2F3F5"/>
+    <!-- 分页指示点未选中态：深色=深灰#2A2D34，浅色=浅灰#E8EAED（由 ThemeService 同步） -->
+    <SolidColorBrush x:Key="DashInactiveBrush" Color="#2A2D34"/>
     <!-- 下载/资源列表上下虚化：渐变端点由 ThemeService 按卡片底色同步（深色#1E2025 / 浅色#FFFFFF） -->
     <LinearGradientBrush x:Key="FadeTopBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#1E2025" Offset="0"/>
