@@ -173,12 +173,6 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-
-                    <!-- 滚动上下虚化：顶部/底部渐变遮罩（不拦截鼠标） -->
-                    <Border Grid.Row="0" Height="28" VerticalAlignment="Top" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0"
-                            Background="{DynamicResource FadeTopBrush}"/>
-                    <Border Grid.Row="0" Height="28" VerticalAlignment="Bottom" IsHitTestVisible="False" Panel.ZIndex="2" Margin="0,0,14,0"
-                            Background="{DynamicResource FadeBottomBrush}"/>
                 </Grid>
             </Border>
         </Grid>

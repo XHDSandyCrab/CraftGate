@@ -43,7 +43,7 @@
 
                 <!-- 更新日志（可滚动） -->
                 <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="14" MinHeight="120">
-                    <ScrollViewer Style="{StaticResource FadeScrollViewerStyle}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <TextBlock x:Name="NotesText" Text="暂无更新日志" FontSize="13"
                                    Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" LineHeight="20"/>
                     </ScrollViewer>

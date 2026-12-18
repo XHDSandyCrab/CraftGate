@@ -354,7 +354,7 @@
                     </StackPanel>
                 </Grid>
 
-                <ScrollViewer Grid.Row="1" Style="{StaticResource FadeScrollViewerStyle}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel>
                         <!-- 命令配置（仅command显示） -->
                         <StackPanel Visibility="{Binding NewLaunchMode, Converter={StaticResource StrEq}, ConverterParameter=command}">
@@ -630,7 +630,7 @@
                                Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,16"/>
                     <ctrl:CraftTextBox Grid.Row="1" Text="{Binding BiomeSearch, UpdateSourceTrigger=PropertyChanged}" Height="40" Padding="12,0" FontSize="14" Placeholder="搜索生物群系" Margin="0,0,0,12"/>
                     <Border Grid.Row="2" Background="{DynamicResource SolidCardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="4">
-                        <ScrollViewer Style="{StaticResource FadeScrollViewerStyle}" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding FilteredBiomes}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>

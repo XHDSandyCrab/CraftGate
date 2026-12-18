@@ -59,7 +59,7 @@
             </Grid>
         </Border>
 
-        <ScrollViewer Grid.Row="1" Style="{StaticResource FadeScrollViewerStyle}" VerticalScrollBarVisibility="Auto" Padding="30">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="30">
             <ItemsControl ItemsSource="{Binding CategoryGroups}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>

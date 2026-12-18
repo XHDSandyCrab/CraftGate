@@ -51,16 +51,8 @@
     <SolidColorBrush x:Key="StrokeBrush" Color="#2A2D34"/>
     <!-- 悬浮高亮：深色=半透明白，浅色=淡主题色 -->
     <SolidColorBrush x:Key="HoverHighlightBrush" Color="#1E2025"/>
-
-    <!-- 【2026-12-18】滚动上下虚化：渐变端点由 ThemeService 按卡片底色同步（深色#1E2025 / 浅色#FFFFFF） -->
-    <LinearGradientBrush x:Key="FadeTopBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#1E2025" Offset="0"/>
-        <GradientStop Color="#001E2025" Offset="1"/>
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="FadeBottomBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#001E2025" Offset="0"/>
-        <GradientStop Color="#1E2025" Offset="1"/>
-    </LinearGradientBrush>
+    <!-- 单选/勾选圆圈选中描边：深色=白，浅色=主题色（由 ThemeService 同步） -->
+    <SolidColorBrush x:Key="SelectionRingBrush" Color="#F2F3F5"/>
 
     <!-- ============ 圆角规范 ============ -->
     <CornerRadius x:Key="CardCornerRadius" TopLeft="8" TopRight="8" BottomRight="8" BottomLeft="8"/>
@@ -337,55 +329,6 @@
                                 <Thumb Style="{StaticResource ModernScrollBarThumb}"/>
                             </Track.Thumb>
                         </Track>
-                    </Grid>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <!-- 【2026-12-18】通用滚动虚化 ScrollViewer：内容顶部/底部渐隐，滚动条单独一列不被盖住 -->
-    <Style x:Key="FadeScrollViewerStyle" TargetType="ScrollViewer">
-        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
-        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ScrollViewer">
-                    <Grid x:Name="RootGrid" Background="{TemplateBinding Background}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <!-- 【2026-12-18 修】虚化=内容自身透明度渐隐，不是盖实色遮罩：
-                             背景壁纸照常透出，卡片外的标题/背景不被糊住；滚动条在 Column1 不受影响。 -->
-                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
-                                                Grid.Row="0" Grid.Column="0"
-                                                CanContentScroll="{TemplateBinding CanContentScroll}"
-                                                ContentTemplate="{TemplateBinding ContentTemplate}"
-                                                Content="{TemplateBinding Content}"
-                                                Margin="{TemplateBinding Padding}">
-                            <ScrollContentPresenter.OpacityMask>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#00000000" Offset="0"/>
-                                    <GradientStop Color="#FFFFFFFF" Offset="0.06"/>
-                                    <GradientStop Color="#FFFFFFFF" Offset="0.94"/>
-                                    <GradientStop Color="#00000000" Offset="1"/>
-                                </LinearGradientBrush>
-                            </ScrollContentPresenter.OpacityMask>
-                        </ScrollContentPresenter>
-                        <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Row="0" Grid.Column="1"
-                                   Minimum="0" Maximum="{TemplateBinding ScrollableHeight}"
-                                   ViewportSize="{TemplateBinding ViewportHeight}"
-                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
-                                   Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
-                        <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Grid.Column="0"
-                                   Orientation="Horizontal" Minimum="0" Maximum="{TemplateBinding ScrollableWidth}"
-                                   ViewportSize="{TemplateBinding ViewportWidth}"
-                                   Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
-                                   Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

@@ -153,7 +153,7 @@
     <Grid Margin="40">
         <Border Style="{StaticResource CardStyle}" Padding="32">
             <!-- 👇 加上 ScrollViewer -->
-            <ScrollViewer Style="{StaticResource FadeScrollViewerStyle}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <!-- 👇 使用 StackPanel 垂直排列，绝对不会重叠 -->
                 <StackPanel>
                     <TextBlock Text="启动器设置" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,24"/>
@@ -616,7 +616,7 @@
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsSelected" Value="True">
-                                                        <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}"/>
+                                                        <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource SelectionRingBrush}"/>
                                                     </Trigger>
                                                     <Trigger Property="IsMouseOver" Value="True">
                                                         <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
@@ -926,7 +926,7 @@
                     <TextBlock Grid.Row="1" Text="{Binding IsolationDialogHint}"
                                FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,20" TextWrapping="Wrap"/>
 
-                    <ScrollViewer Grid.Row="2" Style="{StaticResource FadeScrollViewerStyle}" VerticalScrollBarVisibility="Auto" MaxHeight="340" Margin="0,0,0,20">
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" MaxHeight="340" Margin="0,0,0,20">
                         <ItemsControl ItemsSource="{Binding VersionChoices}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
