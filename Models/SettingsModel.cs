@@ -53,9 +53,9 @@ namespace CraftGate.Models
         // 游戏启动进度条旁显示的 GIF 动画路径（留空则不显示，后续填入自制 GIF）
         public string LaunchGifPath { get; set; } = "";
 
-        // 微软正版登录的 Client ID。内置公共 ID 作为默认，用户可在设置里覆盖为自己的。
-        // （此 ID 为社区常用公共客户端；若微软调整白名单导致失效，请在设置里换成自己申请并过 mce 白名单的 ID）
-        public string MicrosoftClientId { get; set; } = "00000000402b5328";
+        // 微软正版登录的 Client ID。公共 ID 已被微软封禁（实测 AADSTS700016），
+        // 必须填自己申请并过 Mojang 白名单的 Azure 应用 ID。默认留空，由 UI 引导用户填写。
+        public string MicrosoftClientId { get; set; } = "";
 
         // ===== 更新相关 =====
         // GitHub 仓库 owner/repo（如 "owner/repo"），用于检查更新。留空则用内置默认。

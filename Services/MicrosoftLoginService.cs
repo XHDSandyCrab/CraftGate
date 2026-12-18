@@ -81,7 +81,16 @@ namespace CraftGate.Services
         public static async Task<DeviceCodeInfo> RequestDeviceCodeAsync(string clientId)
         {
             if (string.IsNullOrWhiteSpace(clientId))
-                throw new InvalidOperationException("请先到「设置」里填写微软登录的 Client ID。");
+                throw new InvalidOperationException("请先到「设置 → 微软 Client ID」填入你自己申请的应用 ID（ GUID 格式，如 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx）。");
+            clientId = clientId.Trim();
+            Guid parsed;
+            if (!Guid.TryParse(clientId, out parsed))
+                throw new InvalidOperationException("Client ID 格式不对：应是一串 GUID（xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx），请到 entra.microsoft.com 的应用注册页复制「应用程序(客户端)ID」。");
+            // 已知的失效公共 ID：直接给出明确引导，不再让用户白等一轮 AADSTS700016
+            if (clientId.Equals("00000000402b5328", StringComparison.OrdinalIgnoreCase)
+                || clientId.Equals("0000000048183522", StringComparison.OrdinalIgnoreCase)
+                || clientId.Equals("02fe0dd6-baa9-4d2b-bf8a-e75a3dba21b0", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("这个 Client ID 已失效（微软已封禁公共 ID）。\n请用你自己申请的应用 ID：entra.microsoft.com 注册应用 → aka.ms/mce-reviewappid 过 Mojang 白名单 → 填「应用程序(客户端)ID」。");
 
             var form = new FormUrlEncodedContent(new[]
             {
@@ -270,10 +279,49 @@ namespace CraftGate.Services
             return JObject.Parse(text);
         }
 
+        /// <summary>把微软/Azure 的错误码翻译成用户能照着做的中文提示。</summary>
         private static string ParseMsError(string body)
         {
-            try { return JObject.Parse(body)["error_description"]?.ToString() ?? body; }
-            catch { return body; }
+            string code = "";
+            string desc = body;
+            try
+            {
+                var j = JObject.Parse(body);
+                desc = j["error_description"]?.ToString() ?? body;
+                var codes = j["error_codes"] as JArray;
+                if (codes != null && codes.Count > 0) code = codes[0].ToString();
+                if (string.IsNullOrEmpty(code))
+                {
+                    var m = System.Text.RegularExpressions.Regex.Match(desc, @"AADSTS(\d+)");
+                    if (m.Success) code = m.Groups[1].Value;
+                }
+            }
+            catch { }
+
+            switch (code)
+            {
+                case "700016": // 应用未在租户目录找到 —— 公共/失效 Client ID 的典型症状
+                    return "这个 Client ID 微软不认（AADSTS700016）。\n" +
+                           "原因：网上流传的公共 ID 已被封禁，必须用你自己申请的应用 ID。\n" +
+                           "做法：① 到 entra.microsoft.com 注册应用，账户类型选「任何组织目录和个人 Microsoft 账户」，勾选「允许公共客户端流」；" +
+                           "② 到 aka.ms/mce-reviewappid 提交 Mojang 白名单审核；③ 把「应用程序(客户端)ID」填进设置里的微软 Client ID。";
+                case "700082": // 刷新令牌过期
+                    return "登录已过期（AADSTS700082），请重新点登录。";
+                case "65001":  // 租户/账号类型不匹配
+                    return "账号类型与应用不匹配（AADSTS65001）。请确认应用注册的账户类型包含「个人 Microsoft 账户」，并已勾选「允许公共客户端流」。";
+                case "53003":  // 条件访问策略拦截
+                    return "微软拒绝了这次登录（AADSTS53003），通常是你账号所在组织设置了访问限制。个人账号一般不会有此问题。";
+                case "40058":  // 应用跨域/重定向配置错误
+                    return "应用配置有误（AADSTS40058），请检查 Azure 应用注册的身份验证设置。";
+                case "50059":
+                    return "无法确定账号租户（AADSTS50059）。请使用个人 Microsoft 账户（登录 Microsoft Store / Xbox 的那个账号）。";
+            }
+
+            // 无错误码时的关键词兜底
+            if (desc.IndexOf("AADSTS700016", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "Client ID 微软不认（公共 ID 已失效）。请填自己申请的应用 ID，并过 Mojang 白名单审核。";
+
+            return "微软返回错误：" + (desc.Length > 160 ? desc.Substring(0, 160) + "..." : desc);
         }
 
         private static string Trunc(string s) => s.Length > 120 ? s.Substring(0, 120) + "..." : s;

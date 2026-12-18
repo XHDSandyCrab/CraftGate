@@ -658,6 +658,20 @@
                                        Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="260"/>
                         </StackPanel>
                     </StackPanel>
+
+                    <!-- 6.8 微软正版登录：Client ID 配置（公共 ID 已失效，必须填自己申请的） -->
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="微软正版登录" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="微软已封禁公共 Client ID，正版登录需要你自己申请一个应用并填入下面的 ID。" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                        <TextBlock Text="Client ID（应用程序(客户端)ID）" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                        <ctrl:CraftTextBox Text="{Binding MicrosoftClientId, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                           FontSize="13" Placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" Height="40"/>
+                        <TextBlock Margin="0,10,0,0" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" LineHeight="18">
+                            申请步骤：① 打开 entra.microsoft.com → 应用注册 → 新注册，账户类型选「任何组织目录和个人 Microsoft 账户」，重定向 URI 选「公共客户端/本机应用」并勾选「允许公共客户端流」；
+                            <LineBreak/>
+                            ② 复制「应用程序(客户端)ID」填到上面；③ 到 aka.ms/mce-reviewappid 提交 Mojang 白名单审核（人工审核，通常按周处理）。审核通过后重新登录即可。
+                        </TextBlock>
+                    </StackPanel>
                     <!-- 关于与更新：左侧状态文字 + 右侧检查更新按钮(照抄游戏启动按钮) + 4项上拉菜单 -->
                     <StackPanel Margin="0,0,0,8">
                         <TextBlock Text="关于与更新" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,12"/>

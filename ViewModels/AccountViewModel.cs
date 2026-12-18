@@ -601,7 +601,6 @@ namespace CraftGate.ViewModels
         private async Task StartMicrosoftLogin()
         {
             string clientId = ConfigManager.Settings.MicrosoftClientId;
-            if (string.IsNullOrWhiteSpace(clientId)) clientId = PublicClientId;
 
             // 关闭选择窗口，开始登录（登录成功会创建新账户）
             IsCreateWindowVisible = false;
@@ -614,7 +613,6 @@ namespace CraftGate.ViewModels
         private async Task MicrosoftLoginAsync(string clientId, bool createNewAccount)
         {
             if (IsBusy) return;
-            if (string.IsNullOrWhiteSpace(clientId)) clientId = PublicClientId;
 
             IsBusy = true;
             _loginCts = new System.Threading.CancellationTokenSource();
@@ -1650,7 +1648,6 @@ namespace CraftGate.ViewModels
         private async Task ConvertCurrentToMicrosoft()
         {
             string clientId = ConfigManager.Settings.MicrosoftClientId;
-            if (string.IsNullOrWhiteSpace(clientId)) clientId = PublicClientId;
 
             IsEditWindowVisible = false; // 让位给设备码登录页
             await MicrosoftLoginAsync(clientId, createNewAccount: false);
