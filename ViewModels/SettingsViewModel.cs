@@ -203,7 +203,19 @@ namespace CraftGate.ViewModels
         {
             Services.ThemeService.Apply(_isDarkMode, _accentColor);
             ApplyIconColors(); // 图标强调色跟随新主题色刷新
-            IsThemeRestartNoticeVisible = true; // 提示：部分界面需重启程序才完全生效
+
+            // 【2026-12-18】主题切换全量实时生效：窗口背景材质(云母/亚克力/原始)的明暗、
+            // 内容区背景色都读 IsDarkMode，之前只在启动时应用，所以出现"一半生效一半不生效"。
+            // 这里重新应用一次当前背景材质，DWM 明暗 + SetContentTransparency 立即刷新，无需重启。
+            try
+            {
+                if (Application.Current?.MainWindow is MainWindow mw)
+                    mw.ApplyBackgroundMaterial(ConfigManager.Settings.BackgroundMaterial, silent: true);
+            }
+            catch { }
+
+            // 不再弹"需重启才完全生效"——所有主题相关画刷/背景现已即时刷新
+            IsThemeRestartNoticeVisible = false;
         }
 
         /// <summary>

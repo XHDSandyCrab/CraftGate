@@ -120,6 +120,8 @@ namespace CraftGate.Services
                         SetBrush(d, "StrokeBrush", Hex("#2A2D34"));
                         SetBrush(d, "HoverHighlightBrush", Hex("#1E2025")); // 统一灰底
                         SetBrush(d, "ToggleTrackOffBrush", Hex("#2A2D34")); // 胶囊开关未勾选=深灰
+                        SetBrush(d, "ToggleThumbBrush", Colors.White); // 深色圆点=白
+                        SetBrush(d, "ToggleThumbStrokeBrush", Hex("#F2F3F5")); // 深色圆点保留描边
                         SetFadeBrushes(d, Hex("#1E2025")); // 列表上下虚化=卡片底色
                     }
                     else
@@ -147,6 +149,8 @@ namespace CraftGate.Services
                             Blend(0xE8, accent.R, 0.18), Blend(0xE8, accent.G, 0.18), Blend(0xE8, accent.B, 0.18))); // 浅色：淡主题色边框
                         SetBrush(d, "HoverHighlightBrush", Hex("#F0F1F3"));
                         SetBrush(d, "ToggleTrackOffBrush", Hex("#E8EAED")); // 胶囊开关未勾选=浅灰
+                        SetBrush(d, "ToggleThumbBrush", Hex("#2A2D34")); // 浅色圆点=深灰(深色主题的深灰)
+                        SetBrush(d, "ToggleThumbStrokeBrush", Hex("#2A2D34")); // 描边同色=视觉无描边
                         SetFadeBrushes(d, Hex("#FFFFFF")); // 浅色卡片=白，虚化渐隐到白
                     }
                 }
