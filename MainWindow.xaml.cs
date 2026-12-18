@@ -231,7 +231,7 @@ namespace CraftGate
             // 无壁纸时用系统材质透出/原始纯色兜底。与窗口材质无关。
             // 【2026-12-05 17:35修】图片模式壁纸太亮：侧栏加深色遮罩(88%)，不再全透出
             // 【2026-12-17】浅色模式：背景只虚化不加暗色遮罩（壁纸靠 BlurBackground 已虚化）
-            bool light = false; // 浅色模式已移除，固定深色
+            bool light = !ConfigManager.Settings.IsDarkMode;
             // 【2026-12-17】浅色：导航底板=半透明白+淡主题色（跟大卡片呼应），透出虚化壁纸
             Color lightNav = Color.FromArgb(0xE0, 0xFF, 0xFA, 0xFC);
             if (imageMode || BlurBackground.Visibility == Visibility.Visible)

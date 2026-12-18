@@ -118,38 +118,24 @@ namespace CraftGate.Services
                     }
                     else
                     {
+                        // 【2026-12-18 简化版浅色模式】填充全白、边框保持深灰、文字变深
                         SetBrush(d, "WindowBackgroundBrush", Hex("#F5F6F8"));
-                        // 卡片底板：半透明白 + 一点点主题色（透出虚化壁纸，又和主题呼应）
-                        SetBrush(d, "CardBackgroundBrush", Color.FromArgb(0xE6,
-                            Blend(0xFF, accent.R, 0.08), Blend(0xFF, accent.G, 0.08), Blend(0xFF, accent.B, 0.08)));
-                        SetBrush(d, "SolidCardBrush", Hex("#1E2025"));
-                        SetBrush(d, "CardBorderBrush", Color.FromArgb(0xB3,
-                            Blend(0xFF, accent.R, 0.25), Blend(0xFF, accent.G, 0.25), Blend(0xFF, accent.B, 0.25)));
+                        SetBrush(d, "CardBackgroundBrush", Hex("#FFFFFF"));
+                        SetBrush(d, "SolidCardBrush", Hex("#FFFFFF"));
+                        SetBrush(d, "CardBorderBrush", Hex("#2A2D34")); // 边框不动
                         SetBrush(d, "HoverOverlayBrush", Hex("#14000000"));
                         SetBrush(d, "TextPrimaryBrush", Hex("#1A1D21"));
                         SetBrush(d, "TextSecondaryBrush", Hex("#5A616A"));
                         SetBrush(d, "TextMutedBrush", Hex("#8A919A"));
-                        SetBrush(d, "ProgressTrackBrush", Hex("#E2E5E9"));
+                        SetBrush(d, "ProgressTrackBrush", Hex("#E8EAED"));
                         SetBrush(d, "OnAccentTextBrush", Colors.White);
-                        // 列表项底板：白混 12% 主题色（不透明），从半透明白大卡片里凸显
-                        SetBrush(d, "ListItemBackgroundBrush", Color.FromArgb(0xF2,
-                            Blend(0xFF, accent.R, 0.12), Blend(0xFF, accent.G, 0.12), Blend(0xFF, accent.B, 0.12)));
-                        // 子卡片（启动项/账户项）：白色混 10% 主题色
-                        SetBrush(d, "CardItemBackgroundBrush", Color.FromArgb(0xF5,
-                            Blend(0xFF, accent.R, 0.10), Blend(0xFF, accent.G, 0.10), Blend(0xFF, accent.B, 0.10)));
-                        // 通用控件底板：半透明白混淡主题色（透出壁纸，浅色下不黑）
-                        SetBrush(d, "SurfaceBrush", Color.FromArgb(0xD9,
-                            Blend(0xFF, accent.R, 0.06), Blend(0xFF, accent.G, 0.06), Blend(0xFF, accent.B, 0.06)));
-                        // 次级叠加：淡主题灰
-                        SetBrush(d, "SubtleOverlayBrush", Color.FromArgb(0x99,
-                            Blend(0xEE, accent.R, 0.08), Blend(0xEE, accent.G, 0.08), Blend(0xEE, accent.B, 0.08)));
-                        SetBrush(d, "IconTileBrush", Hex("#D8DCE2"));
-                        // 边框：淡主题色边
-                        SetBrush(d, "StrokeBrush", Color.FromArgb(0x80,
-                            Blend(0xB0, accent.R, 0.20), Blend(0xB0, accent.G, 0.20), Blend(0xB0, accent.B, 0.20)));
-                        // 悬浮高亮：淡主题色
-                        SetBrush(d, "HoverHighlightBrush", Color.FromArgb(0x33,
-                            Blend(0xF0, accent.R, 0.3), Blend(0xF0, accent.G, 0.3), Blend(0xF0, accent.B, 0.3)));
+                        SetBrush(d, "ListItemBackgroundBrush", Hex("#FFFFFF"));
+                        SetBrush(d, "CardItemBackgroundBrush", Hex("#FFFFFF"));
+                        SetBrush(d, "SurfaceBrush", Hex("#FFFFFF"));
+                        SetBrush(d, "SubtleOverlayBrush", Hex("#FFFFFF"));
+                        SetBrush(d, "IconTileBrush", Hex("#E8EAED"));
+                        SetBrush(d, "StrokeBrush", Hex("#2A2D34")); // 边框不动
+                        SetBrush(d, "HoverHighlightBrush", Hex("#F0F1F3"));
                     }
                 }
 

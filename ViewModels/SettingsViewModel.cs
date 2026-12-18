@@ -87,7 +87,8 @@ namespace CraftGate.ViewModels
         private bool _useMirror;
         private bool _useAccentColor;
 
-        // 【2026-12-17】主题色（浅色模式已移除，固定深色）
+        // 【2026-12-18】主题：深浅模式 + 主题色
+        private bool _isDarkMode = true;
         private string _accentColor = "green";
         private int _downloadThreads;
         private int _maxMemoryMB;
@@ -155,7 +156,21 @@ namespace CraftGate.ViewModels
             }
         }
 
-        // ===== 【2026-12-17】主题色（浅色模式已移除，固定深色 + 主题色换色） =====
+        // ===== 【2026-12-18】主题：深浅模式 + 主题色 =====
+        public bool IsDarkMode
+        {
+            get => _isDarkMode;
+            set
+            {
+                if (Set(ref _isDarkMode, value))
+                {
+                    ConfigManager.Settings.IsDarkMode = value;
+                    ConfigManager.Save();
+                    ApplyTheme();
+                }
+            }
+        }
+
         public string AccentColor
         {
             get => _accentColor;
@@ -186,7 +201,7 @@ namespace CraftGate.ViewModels
 
         private void ApplyTheme()
         {
-            Services.ThemeService.Apply(true, _accentColor); // 固定深色（浅色模式已移除）
+            Services.ThemeService.Apply(_isDarkMode, _accentColor);
             ApplyIconColors(); // 图标强调色跟随新主题色刷新
             IsThemeRestartNoticeVisible = true; // 提示：部分界面需重启程序才完全生效
         }
@@ -852,6 +867,7 @@ namespace CraftGate.ViewModels
             var s = ConfigManager.Settings;
             _useMirror = s.UseMirror;
             _useAccentColor = s.UseAccentColor;
+            _isDarkMode = s.IsDarkMode;
             _accentColor = string.IsNullOrEmpty(s.AccentColor) ? "green" : s.AccentColor;
             ApplyIconColors(); // 按设置刷新图标画刷（白/绿、选中绿/深绿）
             _downloadThreads = s.DownloadThreads;

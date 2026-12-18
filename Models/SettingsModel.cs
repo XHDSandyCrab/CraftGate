@@ -37,7 +37,9 @@ namespace CraftGate.Models
         // 关闭版本隔离时用户选中的版本（关闭后作为数据归属版本）
         public string IsolationExitVersion { get; set; } = "";
         public string JavaPath { get; set; } = "";
-        // 2026-12-17：主题色（green/blue/purple/red/cyan），固定深色模式
+        public bool IsDarkMode { get; set; } = true;
+
+        // 2026-12-17：主题色（green/blue/purple/red/cyan）
         public string AccentColor { get; set; } = "green";
 
         // 2026-12-05：图标强调色。关闭=图标白色/选中绿色；开启=图标主题绿/选中深绿

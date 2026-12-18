@@ -41,7 +41,7 @@ namespace CraftGate
             DataPackService.MigrateOldDirs(); // 旧位置(.CG/datapacks)的资源迁到 .minecraft/datapacks
             ConfigManager.Load();     // 👈 加载设置
             // 【2026-12-17】主题系统：按保存的深色/浅色 + 主题色，全程序即时换色
-            CraftGate.Services.ThemeService.Apply(true, ConfigManager.Settings.AccentColor); // 固定深色（浅色模式已移除）
+            CraftGate.Services.ThemeService.Apply(ConfigManager.Settings.IsDarkMode, ConfigManager.Settings.AccentColor);
             CraftGate.ViewModels.SettingsViewModel.ApplyIconColors(); // 图标强调色（读当前主题色），放 Apply 之后
             // 自定义启动项从独立JSON文件加载（用户可直接编辑/备份）
             try
