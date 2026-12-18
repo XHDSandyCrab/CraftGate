@@ -84,17 +84,17 @@ namespace CraftGate.Services
         /// <summary>第一步：申请设备码。拿到后把 UserCode/VerificationUri 显示给用户。</summary>
         public static async Task<DeviceCodeInfo> RequestDeviceCodeAsync(string clientId)
         {
-            // 【2026-12-18】空 ID 时自动用内置 HMCL ID（已过白名单），用户无需自己申请
+            // 【2026-12-18 修复】任何无效/失效的 ID 都自动回退到内置 HMCL ID（已过白名单）。
+            // 关键：必须把"格式校验"和"失效 ID"一起判断——旧配置里存的 00000000402b5328
+            // 是 16 位纯数字，Guid.TryParse 会先失败，若先抛异常就走不到失效替换，用户会卡在"格式不对"。
             if (string.IsNullOrWhiteSpace(clientId)) clientId = HmclClientId;
             clientId = clientId.Trim();
             Guid parsed;
-            if (!Guid.TryParse(clientId, out parsed))
-                throw new InvalidOperationException("Client ID 格式不对：应是一串 GUID（xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx）。留空会自动使用内置 ID。");
-            // 已知的失效公共 ID：自动替换成可用的内置 ID，不再让用户白等一轮
-            if (clientId.Equals("00000000402b5328", StringComparison.OrdinalIgnoreCase)
+            bool unusable = !Guid.TryParse(clientId, out parsed)
+                || clientId.Equals("00000000402b5328", StringComparison.OrdinalIgnoreCase)
                 || clientId.Equals("0000000048183522", StringComparison.OrdinalIgnoreCase)
-                || clientId.Equals("02fe0dd6-baa9-4d2b-bf8a-e75a3dba21b0", StringComparison.OrdinalIgnoreCase))
-                clientId = HmclClientId;
+                || clientId.Equals("02fe0dd6-baa9-4d2b-bf8a-e75a3dba21b0", StringComparison.OrdinalIgnoreCase);
+            if (unusable) clientId = HmclClientId;
 
             var form = new FormUrlEncodedContent(new[]
             {
