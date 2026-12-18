@@ -186,7 +186,7 @@ namespace CraftGate
                 ImageBackground.Visibility = Visibility.Visible;
                 LoadBackgroundImage(ConfigManager.Settings.BackgroundImagePath);
                 SetContentTransparency(translucent, _isImageMode);
-                WindowMaterialHelper.Apply(this, WindowMaterialHelper.DWMSBT_NONE);
+                WindowMaterialHelper.Apply(this, WindowMaterialHelper.DWMSBT_NONE, ConfigManager.Settings.IsDarkMode);
                 return true;
             }
 
@@ -205,15 +205,15 @@ namespace CraftGate
             }
             if (backdrop == WindowMaterialHelper.DWMSBT_NONE)
             {
-                bool ok = WindowMaterialHelper.Apply(this, backdrop);
+                bool ok = WindowMaterialHelper.Apply(this, backdrop, ConfigManager.Settings.IsDarkMode);
                 if (!ok && !silent) ShowToastUnsupported("系统不支持设置窗口背景材质");
                 return ok;
             }
-            bool applied = WindowMaterialHelper.Apply(this, backdrop);
+            bool applied = WindowMaterialHelper.Apply(this, backdrop, ConfigManager.Settings.IsDarkMode);
             if (!applied && !silent)
             {
                 ShowToastUnsupported("当前系统不支持该背景材质（需 Windows 11 22H2 及以上）");
-                WindowMaterialHelper.Apply(this, WindowMaterialHelper.DWMSBT_NONE);
+                WindowMaterialHelper.Apply(this, WindowMaterialHelper.DWMSBT_NONE, ConfigManager.Settings.IsDarkMode);
             }
             return applied;
         }
@@ -254,20 +254,20 @@ namespace CraftGate
                         ? Application.Current.Resources["WindowBackgroundBrush"] as Brush
                         : new SolidColorBrush(light ? Color.FromRgb(0xF5, 0xF6, 0xF8) : Color.FromRgb(0x1E, 0x20, 0x25)));
 
-            // 主内容区：浅色模式不用暗遮罩，只虚化；深色模式维持原逻辑
-            RightContentBorder.Background = light
-                ? (imageMode
+            // 主内容区：
+            // - 图片模式：半透明遮罩透出壁纸（浅色更透、深色压暗）
+            // - 系统材质（云母/亚克力/毛玻璃）：必须透明，否则不透明底色会完全盖住 DWM 材质
+            // - 原始模式：用不透明窗口底色（浅色=浅主题色+白，深色=#1E2025）
+            // 【2026-12-18 修】之前浅色分支没判 translucent，云母/亚克力也被刷成浅绿实底。
+            RightContentBorder.Background = imageMode
+                ? (light
                     ? new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF))
+                    : new SolidColorBrush(Color.FromArgb(0xC4, 0x1E, 0x20, 0x25)))
+                : translucent
+                    ? Brushes.Transparent
                     : (Application.Current?.Resources.Contains("WindowBackgroundBrush") == true
                         ? Application.Current.Resources["WindowBackgroundBrush"] as Brush
-                        : new SolidColorBrush(Color.FromRgb(0xF5, 0xF6, 0xF8)))) // 浅色原始模式：浅色背景，不透明露出系统黑
-                : imageMode
-                    ? new SolidColorBrush(Color.FromArgb(0xC4, 0x1E, 0x20, 0x25))
-                    : translucent
-                        ? Brushes.Transparent
-                        : (Application.Current?.Resources.Contains("WindowBackgroundBrush") == true
-                            ? Application.Current.Resources["WindowBackgroundBrush"] as Brush
-                            : new SolidColorBrush(Color.FromRgb(0x1E, 0x20, 0x25)));
+                        : new SolidColorBrush(light ? Color.FromRgb(0xF5, 0xF6, 0xF8) : Color.FromRgb(0x1E, 0x20, 0x25)));
 
             // 【2026-12-05】只有导航栏是毛玻璃，其它区域（卡片/主内容）保持原来的样子。
             // 若之前调用过ApplyCardTransparency改过资源，这里恢复原画刷，避免残留半透明。
