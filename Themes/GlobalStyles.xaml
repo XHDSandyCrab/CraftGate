@@ -359,12 +359,23 @@
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
+                        <!-- 【2026-12-18 修】虚化=内容自身透明度渐隐，不是盖实色遮罩：
+                             背景壁纸照常透出，卡片外的标题/背景不被糊住；滚动条在 Column1 不受影响。 -->
                         <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
                                                 Grid.Row="0" Grid.Column="0"
                                                 CanContentScroll="{TemplateBinding CanContentScroll}"
                                                 ContentTemplate="{TemplateBinding ContentTemplate}"
                                                 Content="{TemplateBinding Content}"
-                                                Margin="{TemplateBinding Padding}"/>
+                                                Margin="{TemplateBinding Padding}">
+                            <ScrollContentPresenter.OpacityMask>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#00000000" Offset="0"/>
+                                    <GradientStop Color="#FFFFFFFF" Offset="0.06"/>
+                                    <GradientStop Color="#FFFFFFFF" Offset="0.94"/>
+                                    <GradientStop Color="#00000000" Offset="1"/>
+                                </LinearGradientBrush>
+                            </ScrollContentPresenter.OpacityMask>
+                        </ScrollContentPresenter>
                         <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Row="0" Grid.Column="1"
                                    Minimum="0" Maximum="{TemplateBinding ScrollableHeight}"
                                    ViewportSize="{TemplateBinding ViewportHeight}"
@@ -375,11 +386,6 @@
                                    ViewportSize="{TemplateBinding ViewportWidth}"
                                    Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
                                    Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
-                        <!-- 上下渐隐遮罩：只盖内容列(Column 0)，不盖滚动条；不拦截鼠标 -->
-                        <Border Grid.Row="0" Grid.Column="0" Height="28" VerticalAlignment="Top"
-                                IsHitTestVisible="False" Panel.ZIndex="2" Background="{DynamicResource FadeTopBrush}"/>
-                        <Border Grid.Row="0" Grid.Column="0" Height="28" VerticalAlignment="Bottom"
-                                IsHitTestVisible="False" Panel.ZIndex="2" Background="{DynamicResource FadeBottomBrush}"/>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
